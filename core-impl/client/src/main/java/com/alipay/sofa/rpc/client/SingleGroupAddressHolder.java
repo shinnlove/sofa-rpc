@@ -41,6 +41,7 @@ public class SingleGroupAddressHolder extends AddressHolder {
      * 配置的直连地址列表
      */
     protected ProviderGroup        directUrlGroup;
+
     /**
      * 注册中心来的地址列表
      */

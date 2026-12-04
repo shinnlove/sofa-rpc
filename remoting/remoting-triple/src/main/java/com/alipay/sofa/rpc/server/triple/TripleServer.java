@@ -87,6 +87,7 @@ public class TripleServer implements Server {
      */
     private static final Logger                                          LOGGER          = LoggerFactory
                                                                                              .getLogger(TripleServer.class);
+
     /**
      * 监听端点与执行器配置。
      *
@@ -115,6 +116,7 @@ public class TripleServer implements Server {
      * The mapping relationship between interface BindableService and ServerServiceDefinition
      */
     protected ConcurrentHashMap<String, ServerServiceDefinition> serviceInfo     = new ConcurrentHashMap<>();
+
     /**
      * 服务唯一名到本地调用器的分发表。
      *

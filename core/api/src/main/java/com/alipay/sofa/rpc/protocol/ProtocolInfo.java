@@ -33,10 +33,12 @@ public abstract class ProtocolInfo {
      * 底层通讯协议：TCP
      */
     public static final byte NET_PROTOCOL_TCP  = 0;
+
     /**
      * 底层通讯协议：UDP
      */
     public static final byte NET_PROTOCOL_UDP  = 1;
+
     /**
      * 底层通讯协议：HTTP
      */

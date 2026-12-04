@@ -49,7 +49,7 @@ public class FailoverCluster extends AbstractCluster {
     /**
      * 构造函数
      *
-     * @param consumerBootstrap 服务端消费者启动器
+     * @param consumerBootstrap 负责本次服务引用的消费端启动器
      */
     public FailoverCluster(ConsumerBootstrap consumerBootstrap) {
         super(consumerBootstrap);

@@ -33,18 +33,22 @@ public class RpcErrorType {
      * 服务端忙异常
      */
     public static final int SERVER_BUSY              = 100;
+
     /**
      * 服务端已关闭
      */
     public static final int SERVER_CLOSED            = 101;
+
     /**
      * 服务端未找到Invoker
      */
     public static final int SERVER_NOT_FOUND_INVOKER = 110;
+
     /**
      * 服务端序列化异常
      */
     public static final int SERVER_SERIALIZE         = 120;
+
     /**
      * 服务端反序列化异常
      */
@@ -85,6 +89,7 @@ public class RpcErrorType {
      * 客户端序列化异常
      */
     public static final int CLIENT_SERIALIZE         = 220;
+
     /**
      * 客户端反序列化异常
      */

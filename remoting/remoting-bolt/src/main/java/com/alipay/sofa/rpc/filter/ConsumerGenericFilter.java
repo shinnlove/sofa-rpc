@@ -40,6 +40,7 @@ public class ConsumerGenericFilter extends Filter {
      * 方法名 $invoke
      */
     private static final String METHOD_INVOKE         = "$invoke";
+
     /**
      * 方法名 $genericInvoke
      */

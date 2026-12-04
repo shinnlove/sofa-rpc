@@ -80,6 +80,7 @@ public class BoltClientTransport extends ClientTransport {
      * Logger for this class
      */
     private static final Logger                  LOGGER            = LoggerFactory.getLogger(BoltClientTransport.class);
+
     /**
      * SOFARPC 的多个 Bolt 传输实例共用的底层 RpcClient。
      *
@@ -87,6 +88,7 @@ public class BoltClientTransport extends ClientTransport {
      */
     protected static final RpcClient             RPC_CLIENT        = new RpcClient();
 
+    /** 按配置决定采用复用连接管理器还是独立连接管理器。 */
     protected static final boolean               REUSE_CONNECTION  = RpcConfigs.getOrDefaultValue(
                                                                        RpcOptions.TRANSPORT_CONNECTION_REUSE, true);
 
@@ -110,14 +112,10 @@ public class BoltClientTransport extends ClientTransport {
             .getExtension(extensionAlias).doRegisterCustomSerializer();
     }
 
-    /**
-     * bolt需要的URL的缓存
-     */
+    /** bolt需要的URL的缓存 */
     protected final Url                          url;
 
-    /**
-     * 正在发送的调用数量
-     */
+    /** 正在发送的调用数量 */
     protected volatile AtomicInteger             currentRequests   = new AtomicInteger(0);
 
     /**

@@ -35,10 +35,12 @@ public abstract class AbstractInvocationStat implements InvocationStat {
      * 统计维度
      */
     protected final InvocationStatDimension dimension;
+
     /**
      * 调用次数
      */
     protected final AtomicLong              invokeCount    = new AtomicLong(0L);
+
     /**
      * 异常次数
      */

@@ -84,6 +84,7 @@ public class SofaRegistryHelper {
      * 注册关键字前缀
      */
     public static final String  PUBLISHER_PREFIX           = "SofaProvider-";
+
     /**
      * 订阅关键字前缀
      */

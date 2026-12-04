@@ -38,12 +38,14 @@ public class MeasureModel {
      * App name of measure model
      */
     private final String                            appName;
+
     /**
      * 当前服务标识或服务对象。
      *
      * service name of measure model
      */
     private final String                            service;
+
     /**
      * all dimension statics stats of measure model
      */

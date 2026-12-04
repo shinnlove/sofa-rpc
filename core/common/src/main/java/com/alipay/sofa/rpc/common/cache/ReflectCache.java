@@ -38,15 +38,11 @@ import java.util.concurrent.ConcurrentMap;
 public final class ReflectCache {
 
     /*----------- ClassLoader Cache ------------*/
-    /**
-     * 应用对应的ClassLoader
-     */
+    /** 应用对应的ClassLoader */
     @VisibleForTesting
     static final ConcurrentMap<String, ClassLoader> APPNAME_CLASSLOADER_MAP = new ConcurrentHashMap<String, ClassLoader>();
 
-    /**
-     * 服务对应的ClassLoader
-     */
+    /** 服务对应的ClassLoader */
     @VisibleForTesting
     static final ConcurrentMap<String, ClassLoader> SERVICE_CLASSLOADER_MAP = new ConcurrentHashMap<String, ClassLoader>();
 
@@ -110,15 +106,11 @@ public final class ReflectCache {
     }
 
     /*----------- Class Cache ------------*/
-    /**
-     * String-->Class 缓存
-     */
+    /** String-->Class 缓存 */
     @VisibleForTesting
     static final ConcurrentMap<String, WeakHashMap<ClassLoader, Class>> CLASS_CACHE    = new ConcurrentHashMap<String, WeakHashMap<ClassLoader, Class>>();
 
-    /**
-     * Class-->String 缓存
-     */
+    /** Class-->String 缓存 */
     @VisibleForTesting
     static final ConcurrentMap<Class, String>                           TYPE_STR_CACHE = new ConcurrentHashMap<Class, String>();
 
@@ -171,15 +163,11 @@ public final class ReflectCache {
 
     /*----------- Method Cache NOT support overload ------------*/
 
-    /**
-     * 不支持重载的方法对象缓存 {service:{方法名:Method}}
-     */
+    /** 不支持重载的方法对象缓存 {service:{方法名:Method}} */
     @VisibleForTesting
     static final ConcurrentMap<String, ConcurrentHashMap<String, Method>>   NOT_OVERLOAD_METHOD_CACHE      = new ConcurrentHashMap<String, ConcurrentHashMap<String, Method>>();
 
-    /**
-     * 不支持重载的方法对象参数签名缓存 {service:{方法名:对象参数签名}}
-     */
+    /** 不支持重载的方法对象参数签名缓存 {service:{方法名:对象参数签名}} */
     @VisibleForTesting
     static final ConcurrentMap<String, ConcurrentHashMap<String, String[]>> NOT_OVERLOAD_METHOD_SIGS_CACHE = new ConcurrentHashMap<String, ConcurrentHashMap<String, String[]>>();
 

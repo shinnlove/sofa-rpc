@@ -52,6 +52,7 @@ public class InvocationStatDimension {
      * cache value: dimensionKey
      */
     private transient String     dimensionKey;
+
     /**
      * 节点在调节前的原始权重。
      *

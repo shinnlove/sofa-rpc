@@ -104,6 +104,7 @@ import static com.alipay.sofa.rpc.registry.zk.ZookeeperRegistryHelper.buildProvi
 @Extension("zookeeper")
 public class ZookeeperRegistry extends Registry {
 
+    /** 扩展别名，RegistryConfig 通过此名称选中 ZooKeeper 注册中心。 */
     public static final String  EXT_NAME = "ZookeeperRegistry";
 
     /**
@@ -120,9 +121,7 @@ public class ZookeeperRegistry extends Registry {
         super(registryConfig);
     }
 
-    /**
-     * 配置项：是否本地优先
-     */
+    /** 配置项：是否本地优先 */
     public final static String                          PARAM_PREFER_LOCAL_FILE = "preferLocalFile";
 
     /**
@@ -133,13 +132,11 @@ public class ZookeeperRegistry extends Registry {
      * 坏处：服务端如果是异常关闭（无反注册），那么数据里就由垃圾节点，得由另外的哨兵程序进行判断
      */
     public final static String                          PARAM_CREATE_EPHEMERAL  = "createEphemeral";
-    /**
-     * 服务被下线
-     */
+
+    /** 服务被下线 */
     private final static byte[]                         PROVIDER_OFFLINE        = new byte[] { 0 };
-    /**
-     * 正常在线服务
-     */
+
+    /** 正常在线服务 */
     private final static byte[]                         PROVIDER_ONLINE         = new byte[] { 1 };
 
     /**
@@ -157,6 +154,8 @@ public class ZookeeperRegistry extends Registry {
     private String                                      rootPath;
 
     /**
+     * 初始化时从注册中心参数读入的本地文件优先标志。
+     *
      * Prefer get data from local file to remote zk cluster.
      *
      * @see ZookeeperRegistry#PARAM_PREFER_LOCAL_FILE
@@ -174,29 +173,19 @@ public class ZookeeperRegistry extends Registry {
      */
     private boolean                                     ephemeralNode           = true;
 
-    /**
-     * 接口级配置项观察者
-     */
+    /** 接口级配置项观察者 */
     private ZookeeperConfigObserver                     configObserver;
 
-    /**
-     * IP级配置项观察者
-     */
+    /** IP级配置项观察者 */
     private ZookeeperOverrideObserver                   overrideObserver;
 
-    /**
-     * 服务列表观察者
-     */
+    /** 服务列表观察者 */
     private ZookeeperProviderObserver                   providerObserver;
 
-    /**
-     * 保存服务发布者的url
-     */
+    /** 保存服务发布者的url */
     private ConcurrentMap<ProviderConfig, List<String>> providerUrls            = new ConcurrentHashMap<ProviderConfig, List<String>>();
 
-    /**
-     * 保存服务消费者的url
-     */
+    /** 保存服务消费者的url */
     private ConcurrentMap<ConsumerConfig, String>       consumerUrls            = new ConcurrentHashMap<ConsumerConfig, String>();
 
     /**

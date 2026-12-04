@@ -58,36 +58,42 @@ public class UserThreadPool {
      * @see ThreadPoolExecutor#corePoolSize
      */
     private int                           corePoolSize    = 10;
+
     /**
      * 最大线程池
      *
      * @see ThreadPoolExecutor#maximumPoolSize
      */
     private int                           maximumPoolSize = 100;
+
     /**
      * 线程回收时间（毫秒）
      *
      * @see ThreadPoolExecutor#keepAliveTime
      */
     private int                           keepAliveTime   = 300000;
+
     /**
      * 队列大小
      *
      * @see ThreadPoolExecutor#getQueue()
      */
     private int                           queueSize       = 0;
+
     /**
      * 线程名字
      *
      * @see ThreadPoolExecutor#threadFactory#threadPoolName
      */
     private String                        threadPoolName;
+
     /**
      * 是否关闭核心线程池
      *
      * @see ThreadPoolExecutor#allowCoreThreadTimeOut
      */
     private boolean                       allowCoreThreadTimeOut;
+
     /**
      * 是否初始化核心线程池
      *

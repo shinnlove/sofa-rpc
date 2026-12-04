@@ -31,7 +31,9 @@ public class ExtensionLoaderFactory {
     }
 
     /**
-     * All extension loader {Class : ExtensionLoader}
+     * 用扩展接口 Class 做键复用加载器；不同扩展接口分别维护其别名空间。
+     *
+     * * All extension loader {Class : ExtensionLoader}
      */
     private static final ConcurrentMap<Class, ExtensionLoader> LOADER_MAP = new ConcurrentHashMap<Class, ExtensionLoader>();
 

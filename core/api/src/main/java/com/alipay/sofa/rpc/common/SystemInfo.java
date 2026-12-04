@@ -33,18 +33,22 @@ public class SystemInfo {
      * 缓存了本机地址
      */
     private static String  LOCALHOST;
+
     /**
      * 缓存了物理机地址
      */
     private static String  HOSTMACHINE;
+
     /**
      * 是否Windows系统
      */
     private static boolean IS_WINDOWS;
+
     /**
      * 是否Linux系统
      */
     private static boolean IS_LINUX;
+
     /**
      * 是否MAC系统
      */

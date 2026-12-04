@@ -96,6 +96,7 @@ public class LocalRegistry extends Registry {
      * 扫描周期，毫秒
      */
     private int                                 scanPeriod      = 2000;
+
     /**
      * 输出和备份文件目录
      */

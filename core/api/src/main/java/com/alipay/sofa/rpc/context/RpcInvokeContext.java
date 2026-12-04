@@ -38,52 +38,63 @@ public class RpcInvokeContext {
      * 线程上下文变量
      */
     protected static final ThreadLocal<RpcInvokeContext> LOCAL = new ThreadLocal<RpcInvokeContext>();
+
     /**
      * 是否开启上下文透传功能
      *
      * @since 5.1.2
      */
     private static boolean BAGGAGE_ENABLE = RpcConfigs.getBooleanValue(RpcOptions.INVOKE_BAGGAGE_ENABLE);
+
     /**
      * 自定义 header ，用完一次即删
      */
     protected Map<String, String> customHeader = new SafeConcurrentHashMap<>();
+
     /**
      * 用户自定义超时时间，单次调用生效
      */
     protected Integer timeout;
+
     /**
      * 用户自定义的deadline时间
      */
     protected Long deadline;
+
     /**
      * 用户自定义对方地址，单次调用生效
      */
     protected String targetURL;
+
     /**
      * 用户自定义对方分组
      */
     protected String targetGroup;
+
     /**
      * 用户自定义Callback，单次调用生效
      */
     protected SofaResponseCallback responseCallback;
+
     /**
      * 等待本次异步操作结果的凭据。
      *
      * The Future.
      */
     protected ResponseFuture<?> future;
+
     /**
      * 自定义属性
      */
     protected Map<String, Object> map = new SafeConcurrentHashMap<>();
+
     /**
      * 请求上的透传数据
      *
      * @since 5.1.2
      */
     protected Map<String, String> requestBaggage = BAGGAGE_ENABLE ? new SafeConcurrentHashMap<>() : null;
+
     /**
      * 响应上的透传数据
      *

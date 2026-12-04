@@ -40,9 +40,7 @@ import javax.annotation.concurrent.ThreadSafe;
 @ThreadSafe
 public class ClientProxyInvoker implements Invoker {
 
-    /**
-     * 对应的客户端信息
-     */
+    /** 对应的客户端信息 */
     protected final ConsumerConfig consumerConfig;
 
     /**

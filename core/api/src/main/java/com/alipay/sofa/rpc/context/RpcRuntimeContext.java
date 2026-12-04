@@ -312,10 +312,12 @@ public class RpcRuntimeContext {
      * 应用Id
      */
     public static final String APP_ID       = "sofa.app.id";
+
     /**
      * 应用名称
      */
     public static final String APP_NAME     = "sofa.app.name";
+
     /**
      * 应用实例Id
      */

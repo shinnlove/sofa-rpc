@@ -47,9 +47,7 @@ import static com.alipay.sofa.rpc.common.RpcOptions.CONFIG_KEY_DEADLINE_ENABLE;
  */
 public class ProviderInvoker<T> extends FilterInvoker {
 
-    /**
-     * 日志
-     */
+    /** 日志 */
     private static final Logger     LOGGER = LoggerFactory
                                                .getLogger(ProviderInvoker.class);
 
@@ -60,6 +58,7 @@ public class ProviderInvoker<T> extends FilterInvoker {
      */
     private final ProviderConfig<T> providerConfig;
 
+    /** 缓存 Throwable.cause 的反射入口，处理业务异常的原因链时使用。 */
     private static Field            causeField;
 
     static {

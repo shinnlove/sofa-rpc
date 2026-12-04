@@ -59,34 +59,27 @@ public class BoltServer implements Server {
 
     private static final Logger    LOGGER     = LoggerFactory.getLogger(BoltServer.class);
 
-    /**
-     * 是否已经启动
-     */
+    /** 是否已经启动 */
     protected volatile boolean     started;
 
-    /**
-     * Bolt服务端
-     */
+    /** Bolt服务端 */
     protected RemotingServer       remotingServer;
 
-    /**
-     * 服务端配置
-     */
+    /** 服务端配置 */
     protected ServerConfig         serverConfig;
 
     /**
-     * BoltServerProcessor
+     * 登记到 Bolt 网络服务端的请求处理器，由它找到本机已发布的服务。
+     *
+     * * BoltServerProcessor
      */
     protected BoltServerProcessor  boltServerProcessor;
-    /**
-     * 业务线程池
-     */
+
+    /** 业务线程池 */
     @Deprecated
     protected ThreadPoolExecutor   bizThreadPool;
 
-    /**
-     * 业务线程池, 也支持非池化的执行器
-     */
+    /** 业务线程池, 也支持非池化的执行器 */
     protected Executor             bizExecutor;
 
     /**

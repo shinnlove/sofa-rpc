@@ -65,6 +65,7 @@ public class DomainRegistry extends Registry {
     protected Map<String, List<ConsumerConfig>> notifyListeners = new ConcurrentHashMap<String, List<ConsumerConfig>>();
 
     protected Map<String, List<ProviderInfo>> domainCache = new ConcurrentHashMap<String, List<ProviderInfo>>();
+
     /**
      * 扫描周期，毫秒
      */

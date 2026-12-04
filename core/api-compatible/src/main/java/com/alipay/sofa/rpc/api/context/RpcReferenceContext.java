@@ -36,21 +36,25 @@ public class RpcReferenceContext {
      * service interface
      */
     protected String         interfaceName;
+
     /**
      * 业务方法名。
      * service invoke method
      */
     protected String         methodName;
+
     /**
      * 区分同接口服务实例分组的标识。
      * uniqueId
      */
     protected String         uniqueId;
+
     /**
      * 供服务索引使用的名称。
      * unique service name
      */
     protected String         serviceName;
+
     /** is generic service */
     protected boolean        isGeneric;
 
@@ -59,6 +63,7 @@ public class RpcReferenceContext {
      * target appName
      */
     protected String         targetAppName;
+
     /**
      * 调用指定的目标地址。
      * target url
@@ -70,11 +75,13 @@ public class RpcReferenceContext {
      * RPC protocol, such as TR
      */
     protected String         protocol;
+
     /**
      * 同步、异步或单向等调用方式。
      * RPC invoke type, such as sync, oneway
      */
     protected String         invokeType;
+
     /** RPC route trace
      * 本次选址留下的路由记录。
      *
@@ -88,6 +95,7 @@ public class RpcReferenceContext {
      * cost time (ms)
      */
     protected long           costTime;
+
     /** result code
      * 供调用方判断结果的状态码。
      *
@@ -111,6 +119,7 @@ public class RpcReferenceContext {
      * client ip
      */
     String                   clientIP;
+
     /** rpc客户端端口号 */
     int                      clientPort;
 

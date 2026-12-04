@@ -43,6 +43,7 @@ public class ThreadPoolUtils {
      * 高任务优先级，默认10
      */
     public static int THREAD_PRIORITY_HIGH   = 10;
+
     /**
      * 低任务优先级，默认-10
      */

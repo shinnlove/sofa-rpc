@@ -37,18 +37,22 @@ public class NamedThreadFactory implements ThreadFactory {
      * 当前线程池计数器
      */
     final AtomicInteger                threadCount = new AtomicInteger(1);
+
     /**
      * 线程组
      */
     private final ThreadGroup          group;
+
     /**
      * 线程名前缀
      */
     private final String               namePrefix;
+
     /**
      * 是否守护线程，true的话随主线程退出而退出，false的话则要主动退出
      */
     private final boolean              isDaemon;
+
     /**
      * 线程名第一前缀
      */

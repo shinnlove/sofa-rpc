@@ -69,11 +69,13 @@ public class SofaRpcMetrics extends Subscriber implements MeterBinder, AutoClose
     private final Function<Tags, Timer> serverFail = tags -> Timer.builder("sofa.server.fail")
         .tags(tags)
         .register(initialed.get());
+
     /** 对应消息的数据大小。 */
     private final Function<Tags, DistributionSummary> requestSize = tags -> DistributionSummary.builder("sofa.request.size")
         .tags(tags)
         .baseUnit(BaseUnits.BYTES)
         .register(initialed.get());
+
     /** 对应消息的数据大小。 */
     private final Function<Tags, DistributionSummary> responseSize = tags -> DistributionSummary.builder("sofa.response.size")
         .tags(tags)
@@ -86,6 +88,7 @@ public class SofaRpcMetrics extends Subscriber implements MeterBinder, AutoClose
 
     /** 监听端点与执行器配置。 */
     private final AtomicReference<ServerConfig> serverConfig = new AtomicReference<>();
+
     /** 执行本步骤任务的线程执行器。 */
     private final AtomicReference<ThreadPoolExecutor> executor = new AtomicReference<>();
 
@@ -296,6 +299,7 @@ public class SofaRpcMetrics extends Subscriber implements MeterBinder, AutoClose
 
         /** 待处理的请求。 */
         private final SofaRequest request;
+
         /** 本次调用的响应。 */
         private final SofaResponse response;
         private final Duration elapsed;

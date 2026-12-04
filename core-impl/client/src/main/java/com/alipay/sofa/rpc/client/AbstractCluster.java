@@ -88,20 +88,16 @@ public abstract class AbstractCluster extends Cluster {
     /**
      * 构造函数
      *
-     * @param consumerBootstrap 服务端消费者启动器
+     * @param consumerBootstrap 负责本次服务引用的消费端启动器
      */
     public AbstractCluster(ConsumerBootstrap consumerBootstrap) {
         super(consumerBootstrap);
     }
 
-    /**
-     * 是否已启动(已建立连接)
-     */
+    /** 是否已启动(已建立连接) */
     protected volatile boolean initialized   = false;
 
-    /**
-     * 是否已经销毁（已经销毁不能再继续使用）
-     */
+    /** 是否已经销毁（已经销毁不能再继续使用） */
     protected volatile boolean destroyed     = false;
 
     /**
@@ -111,25 +107,19 @@ public abstract class AbstractCluster extends Cluster {
      */
     protected AtomicInteger    countOfInvoke = new AtomicInteger(0);
 
-    /**
-     * 路由列表
-     */
+    /** 路由列表 */
     protected RouterChain      routerChain;
-    /**
-     * 负载均衡接口
-     */
+
+    /** 负载均衡接口 */
     protected LoadBalancer     loadBalancer;
-    /**
-     * 地址保持器
-     */
+
+    /** 地址保持器 */
     protected AddressHolder    addressHolder;
-    /**
-     * 连接管理器
-     */
+
+    /** 连接管理器 */
     protected ConnectionHolder connectionHolder;
-    /**
-     * 过滤器链
-     */
+
+    /** 过滤器链 */
     protected FilterChain      filterChain;
 
     /**
@@ -414,9 +404,7 @@ public abstract class AbstractCluster extends Cluster {
 
     }
 
-    /**
-     * 上一次连接，目前是记录整个接口的，是否需要方法级的？？
-     */
+    /** 上一次连接，目前是记录整个接口的，是否需要方法级的？？ */
     private volatile ProviderInfo lastProviderInfo;
 
     /**

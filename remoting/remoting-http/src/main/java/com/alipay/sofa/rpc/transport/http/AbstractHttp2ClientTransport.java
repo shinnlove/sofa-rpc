@@ -107,14 +107,17 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
      * 服务端提供者信息
      */
     protected final ProviderInfo        providerInfo;
+
     /**
      * Start from 3 (because 1 is setting stream)
      */
     private final static int            START_STREAM_ID = 3;
+
     /**
      * StreamId, start from 3 (because 1 is setting stream)
      */
     protected final AtomicInteger       streamId        = new AtomicInteger();
+
     /**
      * 正在发送的调用数量
      */

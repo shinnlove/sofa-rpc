@@ -32,6 +32,7 @@ public final class ProviderInfoAttrs {
      * 配置key:serialization
      */
     public static final String ATTR_SERIALIZATION         = RpcConstants.CONFIG_KEY_SERIALIZATION;
+
     /**
      * 配置key:rpcVersion
      */
@@ -42,22 +43,27 @@ public final class ProviderInfoAttrs {
      * 配置key:权重
      */
     public static final String ATTR_WEIGHT                = RpcConstants.CONFIG_KEY_WEIGHT;
+
     /**
      * 静态配置key:appName
      */
     public static final String ATTR_APP_NAME              = RpcConstants.CONFIG_KEY_APP_NAME;
+
     /**
      * 静态配置key:uniqueId
      */
     public static final String ATTR_UNIQUEID              = RpcConstants.CONFIG_KEY_UNIQUEID;
+
     /**
      * 静态配置key:source 来源
      */
     public static final String ATTR_SOURCE                = "source";
+
     /**
      * 静态配置key:crosslang 是否支持跨语言
      */
     public static final String ATTR_CROSSLANG             = "crossLang";
+
     /**
      * 静态配置key:startTime 启动时间
      */
@@ -73,22 +79,27 @@ public final class ProviderInfoAttrs {
      * 动态配置key:interface
      */
     public static final String ATTR_INTERFACE             = RpcConstants.CONFIG_KEY_INTERFACE;
+
     /**
      * 静态配置key:service
      */
     public static final String ATTR_SERVICE               = "service";
+
     /**
      * 动态配置key:disabled 节点是否启用
      */
     public static final String ATTR_DISABLED              = "disabled";
+
     /**
      * 动态配置：超时时间
      */
     public static final String ATTR_TIMEOUT               = RpcConstants.CONFIG_KEY_TIMEOUT;
+
     /**
      * 动态配置：connections
      */
     public static final String ATTR_CONNECTIONS           = "connections";
+
     /**
      * 动态配置key:warmupWeight
      */

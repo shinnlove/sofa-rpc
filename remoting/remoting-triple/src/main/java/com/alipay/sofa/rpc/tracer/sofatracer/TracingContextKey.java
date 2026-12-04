@@ -30,6 +30,7 @@ public class TracingContextKey {
 
     public static final String                    KEY_NAME              = "io.opentracing.active-span";
     public static final String                    KEY_CONTEXT_NAME      = "io.opentracing.active-span-context";
+
     /** 当前操作所用的键或值。 */
     private static final Context.Key<Span>        key                   = Context.key(KEY_NAME);
     private static final Context.Key<SpanContext> keyContext            = Context.key(KEY_CONTEXT_NAME);

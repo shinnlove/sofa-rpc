@@ -49,7 +49,9 @@ public class ZookeeperProviderObserver {
                                                                                               .getLogger(ZookeeperProviderObserver.class);
 
     /**
-     * The Provider add listener map.
+     * 按消费方配置保存地址监听器，节点集合变化时通知对应引用。
+     *
+     * * The Provider add listener map.
      */
     private ConcurrentMap<ConsumerConfig, List<ProviderInfoListener>> providerListenerMap = new ConcurrentHashMap<ConsumerConfig, List<ProviderInfoListener>>();
 

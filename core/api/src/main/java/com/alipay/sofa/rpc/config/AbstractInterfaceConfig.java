@@ -151,6 +151,7 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
      */
     @Deprecated
     protected String                                 group            = getStringValue(DEFAULT_GROUP);
+
     /**
      * 服务版本：不做为服务唯一标识的一部分
      *
@@ -159,6 +160,7 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
      * @deprecated 从5.4.0开始，不再作为服务唯一标识，请直接使用 {@link #uniqueId} 代替
      */
     protected String                                 version          = getStringValue(DEFAULT_VERSION);
+
     /**
      * 结果缓存实现类
      */

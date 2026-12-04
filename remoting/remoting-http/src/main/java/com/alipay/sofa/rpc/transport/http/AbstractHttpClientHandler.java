@@ -61,18 +61,22 @@ public abstract class AbstractHttpClientHandler implements ClientHandler {
      * 服务消费者配置
      */
     protected final ConsumerConfig consumerConfig;
+
     /**
      * 服务提供者信息
      */
     protected final ProviderInfo   providerInfo;
+
     /**
      * 请求
      */
     protected final SofaRequest    request;
+
     /**
      * 请求运行时的ClassLoader
      */
     protected ClassLoader          classLoader;
+
     /**
      * 线程上下文
      */

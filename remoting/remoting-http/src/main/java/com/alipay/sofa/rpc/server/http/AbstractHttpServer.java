@@ -77,6 +77,7 @@ public abstract class AbstractHttpServer implements Server {
      * Server transport config
      */
     protected ServerTransportConfig serverTransportConfig;
+
     /**
      * 处理入站请求的服务端组件。
      *
@@ -88,6 +89,7 @@ public abstract class AbstractHttpServer implements Server {
      * 服务端通讯层
      */
     private ServerTransport         serverTransport;
+
     /**
      * 业务线程池
      */

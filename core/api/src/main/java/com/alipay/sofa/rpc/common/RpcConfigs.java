@@ -52,6 +52,7 @@ public class RpcConfigs {
      * 全部配置
      */
     private final static ConcurrentMap<String, Object>                  CFG          = new ConcurrentHashMap<String, Object>();
+
     /**
      * 配置变化监听器
      */

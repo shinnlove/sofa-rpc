@@ -37,22 +37,27 @@ public class ChannelContext {
      * TODO 是否分将缓存 全局静态区和动态区
      */
     protected volatile TwoWayMap<Short, String> headerCache;
+
     /**
      * 对方版本
      */
     protected Integer                           dstVersion;
+
     /**
      * 客户端应用Id
      */
     protected String                            clientAppId;
+
     /**
      * 客户端应用名称
      */
     protected String                            clientAppName;
+
     /**
      * 客户端应用实例id
      */
     protected String                            clientInstanceId;
+
     /**
      * 长连接的协议
      */

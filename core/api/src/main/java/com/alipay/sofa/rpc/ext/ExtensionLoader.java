@@ -56,6 +56,8 @@ public class ExtensionLoader<T> {
      */
     private final static Logger                              LOGGER         = LoggerFactory
                                                                                 .getLogger(ExtensionLoader.class);
+
+    /** 记录扩展来自运行时显式注册时使用的来源说明。 */
     private static final String                              LOAD_FROM_CODE = "DYNAMIC LOAD EXTENSION BY CODE";
 
     /**
@@ -65,14 +67,10 @@ public class ExtensionLoader<T> {
      */
     protected final Class<T>                                 interfaceClass;
 
-    /**
-     * 接口名字
-     */
+    /** 接口名字 */
     protected final String                                   interfaceName;
 
-    /**
-     * 扩展点是否单例
-     */
+    /** 扩展点是否单例 */
     protected final Extensible                               extensible;
 
     /**
@@ -89,9 +87,7 @@ public class ExtensionLoader<T> {
      */
     protected final ConcurrentMap<String, T>                 factory;
 
-    /**
-     * 加载监听器
-     */
+    /** 加载监听器 */
     protected final List<ExtensionLoaderListener<T>>         listeners;
 
     /**

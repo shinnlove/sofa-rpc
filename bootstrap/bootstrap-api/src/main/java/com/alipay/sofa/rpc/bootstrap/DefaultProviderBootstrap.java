@@ -73,14 +73,10 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
         super(providerConfig);
     }
 
-    /**
-     * 是否已发布
-     */
+    /** 是否已发布 */
     protected transient volatile boolean                        exported;
 
-    /**
-     * 服务端Invoker对象
-     */
+    /** 服务端Invoker对象 */
     protected transient Invoker                                 providerProxyInvoker;
 
     /**
@@ -90,9 +86,7 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
      */
     protected final static ConcurrentMap<String, AtomicInteger> EXPORTED_KEYS = new ConcurrentHashMap<String, AtomicInteger>();
 
-    /**
-     * 延迟加载的线程名工厂
-     */
+    /** 延迟加载的线程名工厂 */
     private final ThreadFactory                                 factory       = new NamedThreadFactory(
                                                                                   "DELAY-EXPORT",
                                                                                   true);

@@ -47,14 +47,17 @@ public abstract class AbstractResponseFuture<V> implements ResponseFuture<V> {
      * 用户设置的超时时间
      */
     protected final int                          timeout;
+
     /**
      * Future生成时间
      */
     protected final long                         genTime            = RpcRuntimeContext.now();
+
     /**
      * Future已发送时间
      */
     protected volatile long                      sentTime;
+
     /**
      * Future完成的时间
      */

@@ -33,6 +33,7 @@ public class RemotingConstants {
      * // com.taobao.remoting.TRConstants#PROCOCOL_VERSION;
      */
     public static final byte   PROTOCOL_TR                = 13;
+
     /**
      * 协议：bolt
      * // RpcProtocol.PROTOCOL_CODE;
@@ -140,14 +141,17 @@ public class RemotingConstants {
      * 对方服务名
      */
     public static final String HEAD_SERVICE               = "service";
+
     /**
      * 客户端的调用类型
      */
     public static final String HEAD_INVOKE_TYPE           = "type";
+
     /**
      * 客户端应用
      */
     public static final String HEAD_APP_NAME              = "app";
+
     /**
      * 客户端应用
      */
@@ -166,6 +170,7 @@ public class RemotingConstants {
      * @since 5.1.0
      */
     public static final String HEAD_METHOD_NAME           = "sofa_head_method_name";
+
     /**
      * 对应 SofaRequest#targetAppName
      *
@@ -173,6 +178,7 @@ public class RemotingConstants {
      * @since 5.1.0
      */
     public static final String HEAD_TARGET_APP            = "sofa_head_target_app";
+
     /**
      * 对应 RequestBase#targetServiceUniqueName
      *
@@ -180,6 +186,7 @@ public class RemotingConstants {
      * @since 5.1.0
      */
     public static final String HEAD_TARGET_SERVICE        = "sofa_head_target_service";
+
     /**
      * 对应 RequestBase#methodArgSigs
      *
@@ -188,6 +195,7 @@ public class RemotingConstants {
      */
     @Deprecated
     public static final String HEAD_METHOD_ARGSIGS        = "sofa_head_method_argsigs";
+
     /**
      * 对应 SofaRequest#requestProps
      *
@@ -204,12 +212,14 @@ public class RemotingConstants {
      * @since 5.1.0
      */
     public static final String HEAD_RESPONSE_ERROR        = "sofa_head_response_error";
+
     /**
      * 是否泛化调用
      *
      * @since 5.4.0
      */
     public static final String HEAD_GENERIC_TYPE          = "sofa_head_generic_type";
+
     /**
      *
      * @since 5.4.0
@@ -249,12 +259,14 @@ public class RemotingConstants {
      * @since 5.1.1
      */
     public static final String INVOKE_CTX_RPC_SER_CTX     = "rpc.service.ctx";
+
     /**
      * bolt RpcInvokeContext的Key
      *
      * @since 5.1.1
      */
     public static final String INVOKE_CTX_RPC_REF_CTX     = "rpc.reference.ctx";
+
     /**
      * bolt RpcInvokeContext的Key
      *

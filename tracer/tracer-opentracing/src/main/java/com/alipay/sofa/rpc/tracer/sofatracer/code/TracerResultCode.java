@@ -30,18 +30,22 @@ public class TracerResultCode {
      * 返回成功
      */
     public static final String RPC_RESULT_SUCCESS                 = "00";
+
     /**
      * 业务失败
      */
     public static final String RPC_RESULT_BIZ_FAILED              = "01";
+
     /**
      * RPC逻辑失败
      */
     public static final String RPC_RESULT_RPC_FAILED              = "02";
+
     /**
      * 超时失败
      */
     public static final String RPC_RESULT_TIMEOUT_FAILED          = "03";
+
     /**
      * 路由失败
      */
@@ -52,18 +56,22 @@ public class TracerResultCode {
      * 业务异常
      */
     public static final String RPC_ERROR_TYPE_BIZ_ERROR           = "biz_error";
+
     /**
      * 地址路由异常
      */
     public static final String RPC_ERROR_TYPE_ADDRESS_ROUTE_ERROR = "address_route_error";
+
     /**
      * 序列化异常
      */
     public static final String RPC_ERROR_TYPE_SERIALIZE_ERROR     = "serialize_error";
+
     /**
      * 超时异常
      */
     public static final String RPC_ERROR_TYPE_TIMEOUT_ERROR       = "timeout_error";
+
     /**
      * 未知异常
      */

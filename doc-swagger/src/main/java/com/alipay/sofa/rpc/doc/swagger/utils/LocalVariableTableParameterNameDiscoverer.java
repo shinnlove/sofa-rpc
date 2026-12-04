@@ -70,10 +70,12 @@ public class LocalVariableTableParameterNameDiscoverer {
 
     private final static Logger                        LOGGER              = LoggerFactory
                                                                                .getLogger(LocalVariableTableParameterNameDiscoverer.class);
+
     /**
      * The package separator character: '.'
      */
     private static final char                          PACKAGE_SEPARATOR   = '.';
+
     /**
      * The ".class" file suffix
      */

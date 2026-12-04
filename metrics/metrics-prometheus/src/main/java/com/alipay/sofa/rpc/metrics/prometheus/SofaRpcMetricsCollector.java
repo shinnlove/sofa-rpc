@@ -335,6 +335,7 @@ public class SofaRpcMetricsCollector extends Collector implements AutoCloseable 
 
         /** 待处理的请求。 */
         private final SofaRequest request;
+
         /** 本次调用的响应。 */
         private final SofaResponse response;
         private final long elapsed;

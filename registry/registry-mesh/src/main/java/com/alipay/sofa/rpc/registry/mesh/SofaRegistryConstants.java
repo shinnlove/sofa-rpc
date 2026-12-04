@@ -36,12 +36,14 @@ public class SofaRegistryConstants {
      * @since 4.10.0
      */
     public static final String WEIGHT_KEY                  = "_WEIGHT";
+
     /**
      * 服务端配置的预热权重
      *
      * @since 4.10.0
      */
     public static final String WARMUP_WEIGHT_KEY           = "_WARMUPWEIGHT";
+
     /**
      * 服务端配置的预热时间
      *

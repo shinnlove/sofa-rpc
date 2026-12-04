@@ -74,6 +74,7 @@ public class TimeWindowRegulator implements Regulator {
                                                                             ScheduledService.MODE_FIXEDRATE,
                                                                             new MeasureRunnable(), 1, 1,
                                                                             TimeUnit.SECONDS);
+
     /**
      * Is measure scheduler started
      */

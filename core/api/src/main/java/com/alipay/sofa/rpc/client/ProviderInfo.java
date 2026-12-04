@@ -50,6 +50,7 @@ public class ProviderInfo implements Serializable, Cloneable {
      */
     private String                                        protocolType     = RpcConfigs
                                                                                .getStringValue(RpcOptions.DEFAULT_PROTOCOL);
+
     /**
      * 主机名或 IP 地址。
      *

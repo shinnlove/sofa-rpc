@@ -31,6 +31,7 @@ public class ValueDifference<V> {
      * The Left value.
      */
     private V leftValue;
+
     /**
      * The Right value.
      */

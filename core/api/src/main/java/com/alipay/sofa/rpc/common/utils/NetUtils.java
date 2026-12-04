@@ -54,6 +54,7 @@ public class NetUtils {
      * 最小端口
      */
     private static final int    MIN_PORT = 0;
+
     /**
      * 最大端口
      */
@@ -139,6 +140,7 @@ public class NetUtils {
      * 任意地址
      */
     public static final String   ANYHOST          = "0.0.0.0";
+
     /**
      * 本机地址正则
      */

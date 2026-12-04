@@ -36,6 +36,7 @@ public class RpcServiceContext {
      * service invoke method
      */
     protected String methodName;
+
     /**
      * 供服务索引使用的名称。
      * service unique name
@@ -47,6 +48,7 @@ public class RpcServiceContext {
      * target appName
      */
     protected String callerAppName;
+
     /**
      * 调用方地址。
      * target url

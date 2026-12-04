@@ -85,12 +85,16 @@ public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
     private int                        executorThreadCount = 16;
     private SSLContext                 sslContext;
     private int                        maxRequestSize      = 1024 * 1024 * 10;
+
     /** 监听端待处理连接队列配置。 */
     private int                        backlog             = 128;
+
     /** 参与通道事件的处理器或监听器。 */
     private List<ChannelHandler>       channelHandlers     = Collections.emptyList();
+
     /** Netty 通道的配置选项。 */
     private Map<ChannelOption, Object> channelOptions      = Collections.emptyMap();
+
     /** Netty 通道的配置选项。 */
     private Map<ChannelOption, Object> childChannelOptions = Collections.emptyMap();
     private List<ChannelHandler>       httpChannelHandlers = Collections.emptyList();

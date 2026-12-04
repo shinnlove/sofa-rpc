@@ -94,14 +94,10 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
      */
     protected transient volatile T                              proxyIns;
 
-    /**
-     * 代理的Invoker对象
-     */
+    /** 代理的Invoker对象 */
     protected transient volatile Invoker                        proxyInvoker;
 
-    /**
-     * 调用类
-     */
+    /** 调用类 */
     protected transient volatile Cluster                        cluster;
 
     /**
@@ -452,12 +448,14 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
          * Origin provider info listener
          */
         private ProviderInfoListener providerInfoListener;
+
         /**
          * 协调多个注册中心首次响应的门闩。
          *
          * CountDownLatch of respond registries.
          */
         private CountDownLatch       respondRegistries;
+
         /**
          * Has been respond
          */

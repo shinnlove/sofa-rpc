@@ -77,54 +77,34 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
      */
     private static final long                       serialVersionUID        = 4244077707655448146L;
 
-    /**
-     * 调用的协议
-     */
+    /** 调用的协议 */
     protected String                                protocol                = getStringValue(DEFAULT_PROTOCOL);
 
-    /**
-     * 直连调用地址
-     */
+    /** 直连调用地址 */
     protected String                                directUrl;
 
-    /**
-     * 是否泛化调用
-     */
+    /** 是否泛化调用 */
     protected boolean                               generic;
 
-    /**
-     * 是否异步调用
-     */
+    /** 是否异步调用 */
     protected String                                invokeType              = getStringValue(CONSUMER_INVOKE_TYPE);
 
-    /**
-     * 连接超时时间
-     */
+    /** 连接超时时间 */
     protected int                                   connectTimeout          = getIntValue(CONSUMER_CONNECT_TIMEOUT);
 
-    /**
-     * 关闭超时时间（如果还有请求，会等待请求结束或者超时）
-     */
+    /** 关闭超时时间（如果还有请求，会等待请求结束或者超时） */
     protected int                                   disconnectTimeout       = getIntValue(CONSUMER_DISCONNECT_TIMEOUT);
 
-    /**
-     * 集群处理，默认是failover
-     */
+    /** 集群处理，默认是failover */
     protected String                                cluster                 = getStringValue(CONSUMER_CLUSTER);
 
-    /**
-     * The ConnectionHolder 连接管理器
-     */
+    /** The ConnectionHolder 连接管理器 */
     protected String                                connectionHolder        = getStringValue(CONSUMER_CONNECTION_HOLDER);
 
-    /**
-     * 地址管理器
-     */
+    /** 地址管理器 */
     protected String                                addressHolder           = getStringValue(CONSUMER_ADDRESS_HOLDER);
 
-    /**
-     * 负载均衡
-     */
+    /** 负载均衡 */
     protected String                                loadBalancer            = getStringValue(CONSUMER_LOAD_BALANCER);
 
     /**
@@ -140,9 +120,7 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
      */
     protected boolean                               sticky                  = getBooleanValue(CONSUMER_STICKY);
 
-    /**
-     * 是否jvm内部调用（provider和consumer配置在同一个jvm内，则走本地jvm内部，不走远程）
-     */
+    /** 是否jvm内部调用（provider和consumer配置在同一个jvm内，则走本地jvm内部，不走远程） */
     protected boolean                               inJVM                   = getBooleanValue(CONSUMER_INJVM);
 
     /**
@@ -152,19 +130,13 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
      */
     protected boolean                               check                   = getBooleanValue(CONSUMER_CHECK);
 
-    /**
-     * 长连接个数，不是所有的框架都支持一个地址多个长连接
-     */
+    /** 长连接个数，不是所有的框架都支持一个地址多个长连接 */
     protected int                                   connectionNum           = getIntValue(CONSUMER_CONNECTION_NUM);
 
-    /**
-     * Consumer给Provider发心跳的间隔
-     */
+    /** Consumer给Provider发心跳的间隔 */
     protected int                                   heartbeatPeriod         = getIntValue(CONSUMER_HEARTBEAT_PERIOD);
 
-    /**
-     * Consumer给Provider重连的间隔
-     */
+    /** Consumer给Provider重连的间隔 */
     protected int                                   reconnectPeriod         = getIntValue(CONSUMER_RECONNECT_PERIOD);
 
     /**
@@ -175,42 +147,28 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
      */
     protected String                                rejectedExecutionPolicy = getStringValue(CONSUMER_REJECTED_EXECUTION_POLICY);
 
-    /**
-     * 路由配置别名
-     */
+    /** 路由配置别名 */
     protected List<String>                          router                  = new ArrayList<String>(
                                                                                 getListValue(CONSUMER_ROUTERS));
 
-    /**
-     * 路由规则引用，多个用英文逗号隔开。List<Router>
-     */
+    /** 路由规则引用，多个用英文逗号隔开。List<Router> */
     protected transient List<Router>                routerRef;
 
-    /**
-     * 返回值之前的listener,处理结果或者异常
-     */
+    /** 返回值之前的listener,处理结果或者异常 */
     protected transient SofaResponseCallback        onReturn;
 
-    /**
-     * 连接事件监听器实例，连接或者断开时触发
-     */
+    /** 连接事件监听器实例，连接或者断开时触发 */
     @Unstable
     protected transient List<ChannelListener>       onConnect;
 
-    /**
-     * 客户端状态变化监听器实例，状态可用和不可以时触发
-     */
+    /** 客户端状态变化监听器实例，状态可用和不可以时触发 */
     @Unstable
     protected transient List<ConsumerStateListener> onAvailable;
 
-    /**
-     * 启动器
-     */
+    /** 启动器 */
     protected String                                bootstrap;
 
-    /**
-     * 等待地址获取时间(毫秒)，-1表示等到拿到地址位置
-     */
+    /** 等待地址获取时间(毫秒)，-1表示等到拿到地址位置 */
     protected int                                   addressWait             = getIntValue(CONSUMER_ADDRESS_WAIT);
 
     /**
@@ -221,31 +179,21 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     protected int                                   repeatedReferLimit      = getIntValue(CONSUMER_REPEATED_REFERENCE_LIMIT);
 
     /*-------- 下面是方法级可覆盖配置 --------*/
-    /**
-     * 客户端调用超时时间(毫秒)
-     */
+    /** 客户端调用超时时间(毫秒) */
     protected int                                   timeout                 = -1;
 
-    /**
-     * The Retries. 失败后重试次数
-     */
+    /** The Retries. 失败后重试次数 */
     protected int                                   retries                 = getIntValue(CONSUMER_RETRIES);
 
-    /**
-     * 接口下每方法的最大可并行执行请求数，配置-1关闭并发过滤器，等于0表示开启过滤但是不限制
-     */
+    /** 接口下每方法的最大可并行执行请求数，配置-1关闭并发过滤器，等于0表示开启过滤但是不限制 */
     protected int                                   concurrents             = getIntValue(CONSUMER_CONCURRENTS);
 
     /*---------- 参数配置项结束 ------------*/
 
-    /**
-     * 服务消费者启动类
-     */
+    /** 服务消费者启动类 */
     private transient ConsumerBootstrap<T>          consumerBootstrap;
 
-    /**
-     * 服务列表的listener
-     */
+    /** 服务列表的listener */
     private transient volatile ProviderInfoListener providerInfoListener;
 
     /**

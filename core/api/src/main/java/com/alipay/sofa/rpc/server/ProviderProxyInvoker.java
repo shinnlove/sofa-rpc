@@ -35,14 +35,10 @@ import com.alipay.sofa.rpc.invoke.Invoker;
  */
 public class ProviderProxyInvoker implements Invoker {
 
-    /**
-     * 对应的客户端信息
-     */
+    /** 对应的客户端信息 */
     private final ProviderConfig providerConfig;
 
-    /**
-     * 过滤器执行链
-     */
+    /** 过滤器执行链 */
     private final FilterChain    filterChain;
 
     /**

@@ -36,6 +36,7 @@ public class GenericContext {
                                                                      return 0;
                                                                  }
                                                              };
+
     /**
      * 超时时间
      */

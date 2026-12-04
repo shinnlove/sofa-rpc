@@ -63,54 +63,34 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
 
     /*---------- 参数配置项开始 ------------*/
 
-    /**
-     * 接口实现类引用
-     */
+    /** 接口实现类引用 */
     protected transient T                                       ref;
 
-    /**
-     * 配置的协议列表
-     */
+    /** 配置的协议列表 */
     protected List<ServerConfig>                                server;
 
-    /**
-     * 服务发布延迟,单位毫秒，默认0，配置为-1代表spring加载完毕（通过spring才生效）
-     */
+    /** 服务发布延迟,单位毫秒，默认0，配置为-1代表spring加载完毕（通过spring才生效） */
     protected int                                               delay               = getIntValue(PROVIDER_DELAY);
 
-    /**
-     * 权重
-     */
+    /** 权重 */
     protected int                                               weight              = getIntValue(PROVIDER_WEIGHT);
 
-    /**
-     * 包含的方法
-     */
+    /** 包含的方法 */
     protected String                                            include             = getStringValue(PROVIDER_INCLUDE);
 
-    /**
-     * 不发布的方法列表，逗号分隔
-     */
+    /** 不发布的方法列表，逗号分隔 */
     protected String                                            exclude             = getStringValue(PROVIDER_EXCLUDE);
 
-    /**
-     * 是否动态注册，默认为true，配置为false代表不主动发布，需要到管理端进行上线操作
-     */
+    /** 是否动态注册，默认为true，配置为false代表不主动发布，需要到管理端进行上线操作 */
     protected boolean                                           dynamic             = getBooleanValue(PROVIDER_DYNAMIC);
 
-    /**
-     * 服务优先级，越大越高
-     */
+    /** 服务优先级，越大越高 */
     protected int                                               priority            = getIntValue(PROVIDER_PRIORITY);
 
-    /**
-     * 启动器
-     */
+    /** 启动器 */
     protected String                                            bootstrap;
 
-    /**
-     * 自定义线程池
-     */
+    /** 自定义线程池 */
     protected transient ThreadPoolExecutor                      executor;
 
     /**
@@ -119,14 +99,10 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
 
     /*-------- 下面是方法级可覆盖配置 --------*/
 
-    /**
-     * 服务端执行超时时间(毫秒)，不会打断执行线程，只是打印警告
-     */
+    /** 服务端执行超时时间(毫秒)，不会打断执行线程，只是打印警告 */
     protected int                                               timeout             = getIntValue(PROVIDER_INVOKE_TIMEOUT);
 
-    /**
-     * 接口下每方法的最大可并行执行请求数，配置-1关闭并发过滤器，等于0表示开启过滤但是不限制
-     */
+    /** 接口下每方法的最大可并行执行请求数，配置-1关闭并发过滤器，等于0表示开启过滤但是不限制 */
     protected int                                               concurrents         = getIntValue(PROVIDER_CONCURRENTS);
 
     /**
@@ -138,14 +114,10 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
 
     /*---------- 参数配置项结束 ------------*/
 
-    /**
-     * 方法名称：是否可调用
-     */
+    /** 方法名称：是否可调用 */
     protected transient volatile ConcurrentMap<String, Boolean> methodsLimit;
 
-    /**
-     * 服务提供者启动类
-     */
+    /** 服务提供者启动类 */
     protected transient ProviderBootstrap                       providerBootstrap;
 
     /**

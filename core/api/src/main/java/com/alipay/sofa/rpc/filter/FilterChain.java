@@ -54,27 +54,19 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public class FilterChain implements Invoker {
 
-    /**
-     * 日志
-     */
+    /** 日志 */
     private static final Logger                              LOGGER                = LoggerFactory
                                                                                        .getLogger(FilterChain.class);
 
-    /**
-     * 服务端自动激活的 {"alias":ExtensionClass}
-     */
+    /** 服务端自动激活的 {"alias":ExtensionClass} */
     private final static Map<String, ExtensionClass<Filter>> PROVIDER_AUTO_ACTIVES = Collections
                                                                                        .synchronizedMap(new LinkedHashMap<String, ExtensionClass<Filter>>());
 
-    /**
-     * 调用端自动激活的 {"alias":ExtensionClass}
-     */
+    /** 调用端自动激活的 {"alias":ExtensionClass} */
     private final static Map<String, ExtensionClass<Filter>> CONSUMER_AUTO_ACTIVES = Collections
                                                                                        .synchronizedMap(new LinkedHashMap<String, ExtensionClass<Filter>>());
 
-    /**
-     * 扩展加载器
-     */
+    /** 扩展加载器 */
     private final static ExtensionLoader<Filter>             EXTENSION_LOADER      = buildLoader();
 
     /**
@@ -108,14 +100,10 @@ public class FilterChain implements Invoker {
         return extensionLoader;
     }
 
-    /**
-     * 调用链
-     */
+    /** 调用链 */
     private FilterInvoker invokerChain;
 
-    /**
-     * 过滤器列表，从底至上排序
-     */
+    /** 过滤器列表，从底至上排序 */
     private List<Filter>  loadedFilters;
 
     /**

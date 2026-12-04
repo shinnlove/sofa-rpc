@@ -61,6 +61,7 @@ public class NettyHelper {
      * 服务端Boss线程池（一种协议一个）
      */
     private static ConcurrentMap<String, EventLoopGroup>        serverBossGroups = new ConcurrentHashMap<String, EventLoopGroup>();
+
     /**
      * 服务端IO线程池（一种协议一个）
      */

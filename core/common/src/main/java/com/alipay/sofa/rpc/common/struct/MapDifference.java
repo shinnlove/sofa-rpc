@@ -35,14 +35,17 @@ public class MapDifference<K, V> {
      * The Only on left.
      */
     private Map<K, V>                  onlyOnLeft;
+
     /**
      * The Only on right.
      */
     private Map<K, V>                  onlyOnRight;
+
     /**
      * The On both.
      */
     private Map<K, V>                  onBoth;
+
     /**
      * The Differences.
      */

@@ -80,7 +80,9 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
     }
 
     /**
-     * bolt server, which saved invoker map
+     * 持有已注册服务的本地服务器，按服务唯一名找到提供方 Invoker。
+     *
+     * * bolt server, which saved invoker map
      */
     private final BoltServer    boltServer;
 
@@ -96,9 +98,7 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
         this.executorSelector = new UserThreadPoolSelector(getExecutor()); // 支持自定义业务线程池
     }
 
-    /**
-     * 当前Client正在发送的调用数量
-     */
+    /** 当前Client正在发送的调用数量 */
     AtomicInteger processingCount = new AtomicInteger(0);
 
     /**

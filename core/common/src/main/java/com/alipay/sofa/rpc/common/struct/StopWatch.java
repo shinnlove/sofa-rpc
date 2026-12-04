@@ -33,6 +33,7 @@ public class StopWatch implements Cloneable {
      * 当前计时
      */
     private long ticker;
+
     /**
      * 上次区间处理时间
      */

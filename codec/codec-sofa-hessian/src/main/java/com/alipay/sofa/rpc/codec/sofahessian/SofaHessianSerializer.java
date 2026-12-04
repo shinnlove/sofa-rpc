@@ -69,12 +69,14 @@ public class SofaHessianSerializer extends AbstractSerializer {
 
     /** Logger for SofaHessianSerializer **/
     private static final Logger LOGGER = LoggerFactory.getLogger(SofaHessianSerializer.class);
+
     /**
      * 取得消息序列化实现的工厂。
      *
      * Normal Serializer Factory
      */
     protected SerializerFactory serializerFactory;
+
     /**
      * Generic Serializer Factory
      */

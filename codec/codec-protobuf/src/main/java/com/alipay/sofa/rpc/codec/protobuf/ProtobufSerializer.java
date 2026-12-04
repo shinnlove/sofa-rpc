@@ -67,6 +67,7 @@ public class ProtobufSerializer extends AbstractSerializer {
      * Encode method name
      */
     private static final String  METHOD_TOBYTEARRAY = "toByteArray";
+
     /**
      * Decode method name
      */

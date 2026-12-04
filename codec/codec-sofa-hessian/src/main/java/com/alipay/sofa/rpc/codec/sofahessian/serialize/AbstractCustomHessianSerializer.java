@@ -36,6 +36,7 @@ public abstract class AbstractCustomHessianSerializer<T> implements CustomHessia
      * Normal Serializer Factory
      */
     protected SerializerFactory serializerFactory;
+
     /**
      * Generic Serializer Factory
      */

@@ -39,14 +39,17 @@ public class ExtensionClass<T> implements Sortable {
      * 扩展接口实现类名
      */
     protected final Class<? extends T> clazz;
+
     /**
      * 扩展别名,不是provider uniqueId
      */
     protected final String             alias;
+
     /**
      * 扩展编码，必须唯一
      */
     protected byte                     code;
+
     /**
      * 是否单例
      */

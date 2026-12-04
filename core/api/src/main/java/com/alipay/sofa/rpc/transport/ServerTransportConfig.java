@@ -55,14 +55,17 @@ public class ServerTransportConfig {
     private String                protocolType     = getStringValue(RpcOptions.DEFAULT_PROTOCOL);
     private boolean               reuseAddr        = getBooleanValue(RpcOptions.TRANSPORT_SERVER_REUSE_ADDR);
     private boolean               keepAlive        = getBooleanValue(RpcOptions.TRANSPORT_SERVER_KEEPALIVE);
+
     /** 是否启用 TCP_NODELAY。 */
     private boolean               tcpNoDelay       = getBooleanValue(RpcOptions.TRANSPORT_SERVER_TCPNODELAY);
+
     /** 业务线程池允许的最大线程数。 */
     private int                   bizMaxThreads    = getIntValue(RpcOptions.SERVER_POOL_MAX);                //default business pool set to 200
     /** 业务线程池或其队列的类型。 */
     private String                bizPoolType      = getStringValue(RpcOptions.SERVER_POOL_TYPE);
 
     private boolean               useEpoll         = getBooleanValue(RpcOptions.TRANSPORT_USE_EPOLL);
+
     /** 业务线程池或其队列的类型。 */
     private String                bizPoolQueueType = getStringValue(RpcOptions.SERVER_POOL_QUEUE_TYPE);      // 队列类型
     /** 业务执行器的队列容量。 */
@@ -83,6 +86,7 @@ public class ServerTransportConfig {
 
     /** 缓冲区容量下限。 */
     private int                   bufferMin        = getIntValue(RpcOptions.TRANSPORT_BUFFER_MIN);
+
     /** 缓冲区容量上限。 */
     private int                   bufferMax        = getIntValue(RpcOptions.TRANSPORT_BUFFER_MAX);
 
@@ -91,6 +95,7 @@ public class ServerTransportConfig {
 
     /** 参与通道事件的处理器或监听器。 */
     private List<ChannelListener> channelListeners;
+
     /** 处理入站请求的服务端组件。 */
     private ServerHandler         serverHandler;
 

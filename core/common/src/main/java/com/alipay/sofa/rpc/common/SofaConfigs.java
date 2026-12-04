@@ -45,14 +45,17 @@ public final class SofaConfigs {
      * 外部加载器
      */
     private static final List<ExternalConfigLoader> CONFIG_LOADERS = new ArrayList<ExternalConfigLoader>();
+
     /**
      * loader变化的锁
      */
     private static ReentrantReadWriteLock           lock           = new ReentrantReadWriteLock();
+
     /**
      * 读锁，允许并发读 
      */
     private static Lock                             rLock          = lock.readLock();
+
     /**
      * 写锁，写的时候不允许读 
      */
