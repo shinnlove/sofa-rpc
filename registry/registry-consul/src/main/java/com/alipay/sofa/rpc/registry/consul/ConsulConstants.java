@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.registry.consul;
 
 /**
+ * 服务于 Consul 注册适配，组织客户端参数、实例表示或健康实例监听。
+ *
  * All constants of the consul registry
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>

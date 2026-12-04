@@ -23,6 +23,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 封装框架日志的编码、取得或输出，供业务路径记录带应用信息的诊断事件。
+ *
  * 自定义 rpc 的打印日志工厂
  * 
  * @author <a href=mailto:guanchao.ygc@antfin.com>Guanchao Yang</a>

@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.client.aft;
 
 /**
+ * 承载容错窗口的观测对象与评估结果，使调节任务可以按状态选择降权、恢复或忽略。
+ *
  * 资源度量结果描述
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -25,16 +27,29 @@ public class MeasureResultDetail {
     private final InvocationStatDimension invocationStatDimension;
     private final MeasureState            measureState;
 
+    /** 进行一次容错度量使用的时间窗口。 */
     private long                          timeWindow;
+
+    /** 当前窗口内的调用计数。 */
     private long                          windowCount;
+
+    /** 满足度量条件的最小窗口调用数。 */
     private long                          leastWindowCount;
+
+    /** 容错窗口观察到的异常比率。 */
     private double                        abnormalRate;
+
+    /** 容错窗口观察到的异常比率。 */
     private double                        averageAbnormalRate;
     private double                        leastAbnormalRateMultiple;
+
+    /** 节点是否已恢复原始权重。 */
     private boolean                       recoveredOriginWeight;
     private transient boolean             logOnly;
 
     /**
+     * 构造时以 {@code invocation} 初始化 {@code invocationStatDimension}。
+     *
      * Instantiates a new Measure result detail.
      *
      * @param invocation   the invocation
@@ -64,6 +79,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 返回进行一次容错度量使用的时间窗口。
+     *
      * Getter method for property <tt>timeWindow</tt>.
      *
      * @return property value of timeWindow
@@ -73,6 +90,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 设置进行一次容错度量使用的时间窗口。
+     *
      * Setter method for property <tt>timeWindow</tt>.
      *
      * @param timeWindow value to be assigned to property timeWindow
@@ -82,6 +101,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 返回满足度量条件的最小窗口调用数。
+     *
      * Getter method for property <tt>leastWindowCount</tt>.
      *
      * @return property value of leastWindowCount
@@ -91,6 +112,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 设置满足度量条件的最小窗口调用数。
+     *
      * Setter method for property <tt>leastWindowCount</tt>.
      *
      * @param leastWindowCount value to be assigned to property leastWindowCount
@@ -100,6 +123,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 返回当前窗口内的调用计数。
+     *
      * Getter method for property <tt>windowCount</tt>.
      *
      * @return property value of windowCount
@@ -109,6 +134,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 设置当前窗口内的调用计数。
+     *
      * Setter method for property <tt>windowCount</tt>.
      *
      * @param windowCount value to be assigned to property windowCount
@@ -118,6 +145,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 返回容错窗口观察到的异常比率。
+     *
      * Getter method for property <tt>abnormalRate</tt>.
      *
      * @return property value of abnormalRate
@@ -127,6 +156,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 设置容错窗口观察到的异常比率。
+     *
      * Setter method for property <tt>abnormalRate</tt>.
      *
      * @param abnormalRate value to be assigned to property abnormalRate
@@ -136,6 +167,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 返回容错窗口观察到的异常比率。
+     *
      * Getter method for property <tt>averageAbnormalRate</tt>.
      *
      * @return property value of averageAbnormalRate
@@ -145,6 +178,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 设置容错窗口观察到的异常比率。
+     *
      * Setter method for property <tt>averageAbnormalRate</tt>.
      *
      * @param averageAbnormalRate value to be assigned to property averageAbnormalRate
@@ -172,6 +207,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 返回节点是否已恢复原始权重。
+     *
      * Getter method for property <tt>recoveredOriginWeight</tt>.
      *
      * @return property value of recoveredOriginWeight
@@ -181,6 +218,8 @@ public class MeasureResultDetail {
     }
 
     /**
+     * 设置节点是否已恢复原始权重。
+     *
      * Setter method for property <tt>recoveredOriginWeight</tt>.
      *
      * @param recoveredOriginWeight value to be assigned to property recoveredOriginWeight

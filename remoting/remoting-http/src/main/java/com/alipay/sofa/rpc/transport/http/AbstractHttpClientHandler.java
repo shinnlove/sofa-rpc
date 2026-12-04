@@ -48,6 +48,9 @@ import java.util.Map;
 import java.util.concurrent.Executor;
 
 /**
+ * 将 HTTP 响应交给客户端对应的调用方式，处理通道事件和结果交付。
+ * 具体处理见{@link #receiveHttpResponse}、{@link #decode}。
+ *
  * HTTP调用的客户端处理器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -75,6 +78,15 @@ public abstract class AbstractHttpClientHandler implements ClientHandler {
      */
     protected RpcInternalContext   context;
 
+    /**
+     * 构造时保存当前服务引用的消费者配置和候选或已经选中的提供方实例。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @param request 待处理的请求
+     * @param context {@code RpcInternalContext} 类型的 {@code context}
+     * @param classLoader 解析类型使用的类加载器
+     */
     protected AbstractHttpClientHandler(ConsumerConfig consumerConfig, ProviderInfo providerInfo, SofaRequest request,
                                         RpcInternalContext context, ClassLoader classLoader) {
         this.consumerConfig = consumerConfig;
@@ -84,6 +96,9 @@ public abstract class AbstractHttpClientHandler implements ClientHandler {
         this.classLoader = classLoader;
     }
 
+    /**
+     * 记录客户端调用阶段消耗的时间，供后续诊断或追踪读取。
+     */
     protected void recordClientElapseTime() {
         if (context != null) {
             Long startTime = (Long) context.removeAttachment(RpcConstants.INTERNAL_KEY_CLIENT_SEND_TIME);
@@ -93,6 +108,11 @@ public abstract class AbstractHttpClientHandler implements ClientHandler {
         }
     }
 
+    /**
+     * 从调用上下文提取随请求传播的数据。
+     *
+     * @param response 本次调用的响应
+     */
     protected void pickupBaggage(SofaResponse response) {
         if (RpcInvokeContext.isBaggageEnable()) {
             RpcInvokeContext invokeCtx = null;
@@ -109,6 +129,11 @@ public abstract class AbstractHttpClientHandler implements ClientHandler {
         }
     }
 
+    /**
+     * 按照本解码器负责的格式读取输入，交付解码后的结果。
+     *
+     * @param response 本次调用的响应
+     */
     protected void decode(SofaResponse response) {
         AbstractByteBuf byteBuffer = response.getData();
         if (byteBuffer != null) {
@@ -131,11 +156,22 @@ public abstract class AbstractHttpClientHandler implements ClientHandler {
         }
     }
 
+    /**
+     * 返回执行本步骤任务的线程执行器。
+     *
+     * @return 执行器
+     * @see com.alipay.sofa.rpc.transport.ClientHandler#getExecutor
+     */
     @Override
     public Executor getExecutor() {
         return AsyncRuntime.getAsyncThreadPool();
     }
 
+    /**
+     * 相关处理见{@link #onResponse}、{@link #onException}。
+     *
+     * @param msg 本次传入的消息
+     */
     public void receiveHttpResponse(FullHttpResponse msg) {
         HttpHeaders headers = msg.headers();
         ByteBuf content = msg.content();
@@ -193,6 +229,12 @@ public abstract class AbstractHttpClientHandler implements ClientHandler {
      */
     public abstract void doOnException(final Throwable e);
 
+    /**
+     * 将处理交给{@link #doOnResponse}。
+     *
+     * @param response 本次调用的响应
+     * @see com.alipay.sofa.rpc.transport.ClientHandler#onResponse
+     */
     @Override
     public void onResponse(final Object response) {
         Executor executor = getExecutor();
@@ -208,6 +250,12 @@ public abstract class AbstractHttpClientHandler implements ClientHandler {
         }
     }
 
+    /**
+     * 将处理交给{@link #doOnException}。
+     *
+     * @param e 捕获的异常
+     * @see com.alipay.sofa.rpc.transport.ClientHandler#onException
+     */
     @Override
     public void onException(final Throwable e) {
         Executor executor = getExecutor();

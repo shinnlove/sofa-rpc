@@ -17,14 +17,17 @@
 package com.alipay.sofa.rpc.registry.mesh.model;
 
 /**
+ * 描述 Mesh 控制接口交换的数据，字段与发布、撤销或订阅 API 的请求和响应对应。
  * @author bystander
  * @version $Id: PublishServiceRequest.java, v 0.1 2018年04月03日 11:27 AM bystander Exp $
  */
 public class PublishServiceRequest {
 
+    /** 供服务索引使用的名称。 */
     private String           serviceName;
 
     //这个值是类似DEFAULT/XFIRE这种，也有可能是tr
+    /** 协议类型。 */
     private String           protocolType;
 
     //timeout/appName/serialize/p
@@ -32,12 +35,23 @@ public class PublishServiceRequest {
 
     private boolean          onlyPublishInCloud;
 
+    /** 实例所属分组。 */
     private String           group;
 
+    /**
+     * 返回供服务索引使用的名称。
+     *
+     * @return 文本值
+     */
     public String getServiceName() {
         return serviceName;
     }
 
+    /**
+     * 设置供服务索引使用的名称。
+     *
+     * @param serviceName 供服务索引使用的名称
+     */
     public void setServiceName(String serviceName) {
         this.serviceName = serviceName;
     }
@@ -50,10 +64,20 @@ public class PublishServiceRequest {
         this.providerMetaInfo = providerMetaInfo;
     }
 
+    /**
+     * 返回协议类型。
+     *
+     * @return 文本值
+     */
     public String getProtocolType() {
         return protocolType;
     }
 
+    /**
+     * 设置协议类型。
+     *
+     * @param protocolType 协议类型
+     */
     public void setProtocolType(String protocolType) {
         this.protocolType = protocolType;
     }
@@ -66,14 +90,29 @@ public class PublishServiceRequest {
         this.onlyPublishInCloud = onlyPublishInCloud;
     }
 
+    /**
+     * 返回实例所属分组。
+     *
+     * @return 文本值
+     */
     public String getGroup() {
         return group;
     }
 
+    /**
+     * 设置实例所属分组。
+     *
+     * @param group 实例所属分组
+     */
     public void setGroup(String group) {
         this.group = group;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         final StringBuffer sb = new StringBuffer("PublishServiceRequest{");

@@ -22,6 +22,7 @@ import static com.alipay.sofa.rpc.common.SofaOptions.CONFIG_SERIALIZE_BLACKLIST_
 import static com.alipay.sofa.rpc.common.SofaOptions.CONFIG_SERIALIZE_WHITELIST_OVERRIDE;
 
 /**
+ * 集中声明框架配置或协议使用的键与常量；查生效值时可从字段名寻找读取方。
  * @author zhaowang
  * @version : RpcConfigKeys.java, v 0.1 2020年12月14日 9:56 下午 zhaowang Exp $
  */

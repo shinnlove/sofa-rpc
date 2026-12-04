@@ -34,6 +34,8 @@ import static com.alipay.sofa.rpc.common.RpcOptions.TRANSPORT_PAYLOAD_MAX;
 import static com.alipay.sofa.rpc.common.RpcOptions.TRANSPORT_USE_EPOLL;
 
 /**
+ * 在消费者侧描述、持有或操作传输，使上层能用统一契约向所选实例发送请求。
+ *
  * 客户端传输层配置
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -82,6 +84,8 @@ public class ClientTransportConfig {
     private List<ChannelListener> channelListeners;
 
     /**
+     * 返回当前服务引用的消费者配置。
+     *
      * Gets consumer config.
      *
      * @return the consumer config
@@ -91,6 +95,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置当前服务引用的消费者配置。
+     *
      * Sets consumer config.
      *
      * @param consumerConfig the consumer config
@@ -102,6 +108,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 返回候选或已经选中的提供方实例。
+     *
      * Gets provider info.
      *
      * @return the provider info
@@ -111,6 +119,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置候选或已经选中的提供方实例。
+     *
      * Sets provider info.
      *
      * @param providerInfo the provider info
@@ -122,6 +132,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 返回持有当前组件或数据的容器。
+     *
      * Gets container.
      *
      * @return the container
@@ -131,6 +143,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置持有当前组件或数据的容器。
+     *
      * Sets container.
      *
      * @param container the container
@@ -142,6 +156,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 返回连接或调用的超时设置，单位为毫秒。
+     *
      * Gets connect timeout.
      *
      * @return the connect timeout
@@ -151,6 +167,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置连接或调用的超时设置，单位为毫秒。
+     *
      * Sets connect timeout.
      *
      * @param connectTimeout the connect timeout
@@ -162,6 +180,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 返回默认断开连接超时时间。
+     *
      * Gets disconnect timeout.
      *
      * @return the disconnect timeout
@@ -171,6 +191,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置默认断开连接超时时间。
+     *
      * Sets disconnect timeout.
      *
      * @param disconnectTimeout the disconnect timeout
@@ -182,6 +204,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 返回默认的调用超时时间（长连接调用时会被覆盖）。
+     *
      * Gets invoke timeout.
      *
      * @return the invoke timeout
@@ -191,6 +215,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置默认的调用超时时间（长连接调用时会被覆盖）。
+     *
      * Sets invoke timeout.
      *
      * @param invokeTimeout the invoke timeout
@@ -202,6 +228,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 返回默认一个地址建立长连接的数量。
+     *
      * Gets connection num.
      *
      * @return the connection num
@@ -211,6 +239,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置默认一个地址建立长连接的数量。
+     *
      * Sets connection num.
      *
      * @param connectionNum the connection num
@@ -222,6 +252,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 返回最大数据量。
+     *
      * Gets payload.
      *
      * @return the payload
@@ -231,6 +263,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置最大数据量。
+     *
      * Sets payload.
      *
      * @param payload the payload
@@ -242,6 +276,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 判断是否使用Epoll。
+     *
      * Is use epoll boolean.
      *
      * @return the boolean
@@ -251,6 +287,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置是否使用Epoll。
+     *
      * Sets use epoll.
      *
      * @param useEpoll the use epoll
@@ -262,6 +300,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 返回参与通道事件的处理器或监听器。
+     *
      * Gets channel listeners.
      *
      * @return the channel listeners
@@ -271,6 +311,8 @@ public class ClientTransportConfig {
     }
 
     /**
+     * 设置参与通道事件的处理器或监听器。
+     *
      * Sets channel listeners.
      *
      * @param channelListeners the channel listeners
@@ -281,6 +323,11 @@ public class ClientTransportConfig {
         return this;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         return super.toString() + "{" +

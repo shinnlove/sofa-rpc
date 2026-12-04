@@ -23,6 +23,9 @@ import com.alipay.sofa.rpc.listener.ProviderInfoListener;
 import java.util.List;
 
 /**
+ * 连接订阅通知和消费者集群，把地址增加、删除及整组替换转发给当前 Cluster。
+ * 实现入口见{@link #updateAllProviders}、{@link #updateProviders}。
+ *
  * 集群服务端地址监听器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -30,14 +33,27 @@ import java.util.List;
 public class ClusterProviderInfoListener implements ProviderInfoListener {
 
     /**
+     * 当前服务引用的集群实例。
+     *
      * Cluster of client
      */
     private final Cluster cluster;
 
+    /**
+     * 构造时保存当前服务引用的集群实例。
+     *
+     * @param cluster 当前服务引用的集群实例
+     */
     public ClusterProviderInfoListener(Cluster cluster) {
         this.cluster = cluster;
     }
 
+    /**
+     * 把新出现的提供方接入当前地址或连接视图。
+     *
+     * @param group 实例所属分组
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#addProvider
+     */
     @Override
     public void addProvider(ProviderGroup group) {
         if (cluster != null) {
@@ -47,6 +63,12 @@ public class ClusterProviderInfoListener implements ProviderInfoListener {
         }
     }
 
+    /**
+     * 从当前视图移除已退出的提供方。
+     *
+     * @param group 实例所属分组
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#removeProvider
+     */
     @Override
     public void removeProvider(ProviderGroup group) {
         if (cluster != null) {
@@ -56,6 +78,12 @@ public class ClusterProviderInfoListener implements ProviderInfoListener {
         }
     }
 
+    /**
+     * 用新的地址分组协调当前持有的实例信息。
+     *
+     * @param group 实例所属分组
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateProviders
+     */
     @Override
     public void updateProviders(ProviderGroup group) {
         if (cluster != null) {
@@ -65,6 +93,12 @@ public class ClusterProviderInfoListener implements ProviderInfoListener {
         }
     }
 
+    /**
+     * 把整组快照交给当前消费者集群，后者负责更新地址与连接视图。
+     *
+     * @param groups 列表
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateAllProviders
+     */
     @Override
     public void updateAllProviders(List<ProviderGroup> groups) {
         if (cluster != null) {

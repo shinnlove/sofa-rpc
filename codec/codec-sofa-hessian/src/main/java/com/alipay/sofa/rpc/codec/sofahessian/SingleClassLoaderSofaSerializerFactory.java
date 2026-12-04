@@ -34,6 +34,9 @@ import static com.alipay.hessian.generic.io.GenericDeserializer.ARRAY_PREFIX;
 import static com.alipay.sofa.rpc.codec.sofahessian.serialize.GenericCustomThrowableDeterminer.isGenericThrowException;
 
 /**
+ * 在 Hessian 类型解析时管理类加载器选择，适配应用隔离或泛化调用场景。
+ * 具体处理见{@link #putDeserializerToCachedType}。
+ *
  * SofaSerializerFactory used in single class loader.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -52,6 +55,12 @@ public class SingleClassLoaderSofaSerializerFactory extends SerializerFactory {
                                                                               DYNAMIC_LOAD_ENABLE_KEY,
                                                                               Boolean.FALSE.toString()));
 
+    /**
+     * 返回缺省序列化格式或其实现。
+     *
+     * @param cl 类型信息
+     * @return {@code Serializer} 类型的返回结果
+     */
     @Override
     protected Serializer getDefaultSerializer(Class cl) {
         if (_defaultSerializer != null) {
@@ -61,6 +70,13 @@ public class SingleClassLoaderSofaSerializerFactory extends SerializerFactory {
         return new JavaSerializer(cl);
     }
 
+    /**
+     * 将处理交给{@link #putDeserializerToCachedType}。
+     *
+     * @param type 对象或消息的类型标识
+     * @return {@code Deserializer} 类型的返回结果
+     * @throws HessianProtocolException 执行该操作时向调用方传播的异常
+     */
     @Override
     public Deserializer getDeserializer(String type) throws HessianProtocolException {
         if (StringUtils.isEmpty(type)) {
@@ -113,10 +129,22 @@ public class SingleClassLoaderSofaSerializerFactory extends SerializerFactory {
         return deserializer;
     }
 
+    /**
+     * 直接按类型名从单加载器缓存中取得反序列化器。
+     *
+     * @param type 对象或消息的类型标识
+     * @return {@code Deserializer} 类型的返回结果
+     */
     protected Deserializer getDeserializerFromCachedType(String type) {
         return (Deserializer) _cachedTypeDeserializerMap.get(type);
     }
 
+    /**
+     * 用 Hessian 类型名缓存已解析的反序列化器。
+     *
+     * @param type 对象或消息的类型标识
+     * @param deserializer {@code Deserializer} 类型的 {@code deserializer}
+     */
     protected void putDeserializerToCachedType(String type, Deserializer deserializer) {
         _cachedTypeDeserializerMap.put(type, deserializer);
     }

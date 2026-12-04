@@ -19,10 +19,17 @@ package com.alipay.sofa.rpc.event;
 import com.alipay.sofa.rpc.tracer.Tracers;
 
 /**
+ * 在模块初始化、事件订阅或过滤器阶段建立 RPC 调用与追踪系统的联系。 具体处理见{@link #onEvent}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">zhanggeng</a>
  */
 public class SofaTracerSubscriber extends Subscriber {
 
+    /**
+     * 依据 RPC 事件的具体类型把请求发送、响应接收或服务端处理阶段交给相应追踪入口。
+     *
+     * @param originEvent {@code Event} 类型的 {@code originEvent}
+     * @see com.alipay.sofa.rpc.event.Subscriber#onEvent
+     */
     @Override
     public void onEvent(Event originEvent) {
         if (!Tracers.isEnable()) {

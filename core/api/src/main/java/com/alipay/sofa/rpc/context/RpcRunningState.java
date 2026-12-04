@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.context;
 
 /**
+ * 维护 RPC 进程的运行标记，组件可以据此判断是否进入关闭阶段。
+ *
  * RPC 框架运行状态
  * 
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

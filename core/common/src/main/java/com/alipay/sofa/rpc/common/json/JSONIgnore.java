@@ -22,6 +22,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 参与框架内的 JSON 对象映射，处理类型、字段选择、编码或解析错误。
+ *
  * Means this field is IGNORE when json
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

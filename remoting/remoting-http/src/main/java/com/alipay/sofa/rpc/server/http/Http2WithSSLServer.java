@@ -19,6 +19,7 @@ package com.alipay.sofa.rpc.server.http;
 import com.alipay.sofa.rpc.ext.Extension;
 
 /**
+ * 配置并管理 HTTP 协议的服务端监听与请求受理。
  *
  * @author <a href="mailto:466178395@qq.com">LiHao</a>
  * @since 5.6.2
@@ -26,6 +27,9 @@ import com.alipay.sofa.rpc.ext.Extension;
 @Extension("h2")
 public class Http2WithSSLServer extends AbstractHttpServer {
 
+    /**
+     * 将{@code "h2"} 传给父类，沿用父类的初始化流程。
+     */
     public Http2WithSSLServer() {
         super("h2");
     }

@@ -31,6 +31,8 @@ import com.netflix.hystrix.HystrixCommand;
 import java.lang.reflect.InvocationTargetException;
 
 /**
+ * 将同步下游调用包装为 Hystrix 命令；备用结果由配置的 FallbackFactory 生成。
+ *
  * {@link HystrixCommand} for sync requests
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>
@@ -43,9 +45,18 @@ public class SofaHystrixCommand extends HystrixCommand<SofaResponse> implements 
 
     private final RpcInvokeContext   rpcInvokeContext;
 
+    /** 承接后续调用的执行入口。 */
     private final FilterInvoker      invoker;
+
+    /** 待处理的请求。 */
     private final SofaRequest        request;
 
+    /**
+     * 构造时保存承接后续调用的执行入口和待处理的请求。
+     *
+     * @param invoker 承接后续调用的执行入口
+     * @param request 待处理的请求
+     */
     public SofaHystrixCommand(FilterInvoker invoker, SofaRequest request) {
         super(SofaHystrixConfig.loadSetterFactory((ConsumerConfig) invoker.getConfig()).createSetter(invoker, request));
         this.rpcInternalContext = RpcInternalContext.peekContext();
@@ -54,6 +65,12 @@ public class SofaHystrixCommand extends HystrixCommand<SofaResponse> implements 
         this.request = request;
     }
 
+    /**
+     * 此实现的返回路径使用 {@code execute}。
+     *
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @see com.alipay.sofa.rpc.hystrix.SofaHystrixInvokable#invoke
+     */
     @Override
     public SofaResponse invoke() {
         if (isCircuitBreakerOpen() && LOGGER.isWarnEnabled(invoker.getConfig().getAppName())) {
@@ -63,6 +80,12 @@ public class SofaHystrixCommand extends HystrixCommand<SofaResponse> implements 
         return execute();
     }
 
+    /**
+     * 在命令执行线程恢复 RPC 上下文，再运行被保护的下游调用。
+     *
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     protected SofaResponse run() throws Exception {
         RpcInternalContext.setContext(rpcInternalContext);
@@ -75,11 +98,23 @@ public class SofaHystrixCommand extends HystrixCommand<SofaResponse> implements 
         return getFallback(sofaResponse, null);
     }
 
+    /**
+     * 从配置取得后备工厂与对应实现，生成或传递本次失败后的业务结果。
+     *
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     @Override
     protected SofaResponse getFallback() {
         return getFallback(null, getExecutionException());
     }
 
+    /**
+     * 从配置取得后备工厂与对应实现，生成或传递本次失败后的业务结果。
+     *
+     * @param response 本次调用的响应
+     * @param t 调用或处理阶段的异常
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     protected SofaResponse getFallback(SofaResponse response, Throwable t) {
         FallbackFactory fallbackFactory = SofaHystrixConfig.loadFallbackFactory((ConsumerConfig) invoker.getConfig());
         if (fallbackFactory == null) {
@@ -90,6 +125,7 @@ public class SofaHystrixCommand extends HystrixCommand<SofaResponse> implements 
             return super.getFallback();
         }
         try {
+            // 后备对象实现同一业务接口，仍按原 Method 和原实参执行。
             Object fallbackResult = request.getMethod().invoke(fallback, request.getMethodArgs());
             SofaResponse actualResponse = new SofaResponse();
             actualResponse.setAppResponse(fallbackResult);

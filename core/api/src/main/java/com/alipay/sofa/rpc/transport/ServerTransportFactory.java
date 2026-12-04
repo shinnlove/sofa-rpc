@@ -22,6 +22,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 为服务端协议配置创建底层传输实现。
+ *
  * <p>服务端通讯层工厂类</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -34,6 +36,9 @@ public class ServerTransportFactory {
     public static final Map<String, ServerTransport> SERVER_TRANSPORT_MAP = new ConcurrentHashMap<String, ServerTransport>();
 
     /**
+     * 通过{@code ExtensionLoaderFactory.getExtensionLoader} 取得扩展加载器，
+     * 通过{@code SERVER_TRANSPORT_MAP.put} 写入键值映射。
+     *
      * Get ServerTransport
      *
      * @param serverConfig ServerTransportConfig

@@ -27,6 +27,8 @@ import org.jboss.resteasy.spi.ResteasyProviderFactory;
 import java.util.Set;
 
 /**
+ * 适配 JAX-RS 和 RESTEasy 的资源注册、方法定位、分发或客户端构建。
+ * 具体处理见{@link #registerProvider}、{@link #logProviders}。
  * 
  * 
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

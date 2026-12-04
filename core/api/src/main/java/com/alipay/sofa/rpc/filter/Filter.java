@@ -23,6 +23,9 @@ import com.alipay.sofa.rpc.core.response.SofaResponse;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 定义围绕下一层调用器的拦截契约，可在请求前后读取或修改上下文。
+ * 实现入口见{@link #onAsyncResponse}、{@link #invoke}。
+ *
  * Filter SPI
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -31,6 +34,8 @@ import com.alipay.sofa.rpc.ext.Extensible;
 public abstract class Filter {
 
     /**
+     * 根据当前服务配置判断本扩展是否应进入实际调用链。
+     *
      * Is this filter need load in this invoker
      *
      * @param invoker Filter invoker contains ProviderConfig or ConsumerConfig.
@@ -57,6 +62,8 @@ public abstract class Filter {
     public abstract SofaResponse invoke(FilterInvoker invoker, SofaRequest request) throws SofaRpcException;
 
     /**
+     * 在异步响应到达后处理结果与异常，调用者返回时该步骤可能尚未发生。
+     *
      * Do filtering after asynchronous respond, only supported in CONSUMER SIDE. <p>
      * 
      * Because when do async invoke, the code after invoke has been executed after invoker return dummy empty response.

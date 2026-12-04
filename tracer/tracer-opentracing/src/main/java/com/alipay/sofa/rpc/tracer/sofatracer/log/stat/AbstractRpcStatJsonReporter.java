@@ -30,14 +30,25 @@ import com.alipay.sofa.rpc.tracer.sofatracer.log.tags.RpcSpanTags;
 import java.util.Map;
 
 /**
+ * 聚合并输出 RPC 追踪统计，统计维度依具体客户端或服务端实现选择。
+ * 具体处理见{@link #doReportStat}、{@link #print}。
+ *
  * AbstractRpcStatReporter
  *
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
  */
 public abstract class AbstractRpcStatJsonReporter extends AbstractSofaTracerStatisticReporter {
 
+    /** 当前读写操作使用的缓冲区。 */
     private static JsonStringBuilder buffer = new JsonStringBuilder();
 
+    /**
+     * 将{@code statTracerName, rollingPolicy, logReserveConfig} 传给父类，沿用父类的初始化流程。
+     *
+     * @param statTracerName 文本值
+     * @param rollingPolicy 文本值
+     * @param logReserveConfig 文本值
+     */
     public AbstractRpcStatJsonReporter(String statTracerName, String rollingPolicy, String logReserveConfig) {
         super(statTracerName, rollingPolicy, logReserveConfig);
     }
@@ -95,6 +106,8 @@ public abstract class AbstractRpcStatJsonReporter extends AbstractSofaTracerStat
     public abstract String getToApp(Map<String, String> tagsWithStr);
 
     /**
+     * 返回实例所属区域。
+     *
      * Get zone
      *
      * @param tagsWithStr tags
@@ -102,6 +115,12 @@ public abstract class AbstractRpcStatJsonReporter extends AbstractSofaTracerStat
      */
     public abstract String getZone(Map<String, String> tagsWithStr);
 
+    /**
+     * 返回本次操作是否成功。
+     *
+     * @param resultCode 供调用方判断结果的状态码
+     * @return 判断成立时返回 true
+     */
     protected boolean isSuccess(String resultCode) {
         //todo 需要判断成功失败的标识
         return "00".equals(resultCode) || "0".equals(resultCode)
@@ -116,6 +135,12 @@ public abstract class AbstractRpcStatJsonReporter extends AbstractSofaTracerStat
         }
     }
 
+    /**
+     * 将处理交给{@link #statKeySplit}。
+     *
+     * @param statKey {@code StatKey} 类型的 {@code statKey}
+     * @param values {@code long[]} 类型的 {@code values}
+     */
     @Override
     public void print(StatKey statKey, long[] values) {
         if (this.isClosePrint.get()) {

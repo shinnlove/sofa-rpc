@@ -20,6 +20,10 @@ import com.alipay.sofa.rpc.core.request.SofaRequest;
 import com.alipay.sofa.rpc.core.response.SofaResponse;
 import com.alipay.sofa.rpc.message.ResponseFuture;
 
+/**
+ * 适配 Triple 客户端的调用或通道生命周期，在 RPC 请求与 gRPC 通道之间传递数据。
+ * 具体处理见{@link #asyncInvoke}、{@link #invoke}。
+ */
 public interface TripleInvoker {
 
     public SofaResponse invoke(SofaRequest sofaRequest, int timeout) throws Exception;

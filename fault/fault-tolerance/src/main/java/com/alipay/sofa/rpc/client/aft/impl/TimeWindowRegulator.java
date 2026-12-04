@@ -50,6 +50,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 按时间窗口度量调用统计，再由独立任务执行降权与恢复策略。 实现入口见{@link #init}、{@link #destroy}。
+ *
  * 按时间窗口进行调控
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -115,6 +117,11 @@ public class TimeWindowRegulator implements Regulator {
      */
     private final InvocationStatListener             listener           = new TimeWindowRegulatorListener();
 
+    /**
+     * 通过扩展别名取得度量、调控、降级和恢复策略，为周期任务准备监听关系。
+     *
+     * @see com.alipay.sofa.rpc.client.aft.Regulator#init
+     */
     @Override
     public void init() {
         String measureStrategyAlias = RpcConfigs
@@ -136,6 +143,11 @@ public class TimeWindowRegulator implements Regulator {
         InvocationStatFactory.addListener(listener);
     }
 
+    /**
+     * 通过{@code measureStarted.compareAndSet} 以原子比较更新状态。
+     *
+     * @see com.alipay.sofa.rpc.client.aft.Regulator#startRegulate
+     */
     @Override
     public void startRegulate() {
         if (measureStarted.compareAndSet(false, true)) {
@@ -143,6 +155,11 @@ public class TimeWindowRegulator implements Regulator {
         }
     }
 
+    /**
+     * 通过{@code measureStarted.compareAndSet} 以原子比较更新状态。
+     *
+     * @see com.alipay.sofa.rpc.client.aft.Regulator#stopRegulate
+     */
     @Override
     public void stopRegulate() {
         if (measureStarted.compareAndSet(true, false)) {
@@ -150,6 +167,11 @@ public class TimeWindowRegulator implements Regulator {
         }
     }
 
+    /**
+     * 将处理交给{@link #stopRegulate}。
+     *
+     * @see com.alipay.sofa.rpc.client.aft.Regulator#destroy
+     */
     @Override
     public void destroy() {
         // close scheduled service
@@ -172,6 +194,9 @@ public class TimeWindowRegulator implements Regulator {
      */
     private class MeasureRunnable implements Runnable {
 
+        /**
+         * 通过{@code measureCounter.incrementAndGet} 原子递增计数。
+         */
         @Override
         public void run() {
             measureCounter.incrementAndGet();
@@ -188,6 +213,12 @@ public class TimeWindowRegulator implements Regulator {
             }
         }
 
+        /**
+         * 判断当前时刻是否已到本次容错度量窗口的处理时间。
+         *
+         * @param measureModel {@code MeasureModel} 类型的 {@code measureModel}
+         * @return 判断成立时返回 true
+         */
         private boolean isArriveTimeWindow(MeasureModel measureModel) {
             long timeWindow = FaultToleranceConfigManager.getTimeWindow(measureModel.getAppName());
             return measureCounter.get() % timeWindow == 0;
@@ -210,6 +241,9 @@ public class TimeWindowRegulator implements Regulator {
             this.measureResult = measureResult;
         }
 
+        /**
+         * 将处理交给{@link #doRegulate}。
+         */
         @Override
         public void run() {
             List<MeasureResultDetail> measureResultDetails = measureResult.getAllMeasureResultDetails();
@@ -224,6 +258,8 @@ public class TimeWindowRegulator implements Regulator {
         }
 
         /**
+         * 根据窗口状态决定降权、恢复或仅保留观察，并限制同一服务同时降级的节点数。
+         *
          * Do regulate.
          *
          * @param measureResultDetail the measure result detail
@@ -271,6 +307,12 @@ public class TimeWindowRegulator implements Regulator {
     }
 
     class TimeWindowRegulatorListener implements InvocationStatListener {
+        /**
+         * 通过{@code measureModels.add} 追加元素。
+         *
+         * @param invocationStat {@code InvocationStat} 类型的 {@code invocationStat}
+         * @see com.alipay.sofa.rpc.client.aft.InvocationStatFactory.InvocationStatListener#onAddInvocationStat
+         */
         @Override
         public void onAddInvocationStat(InvocationStat invocationStat) {
             if (measureStrategy != null) {
@@ -282,6 +324,12 @@ public class TimeWindowRegulator implements Regulator {
             }
         }
 
+        /**
+         * 在观测对象退出时移除相应的调用统计。
+         *
+         * @param invocationStat {@code InvocationStat} 类型的 {@code invocationStat}
+         * @see com.alipay.sofa.rpc.client.aft.InvocationStatFactory.InvocationStatListener#onRemoveInvocationStat
+         */
         @Override
         public void onRemoveInvocationStat(InvocationStat invocationStat) {
             if (measureStrategy != null) {

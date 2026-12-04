@@ -21,26 +21,56 @@ import com.alipay.sofa.rpc.tracer.sofatracer.log.tags.RpcSpanTags;
 import java.util.Map;
 
 /**
+ * 聚合并输出 RPC 追踪统计，统计维度依具体客户端或服务端实现选择。
+ *
  * RpcServerStatReporter
  *
  * @author <a href=mailto:guanchao.ygc@antfin.com>GuanChao Yang</a>
  */
 public class RpcServerStatJsonReporter extends AbstractRpcStatJsonReporter {
 
+    /**
+     * 将{@code statTracerName, rollingPolicy, logReserveConfig} 传给父类，沿用父类的初始化流程。
+     *
+     * @param statTracerName 文本值
+     * @param rollingPolicy 文本值
+     * @param logReserveConfig 文本值
+     */
     public RpcServerStatJsonReporter(String statTracerName, String rollingPolicy, String logReserveConfig) {
         super(statTracerName, rollingPolicy, logReserveConfig);
     }
 
+    /**
+     * 按 {@code RpcSpanTags.REMOTE_APP} 从 {@code tagsWithStr} 取得对应条目。
+     *
+     * @param tagsWithStr 键值映射
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.tracer.sofatracer.log.stat.AbstractRpcStatJsonReporter#getFromApp
+     */
     @Override
     public String getFromApp(Map<String, String> tagsWithStr) {
         return tagsWithStr.get(RpcSpanTags.REMOTE_APP);
     }
 
+    /**
+     * 按 {@code RpcSpanTags.LOCAL_APP} 从 {@code tagsWithStr} 取得对应条目。
+     *
+     * @param tagsWithStr 键值映射
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.tracer.sofatracer.log.stat.AbstractRpcStatJsonReporter#getToApp
+     */
     @Override
     public String getToApp(Map<String, String> tagsWithStr) {
         return tagsWithStr.get(RpcSpanTags.LOCAL_APP);
     }
 
+    /**
+     * 返回实例所属区域。
+     *
+     * @param tagsWithStr 键值映射
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.tracer.sofatracer.log.stat.AbstractRpcStatJsonReporter#getZone
+     */
     @Override
     public String getZone(Map<String, String> tagsWithStr) {
         //服务端统计的是来源 zone

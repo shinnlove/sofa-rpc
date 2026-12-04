@@ -24,6 +24,7 @@ import com.alipay.sofa.rpc.common.utils.StringUtils;
 import com.alipay.sofa.rpc.config.RegistryConfig;
 
 /**
+ * 封装 SOFARegistry 客户端的创建及使用，为服务注册与订阅复用底层会话。
  * @author bystander
  * @version $Id: SofaRegistryClient.java, v 0.1 2018年03月13日 10:20 AM bystander Exp $
  */
@@ -32,6 +33,7 @@ public class SofaRegistryClient {
     public static final String    LOCAL_DATACENTER = "DefaultDataCenter";
     public static final String    LOCAL_REGION     = "DEFAULT_ZONE";
 
+    /** 访问注册中心的客户端。 */
     private static RegistryClient registryClient;
 
     public static synchronized RegistryClient getRegistryClient(String appName, RegistryConfig registryConfig) {

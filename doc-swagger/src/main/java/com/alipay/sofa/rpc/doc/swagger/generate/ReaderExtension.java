@@ -23,6 +23,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 
 /**
+ * 从公开的服务与方法描述里提取 API 文档所需信息，供 Swagger 模块展示。
+ * 具体处理见{@link #applySecurityRequirements}、{@link #applyImplicitParameters}。
+ *
  * The <code>ReaderExtension</code> interface defines methods for scans resources for Swagger.
  */
 public interface ReaderExtension {
@@ -36,6 +39,8 @@ public interface ReaderExtension {
     int getPriority();
 
     /**
+     * 判断是否还有可读取的数据。
+     *
      * Checks that a resource should be scanned.
      *
      * @param context is the resource context
@@ -71,6 +76,8 @@ public interface ReaderExtension {
     String getHttpMethod(ReaderContext context, Method method);
 
     /**
+     * 返回资源或服务路径。
+     *
      * Returns operation's path.
      *
      * @param context is the resource context
@@ -113,6 +120,8 @@ public interface ReaderExtension {
     void applySchemes(ReaderContext context, Operation operation, Method method);
 
     /**
+     * 设置当前声明是否已标记为过时。
+     *
      * Sets the deprecated flag to the operation.
      *
      * @param operation is the container for the operation data
@@ -148,6 +157,8 @@ public interface ReaderExtension {
     void applyResponses(ReaderContext context, Operation operation, Method method);
 
     /**
+     * 把本次服务配置中的附加参数应用到目标对象。
+     *
      * Reads the parameters from the method's annotations and applies these to the operation.
      *
      * @param context     is the resource context
@@ -175,6 +186,14 @@ public interface ReaderExtension {
      */
     void applyExtensions(ReaderContext context, Operation operation, Method method);
 
+    /**
+     * 把本次服务配置中的附加参数应用到目标对象。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @param interfaceMethod 反射方法
+     */
     void applyParameters(ReaderContext context, Operation operation, Method method,
                          Method interfaceMethod);
 

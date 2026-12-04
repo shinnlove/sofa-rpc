@@ -28,6 +28,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 按别名或编号取得序列化器，保证发送和接收两端能够选择相应的对象格式。
+ *
  * 序列化工厂
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -50,6 +52,12 @@ public final class SerializerFactory {
      */
     private final static ExtensionLoader<Serializer>     EXTENSION_LOADER    = buildLoader();
 
+    /**
+     * 通过{@code ExtensionLoaderFactory.getExtensionLoader} 取得扩展加载器，
+     * 通过{@code extensionLoader.addListener} 登记后续通知的监听器。
+     *
+     * @return {@code ExtensionLoader<Serializer>} 类型的返回结果
+     */
     private static ExtensionLoader<Serializer> buildLoader() {
         ExtensionLoader<Serializer> extensionLoader = ExtensionLoaderFactory.getExtensionLoader(Serializer.class);
         extensionLoader.addListener(new ExtensionLoaderListener<Serializer>() {

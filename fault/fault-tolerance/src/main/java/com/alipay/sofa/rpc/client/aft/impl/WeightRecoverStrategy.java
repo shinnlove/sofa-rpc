@@ -29,6 +29,7 @@ import com.alipay.sofa.rpc.log.Logger;
 import com.alipay.sofa.rpc.log.LoggerFactory;
 
 /**
+ * 按恢复系数提高实例权重，到达原权重时结束该次恢复。
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
  */
 @Extension("weight")
@@ -38,6 +39,12 @@ public class WeightRecoverStrategy implements RecoverStrategy {
      */
     private static final Logger LOGGER = LoggerFactory.getLogger(WeightRecoverStrategy.class);
 
+    /**
+     * 根据当前权重和恢复系数逐步回升，恢复到原值后标记该节点已经完成恢复。
+     *
+     * @param measureResultDetail 对应节点在当前时间窗口的度量与调节信息
+     * @see com.alipay.sofa.rpc.client.aft.RecoverStrategy#recover
+     */
     @Override
     public void recover(MeasureResultDetail measureResultDetail) {
         InvocationStatDimension statDimension = measureResultDetail.getInvocationStatDimension();

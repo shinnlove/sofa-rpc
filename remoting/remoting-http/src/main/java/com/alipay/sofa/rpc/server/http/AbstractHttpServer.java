@@ -41,6 +41,9 @@ import java.util.Map;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
+ * 配置并管理 HTTP 协议的服务端监听与请求受理。
+ * 具体处理见{@link #convertConfig}、{@link #registerProcessor}。
+ *
  * HttpServer for HTTP/1.1 and HTTP/2
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -48,8 +51,14 @@ import java.util.concurrent.ThreadPoolExecutor;
  */
 public abstract class AbstractHttpServer implements Server {
 
+    /** 持有当前组件或数据的容器。 */
     protected final String container;
 
+    /**
+     * 构造时保存持有当前组件或数据的容器。
+     *
+     * @param container 持有当前组件或数据的容器
+     */
     public AbstractHttpServer(String container) {
         this.container = container;
     }
@@ -69,6 +78,8 @@ public abstract class AbstractHttpServer implements Server {
      */
     protected ServerTransportConfig serverTransportConfig;
     /**
+     * 处理入站请求的服务端组件。
+     *
      * Http Server handler
      */
     protected HttpServerHandler     serverHandler;
@@ -82,6 +93,12 @@ public abstract class AbstractHttpServer implements Server {
      */
     protected ThreadPoolExecutor    bizThreadPool;
 
+    /**
+     * 相关处理见{@link #convertConfig}、{@link #initThreadPool}。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     * @see com.alipay.sofa.rpc.server.Server#init
+     */
     @Override
     public void init(ServerConfig serverConfig) {
         this.serverConfig = serverConfig;
@@ -96,6 +113,12 @@ public abstract class AbstractHttpServer implements Server {
         this.serverTransportConfig.setServerHandler(serverHandler);
     }
 
+    /**
+     * 向 {@code threadPool} 写入{@code threadFactory}、{@code rejectedExecutionHandler}。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     * @return {@code ThreadPoolExecutor} 类型的返回结果
+     */
     protected ThreadPoolExecutor initThreadPool(ServerConfig serverConfig) {
         ThreadPoolExecutor threadPool = BusinessPool.initPool(serverConfig);
         threadPool.setThreadFactory(new NamedThreadFactory("SEV-" + serverConfig.getProtocol().toUpperCase()
@@ -107,6 +130,11 @@ public abstract class AbstractHttpServer implements Server {
         return threadPool;
     }
 
+    /**
+     * 将处理交给{@link #initThreadPool}。
+     *
+     * @see com.alipay.sofa.rpc.server.Server#start
+     */
     @Override
     public void start() {
         if (started) {
@@ -136,16 +164,33 @@ public abstract class AbstractHttpServer implements Server {
         }
     }
 
+    /**
+     * 返回组件是否已经启动。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.server.Server#isStarted
+     */
     @Override
     public boolean isStarted() {
         return started;
     }
 
+    /**
+     * 判断 {@code serverHandler} 中是否还有元素。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.server.Server#hasNoEntry
+     */
     @Override
     public boolean hasNoEntry() {
         return serverHandler.isEmpty();
     }
 
+    /**
+     * 通过{@code EventBus.post} 发布运行事件。
+     *
+     * @see com.alipay.sofa.rpc.server.Server#stop
+     */
     @Override
     public void stop() {
         if (!started) {
@@ -174,6 +219,13 @@ public abstract class AbstractHttpServer implements Server {
         }
     }
 
+    /**
+     * 将处理器与它所匹配的分发键关联起来，后续命中该键的请求从这里进入。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param instance {@code Invoker} 类型的 {@code instance}
+     * @see com.alipay.sofa.rpc.server.Server#registerProcessor
+     */
     @Override
     public void registerProcessor(ProviderConfig providerConfig, Invoker instance) {
         // 缓存Invoker对象
@@ -200,6 +252,13 @@ public abstract class AbstractHttpServer implements Server {
         }
     }
 
+    /**
+     * 将处理交给{@link #stop}。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param closeIfNoEntry 布尔值
+     * @see com.alipay.sofa.rpc.server.Server#unRegisterProcessor
+     */
     @Override
     public void unRegisterProcessor(ProviderConfig providerConfig, boolean closeIfNoEntry) {
         if (!started) {
@@ -219,6 +278,11 @@ public abstract class AbstractHttpServer implements Server {
         return providerConfig.getInterfaceId() + (StringUtils.isEmpty(uniqueId) ? StringUtils.EMPTY : ":" + uniqueId);
     }
 
+    /**
+     * 将处理交给{@link #stop}。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         if (!started) {
@@ -236,6 +300,11 @@ public abstract class AbstractHttpServer implements Server {
         hook.postDestroy();
     }
 
+    /**
+     * 返回业务线程池。
+     *
+     * @return {@code ThreadPoolExecutor} 类型的返回结果
+     */
     public ThreadPoolExecutor getBizThreadPool() {
         return bizThreadPool;
     }

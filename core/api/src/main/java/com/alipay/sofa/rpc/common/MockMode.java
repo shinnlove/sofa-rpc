@@ -16,6 +16,9 @@
  */
 package com.alipay.sofa.rpc.common;
 
+/**
+ * 定义消费者提前转入模拟调用的模式，由集群在普通远程调用开始前读取。
+ */
 public class MockMode {
 
     public static final String LOCAL  = "local";

@@ -21,6 +21,8 @@ import com.alipay.sofa.rpc.common.annotation.Unstable;
 import java.io.Closeable;
 
 /**
+ * 提供异步结果的通知入口，使调用线程可以先返回，结果随后交给回调处理。 具体处理见{@link #notify}。
+ *
  * <p>面向用户的，回调的抽象类，实现通知方法，指定传递对象</p>
  * <p>
  *

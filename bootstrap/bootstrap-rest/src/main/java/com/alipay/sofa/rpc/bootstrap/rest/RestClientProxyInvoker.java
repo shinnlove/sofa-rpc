@@ -21,6 +21,7 @@ import com.alipay.sofa.rpc.bootstrap.DefaultClientProxyInvoker;
 import com.alipay.sofa.rpc.config.ConfigUniqueNameGenerator;
 
 /**
+ * 在客户端代理入口应用本协议的请求装饰规则，再把调用交给集群。 具体处理见{@link #cacheCommonData}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class RestClientProxyInvoker extends DefaultClientProxyInvoker {
@@ -33,6 +34,11 @@ public class RestClientProxyInvoker extends DefaultClientProxyInvoker {
         super(bootstrap);
     }
 
+    /**
+     * 预先保存这个服务引用在各次调用之间可以复用的请求信息。
+     *
+     * @see com.alipay.sofa.rpc.bootstrap.DefaultClientProxyInvoker#cacheCommonData
+     */
     @Override
     protected void cacheCommonData() {
         // 缓存数据

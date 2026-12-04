@@ -51,6 +51,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 从公开的服务与方法描述里提取 API 文档所需信息，供 Swagger 模块展示。 具体处理见{@link #inspectClass}。
+ *
  * Uses the LocalVariableTable information in the method attributes to discover parameter
  * names. Returns {@code null} if the class file was compiled without debug information.
  *
@@ -85,6 +87,12 @@ public class LocalVariableTableParameterNameDiscoverer {
                                                                                    new ConcurrentHashMap<Class<?>, Map<Member, String[]>>(
                                                                                        32);
 
+    /**
+     * 将处理交给{@link #inspectClass}。
+     *
+     * @param originalMethod 反射方法
+     * @return 字符串数组
+     */
     public String[] getParameterNames(Method originalMethod) {
         Class<?> declaringClass = originalMethod.getDeclaringClass();
         Map<Member, String[]> map = this.parameterNamesCache.get(declaringClass);
@@ -98,6 +106,12 @@ public class LocalVariableTableParameterNameDiscoverer {
         return null;
     }
 
+    /**
+     * 将处理交给{@link #inspectClass}。
+     *
+     * @param ctor {@code Constructor} 类型的 {@code ctor}
+     * @return 字符串数组
+     */
     public String[] getParameterNames(Constructor<?> ctor) {
         Class<?> declaringClass = ctor.getDeclaringClass();
         Map<Member, String[]> map = this.parameterNamesCache.get(declaringClass);
@@ -112,8 +126,13 @@ public class LocalVariableTableParameterNameDiscoverer {
     }
 
     /**
+     * 通过{@code is.close} 释放所持资源。
+     *
      * Inspects the target class. Exceptions will be logged and a maker map returned
      * to indicate the lack of debug information.
+     *
+     * @param clazz 消息类型或其表示
+     * @return 键值映射
      */
     private Map<Member, String[]> inspectClass(Class<?> clazz) {
         InputStream is = clazz.getResourceAsStream(getClassFileName(clazz));
@@ -160,10 +179,17 @@ public class LocalVariableTableParameterNameDiscoverer {
 
         private static final String         STATIC_CLASS_INIT = "<clinit>";
 
+        /** 消息类型或其表示。 */
         private final Class<?>              clazz;
 
         private final Map<Member, String[]> memberMap;
 
+        /**
+         * 构造时保存消息类型或其表示。
+         *
+         * @param clazz 消息类型或其表示
+         * @param memberMap 键值映射
+         */
         public ParameterNameDiscoveringVisitor(Class<?> clazz, Map<Member, String[]> memberMap) {
             super(Opcodes.ASM7);
             this.clazz = clazz;
@@ -179,6 +205,12 @@ public class LocalVariableTableParameterNameDiscoverer {
             return null;
         }
 
+        /**
+         * 识别编译器生成的方法，供代理生成阶段处理桥接和合成成员。
+         *
+         * @param access 整型值
+         * @return 判断成立时返回 true
+         */
         private static boolean isSyntheticOrBridged(int access) {
             return (((access & Opcodes.ACC_SYNTHETIC) | (access & Opcodes.ACC_BRIDGE)) > 0);
         }
@@ -192,10 +224,12 @@ public class LocalVariableTableParameterNameDiscoverer {
 
         private static final String         CONSTRUCTOR = "<init>";
 
+        /** 消息类型或其表示。 */
         private final Class<?>              clazz;
 
         private final Map<Member, String[]> memberMap;
 
+        /** 对外使用的名称。 */
         private final String                name;
 
         private final Type[]                args;
@@ -212,6 +246,15 @@ public class LocalVariableTableParameterNameDiscoverer {
          */
         private final int[]                 lvtSlotIndex;
 
+        /**
+         * 构造时保存消息类型或其表示和对外使用的名称。
+         *
+         * @param clazz 消息类型或其表示
+         * @param map 键值映射
+         * @param name 对外使用的名称
+         * @param desc 文本值
+         * @param isStatic 布尔值
+         */
         public LocalVariableTableVisitor(Class<?> clazz, Map<Member, String[]> map, String name, String desc,
                                          boolean isStatic) {
             super(Opcodes.ASM7);
@@ -235,6 +278,9 @@ public class LocalVariableTableParameterNameDiscoverer {
             }
         }
 
+        /**
+         * 将处理交给{@link #resolveMember}。
+         */
         @Override
         public void visitEnd() {
             if (this.hasLvtInfo || (this.isStatic && this.parameterNames.length == 0)) {

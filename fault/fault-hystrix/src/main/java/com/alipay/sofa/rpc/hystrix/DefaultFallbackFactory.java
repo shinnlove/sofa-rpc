@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.hystrix;
 
 /**
+ * 持有配置的后备业务对象，创建时将该对象原样交给 Hystrix 命令。
+ *
  * Default implements, returns a constant fallback
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>

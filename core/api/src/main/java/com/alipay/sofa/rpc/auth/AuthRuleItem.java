@@ -17,21 +17,35 @@
 package com.alipay.sofa.rpc.auth;
 
 /**
+ * 表示服务授权规则中的结构化配置，规则、分组和条件在模型层组合。
  *
  * @author lepdou
  * @version $Id: AuthRuleItem.java, v 0.1 2019年04月11日 下午7:53 lepdou Exp $
  */
 public class AuthRuleItem {
 
+    /** 对象或消息的类型标识。 */
     private String type;
     private String field;
     private String operation;
+
+    /** 当前操作所用的键或值。 */
     private String value;
 
+    /**
+     * 返回对象或消息的类型标识。
+     *
+     * @return 文本值
+     */
     public String getType() {
         return type;
     }
 
+    /**
+     * 设置对象或消息的类型标识。
+     *
+     * @param type 对象或消息的类型标识
+     */
     public void setType(String type) {
         this.type = type;
     }
@@ -52,10 +66,20 @@ public class AuthRuleItem {
         this.operation = operation;
     }
 
+    /**
+     * 返回当前操作所用的键或值。
+     *
+     * @return 文本值
+     */
     public String getValue() {
         return value;
     }
 
+    /**
+     * 设置当前操作所用的键或值。
+     *
+     * @param value 当前操作所用的键或值
+     */
     public void setValue(String value) {
         this.value = value;
     }

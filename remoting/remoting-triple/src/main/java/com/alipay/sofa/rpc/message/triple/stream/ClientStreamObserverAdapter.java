@@ -27,6 +27,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+ * 将 Triple 的单次或流式响应交还上层 Future 或观察者。 具体处理见{@link #onNext}、{@link #onError}。
+ *
  * ClientStreamObserverAdapter.
  */
 public class ClientStreamObserverAdapter implements StreamObserver<triple.Response> {
@@ -35,13 +37,17 @@ public class ClientStreamObserverAdapter implements StreamObserver<triple.Respon
 
     private final SofaStreamObserver<Object> sofaStreamObserver;
 
+    /** 对象与传输字节之间的序列化器或其标识。 */
     private final Serializer                 serializer;
 
     private volatile Class<?>                returnType;
 
+    /** 解析类型使用的类加载器。 */
     private final ClassLoader                classLoader;
 
     /**
+     * 构造时保存解析类型使用的类加载器。
+     *
      * Instantiates a new triple stream invoker callback adapter.
      *
      * @param sofaStreamObserver stream callback
@@ -55,6 +61,11 @@ public class ClientStreamObserverAdapter implements StreamObserver<triple.Respon
         this.classLoader = classLoader;
     }
 
+    /**
+     * 接收流中下一项数据，交给当前观察者处理。
+     *
+     * @param response 本次调用的响应
+     */
     @Override
     public void onNext(triple.Response response) {
         byte[] responseData = response.getData().toByteArray();
@@ -79,6 +90,11 @@ public class ClientStreamObserverAdapter implements StreamObserver<triple.Respon
         }
     }
 
+    /**
+     * 接收流或异步调用的失败原因并交给当前的错误处理。
+     *
+     * @param t 调用或处理阶段的异常
+     */
     @Override
     public void onError(Throwable t) {
         ClassLoader oldClassloader = Thread.currentThread().getContextClassLoader();
@@ -90,6 +106,9 @@ public class ClientStreamObserverAdapter implements StreamObserver<triple.Respon
         }
     }
 
+    /**
+     * 接收流已正常结束的通知。
+     */
     @Override
     public void onCompleted() {
         ClassLoader oldClassloader = Thread.currentThread().getContextClassLoader();

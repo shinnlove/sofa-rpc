@@ -41,6 +41,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 适配 JAX-RS 和 RESTEasy 的资源注册、方法定位、分发或客户端构建。 具体处理见{@link #start}。
+ *
  * SofaResteasyDeployment base on ResteasyDeployment.<br>
  * 修改之处请搜索 CHANGE
  *
@@ -53,6 +55,10 @@ public class SofaResteasyDeployment extends ResteasyDeployment {
      */
     private static final Logger LOGGER = LoggerFactory.getLogger(SofaResteasyDeployment.class);
 
+    /**
+     * 通过{@code defaultContextObjects.put} 写入键值映射，
+     * 通过{@code contextDataMap.put} 写入键值映射。
+     */
     @Override
     public void start()
     {

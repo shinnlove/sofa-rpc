@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Random;
 
 /**
+ * 采用随机选择策略在候选实例之间分配请求。
+ *
  * 负载均衡随机算法:全部列表按权重随机选择
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -47,6 +49,14 @@ public class RandomLoadBalancer extends AbstractLoadBalancer {
         super(consumerBootstrap);
     }
 
+    /**
+     * 根据候选节点的权重情况确定随机选取方式，将抽中的 ProviderInfo 交回集群。
+     *
+     * @param invocation RPC 请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 本次选中的提供方信息
+     * @see com.alipay.sofa.rpc.client.AbstractLoadBalancer#doSelect
+     */
     @Override
     public ProviderInfo doSelect(SofaRequest invocation, List<ProviderInfo> providerInfos) {
         ProviderInfo providerInfo = null;

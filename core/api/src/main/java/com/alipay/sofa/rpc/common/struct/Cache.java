@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.common.struct;
 
 /**
+ * 将常用值缓存于进程内，供框架组件重复查询。
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
  */

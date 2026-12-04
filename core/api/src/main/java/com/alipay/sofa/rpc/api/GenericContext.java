@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.api;
 
 /**
+ * 为只知道服务名、方法名和参数描述的调用提供泛化请求入口或上下文。
+ *
  * GenericContext
  * 
  * @author <a href="mailto:caojie.cj@antfin.com">CaoJie</a>
@@ -39,10 +41,20 @@ public class GenericContext {
      */
     private long                       clientTimeout;
 
+    /**
+     * 返回连接或调用的超时设置，单位为毫秒。
+     *
+     * @return 长整型值
+     */
     public long getClientTimeout() {
         return clientTimeout;
     }
 
+    /**
+     * 设置连接或调用的超时设置，单位为毫秒。
+     *
+     * @param clientTimeout 连接或调用的超时设置，单位为毫秒
+     */
     public void setClientTimeout(long clientTimeout) {
         this.clientTimeout = clientTimeout;
     }

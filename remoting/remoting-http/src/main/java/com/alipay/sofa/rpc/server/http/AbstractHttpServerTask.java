@@ -55,6 +55,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 把 HTTP 入站请求转交业务执行，再把服务结果映射回相应的 HTTP 响应。
+ * 具体处理见{@link #run}、{@link #doInvoke}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -65,16 +67,31 @@ public abstract class AbstractHttpServerTask extends AbstractTask {
      **/
     private static final Logger           LOGGER = LoggerFactory.getLogger(Http2ServerTask.class);
 
+    /** 待处理的请求。 */
     protected final SofaRequest           request;
     protected final ChannelHandlerContext ctx;
+
+    /** 处理入站请求的服务端组件。 */
     protected final HttpServerHandler     serverHandler;
 
+    /**
+     * 构造时保存处理入站请求的服务端组件和待处理的请求。
+     *
+     * @param serverHandler 处理入站请求的服务端组件
+     * @param request 待处理的请求
+     * @param ctx 当前处理器的 Netty 通道上下文
+     */
     public AbstractHttpServerTask(HttpServerHandler serverHandler, SofaRequest request, ChannelHandlerContext ctx) {
         this.serverHandler = serverHandler;
         this.request = request;
         this.ctx = ctx;
     }
 
+    /**
+     * 相关处理见{@link #cannotFoundService}、{@link #cannotFoundServiceMethod}。
+     *
+     * @see com.alipay.sofa.rpc.server.AbstractTask#run
+     */
     @Override
     public void run() {
 
@@ -213,6 +230,15 @@ public abstract class AbstractHttpServerTask extends AbstractTask {
         }
     }
 
+    /**
+     * 通过{@code invoker.invoke} 转交后续调用。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param invoker 承接后续调用的执行入口
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     */
     protected SofaResponse doInvoke(String serviceName, Invoker invoker, SofaRequest request) throws SofaRpcException {
         // 开始调用，先记下当前的ClassLoader
         ClassLoader rpcCl = Thread.currentThread().getContextClassLoader();

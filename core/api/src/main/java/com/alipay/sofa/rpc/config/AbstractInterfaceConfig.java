@@ -56,6 +56,9 @@ import static com.alipay.sofa.rpc.common.RpcOptions.SERVICE_SUBSCRIBE;
 import static com.alipay.sofa.rpc.config.ConfigValueHelper.checkNormalWithCommaColon;
 
 /**
+ * 集中保存提供方与消费方共享的接口标识、方法配置和过滤器等属性。
+ * 实现入口见{@link #updateAttribute}、{@link #queryAttribute}。
+ *
  * 接口级的公共配置
  * <p>
  *
@@ -231,6 +234,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     protected transient volatile ConfigListener      configListener;
 
     /**
+     * 返回对外暴露的接口类型。
+     *
      * Gets proxy class.
      *
      * @return the proxyClass
@@ -245,6 +250,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     protected abstract String buildKey();
 
     /**
+     * 设置对外暴露的接口类型。
+     *
      * Sets proxyClass
      *
      * @param proxyClass the proxyClass
@@ -256,6 +263,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回应用级配置。
+     *
      * Gets application.
      *
      * @return the application
@@ -282,6 +291,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回业务接口名称。
+     *
      * Gets interface id.
      *
      * @return the interface id
@@ -296,6 +307,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置业务接口名称。
+     *
      * Sets interface id.
      *
      * @param interfaceId the interface id
@@ -307,6 +320,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回区分同接口服务实例分组的标识。
+     *
      * Gets uniqueId.
      *
      * @return the uniqueId
@@ -330,6 +345,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回过滤器配置实例。
+     *
      * Gets filter ref.
      *
      * @return the filter ref
@@ -339,6 +356,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置过滤器配置实例。
+     *
      * Sets filter ref.
      *
      * @param filterRef the filter ref
@@ -350,6 +369,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回过滤器配置别名，多个用逗号隔开。
+     *
      * Gets filters.
      *
      * @return the filters
@@ -359,6 +380,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置过滤器配置别名，多个用逗号隔开。
+     *
      * Sets filter.
      *
      * @param filter the filter
@@ -370,6 +393,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 通过{@code this.filter.addAll} 合并一组元素。
+     *
      * add filter
      *
      * @param filter the add filter
@@ -382,6 +407,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回注册中心配置，可配置多个。
+     *
      * Gets registry.
      *
      * @return the registry
@@ -391,6 +418,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置注册中心配置，可配置多个。
+     *
      * Sets registry.
      *
      * @param registry the registry
@@ -402,6 +431,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回方法配置，可配置多个。
+     *
      * Gets methods.
      *
      * @return the methods
@@ -411,6 +442,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置方法配置，可配置多个。
+     *
      * Sets methods.
      *
      * @param methods the methods
@@ -422,6 +455,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回编码请求与响应使用的序列化格式。
+     *
      * Gets serialization.
      *
      * @return the serialization
@@ -431,6 +466,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置编码请求与响应使用的序列化格式。
+     *
      * Sets serialization.
      *
      * @param serialization the serialization
@@ -442,6 +479,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 判断是否注册，如果是false只订阅不注册。
+     *
      * Is register boolean.
      *
      * @return the boolean
@@ -451,6 +490,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置是否注册，如果是false只订阅不注册。
+     *
      * Sets register.
      *
      * @param register the register
@@ -462,6 +503,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 判断是否订阅服务。
+     *
      * Is subscribe boolean.
      *
      * @return the boolean
@@ -471,6 +514,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置是否订阅服务。
+     *
      * Sets subscribe.
      *
      * @param subscribe the subscribe
@@ -482,6 +527,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 为业务接口取得代理实例，将方法调用交给传入的执行入口。
+     *
      * Gets proxy.
      *
      * @return the proxy
@@ -491,6 +538,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置代理类型。
+     *
      * Sets proxy.
      *
      * @param proxy the proxy
@@ -502,6 +551,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回实例所属分组。
+     *
      * Gets group.
      *
      * @return the group
@@ -512,6 +563,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置实例所属分组。
+     *
      * Sets group.
      *
      * @param group the group
@@ -525,6 +578,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回版本标识。
+     *
      * Gets version.
      *
      * @return the version
@@ -535,6 +590,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置版本标识。
+     *
      * Sets version.
      *
      * @param version the version
@@ -548,6 +605,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回结果缓存实现类。
+     *
      * Gets cache ref.
      *
      * @return the cache ref
@@ -557,6 +616,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置结果缓存实现类。
+     *
      * Sets cache ref.
      *
      * @param cacheRef the cache ref
@@ -568,6 +629,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回Mock实现类。
+     *
      * Gets mock ref.
      *
      * @return the mock ref
@@ -577,6 +640,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置Mock实现类。
+     *
      * Sets mock ref.
      *
      * @param mockRef the mock ref
@@ -588,6 +653,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回附加配置参数的映射。
+     *
      * Gets parameters.
      *
      * @return the parameters
@@ -610,6 +677,11 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
         return castThis();
     }
 
+    /**
+     * 返回mock模式。
+     *
+     * @return 文本值
+     */
     public String getMockMode() {
         return mockMode;
     }
@@ -623,11 +695,18 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
         return castThis();
     }
 
+    /**
+     * 判断是否开启mock。
+     *
+     * @return 判断成立时返回 true
+     */
     public boolean isMock() {
         return mock;
     }
 
     /**
+     * 设置是否开启mock。
+     *
      * Sets mock. do not invoke this
      * use setMockMode
      *
@@ -640,6 +719,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 判断是否开启参数验证(jsr303)。
+     *
      * Is validation boolean.
      *
      * @return the boolean
@@ -649,6 +730,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置是否开启参数验证(jsr303)。
+     *
      * Sets validation.
      *
      * @param validation the validation
@@ -660,6 +743,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回压缩算法，为空则不压缩。
+     *
      * Gets compress.
      *
      * @return the compress
@@ -669,6 +754,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置压缩算法，为空则不压缩。
+     *
      * Sets compress.
      *
      * @param compress the compress
@@ -680,6 +767,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 判断是否启动结果缓存。
+     *
      * Is cache boolean.
      *
      * @return the boolean
@@ -689,6 +778,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置是否启动结果缓存。
+     *
      * Sets cache.
      *
      * @param cache the cache
@@ -700,6 +791,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回方法名称和方法参数配置的map，不需要遍历list。
+     *
      * Gets config value cache.
      *
      * @return the config value cache
@@ -709,6 +802,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回动态配置的方法名称和方法参数配置的map。
+     *
      * Gets dynamic config value cache.
      *
      * @return the dynamic config value cache
@@ -718,6 +813,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 设置服务配置的listener。
+     *
      * Sets config listener.
      *
      * @param configListener the config listener
@@ -809,6 +906,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 通过{@code this.methods.put} 写入键值映射。
+     *
      * Sets methods.
      *
      * @param methods the methods
@@ -1061,6 +1160,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 通过{@code parameters.remove} 移除相应条目，通过{@code parameters.put} 写入键值映射。
+     *
      * Sets parameter.
      *
      * @param key   the key
@@ -1090,6 +1191,8 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
     }
 
     /**
+     * 返回应用名称。
+     *
      * Gets app name.
      *
      * @return the app name
@@ -1098,10 +1201,20 @@ public abstract class AbstractInterfaceConfig<T, S extends AbstractInterfaceConf
         return application.getAppName();
     }
 
+    /**
+     * 返回虚拟 interfaceid。
+     *
+     * @return 文本值
+     */
     public String getVirtualInterfaceId() {
         return virtualInterfaceId;
     }
 
+    /**
+     * 设置虚拟 interfaceid。
+     *
+     * @param virtualInterfaceId 文本值
+     */
     public void setVirtualInterfaceId(String virtualInterfaceId) {
         this.virtualInterfaceId = virtualInterfaceId;
     }

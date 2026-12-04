@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * 表示集合或值的新旧差异，调用方据此区分新增、移除或修改的数据。 具体处理见{@link #areEqual}。
+ *
  *
  * 比较两个set的不同，列出差异部分：包括左侧独有，右侧独有，双方都有
  * @author xiaojian.xj
@@ -46,6 +48,12 @@ public class SetDifference<T> {
      */
     private List<T> onBoth;
 
+    /**
+     * 比较两个集合的成员，保存相交部分与单侧存在的元素。
+     *
+     * @param left {@code Set} 类型的 {@code left}
+     * @param right {@code Set} 类型的 {@code right}
+     */
     public SetDifference(Set<? extends T> left, Set<? extends T> right) {
         if (CommonUtils.isEmpty(left) || CommonUtils.isEmpty(right)) {
             this.onlyOnLeft = Collections.unmodifiableList(left == null ? new ArrayList<T>() : new ArrayList<T>(left));
@@ -78,6 +86,8 @@ public class SetDifference<T> {
     }
 
     /**
+     * 委托 {@code onlyOnLeft.isEmpty} 处理并返回其结果。
+     *
      * Are equal.
      *
      * @return the boolean

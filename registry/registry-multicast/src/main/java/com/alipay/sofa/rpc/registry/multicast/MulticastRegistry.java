@@ -56,6 +56,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 用组播消息交换服务地址，为参与者维护可见的提供方。 具体处理见{@link #init}、{@link #receive}。
  * @author zhaowang
  * @version : MultiCastRegistry.java, v 0.1 2020年03月04日 2:14 下午 zhaowang Exp $
  */
@@ -108,6 +109,12 @@ public class MulticastRegistry extends Registry {
         super(registryConfig);
     }
 
+    /**
+     * 按组件生命周期调用 {@code MulticastRegistry.init}。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.registry.Registry#start
+     */
     @Override
     public boolean start() {
         if (multicastSocket == null) {
@@ -118,6 +125,12 @@ public class MulticastRegistry extends Registry {
         }
     }
 
+    /**
+     * 按当前注册实现登记提供方，使订阅同一服务的消费者能够取得地址。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#register
+     */
     @Override
     public void register(ProviderConfig config) {
         String appName = config.getAppName();
@@ -153,6 +166,12 @@ public class MulticastRegistry extends Registry {
     }
 
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unRegister
+     */
     @Override
     public void unRegister(ProviderConfig config) {
         String appName = config.getAppName();
@@ -185,6 +204,12 @@ public class MulticastRegistry extends Registry {
     }
 
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnRegister
+     */
     @Override
     public void batchUnRegister(List<ProviderConfig> configs) {
         for (ProviderConfig config : configs) {
@@ -197,6 +222,13 @@ public class MulticastRegistry extends Registry {
         }
     }
 
+    /**
+     * 为消费者建立订阅，接收当前提供方或后续地址变化。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe(ConsumerConfig config) {
         if (!config.isSubscribe()) {
@@ -226,6 +258,12 @@ public class MulticastRegistry extends Registry {
         return Collections.singletonList(group);
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unSubscribe
+     */
     @Override
     public void unSubscribe(ConsumerConfig config) {
         if (!config.isSubscribe()) {
@@ -236,6 +274,12 @@ public class MulticastRegistry extends Registry {
         // it is not necessary to multicast UNSUBSCRIBE info
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnSubscribe
+     */
     @Override
     public void batchUnSubscribe(List<ConsumerConfig> configs) {
         for (ConsumerConfig config : configs) {
@@ -248,6 +292,11 @@ public class MulticastRegistry extends Registry {
         }
     }
 
+    /**
+     * 通过{@code multicastSocket.close} 释放所持资源。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         try {
@@ -265,6 +314,11 @@ public class MulticastRegistry extends Registry {
 
     }
 
+    /**
+     * 将处理交给{@link #clean}。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public void init() {
         if (multicastSocket != null) {
@@ -339,6 +393,9 @@ public class MulticastRegistry extends Registry {
         }
     }
 
+    /**
+     * 将处理交给{@link #doUnRegister}。
+     */
     private void clean() {
         Map<String, ProviderGroup> allProviderCache = this.allProviderCache;
         for (Map.Entry<String, ProviderGroup> entry : allProviderCache.entrySet()) {
@@ -372,6 +429,12 @@ public class MulticastRegistry extends Registry {
         return false;
     }
 
+    /**
+     * 相关处理见{@link #receiveRegister}、{@link #receiveUnregistered}。
+     *
+     * @param msg 本次传入的消息
+     * @param remoteAddress 对端网络地址
+     */
     private void receive(String msg, InetSocketAddress remoteAddress) {
         if (LOGGER.isInfoEnabled()) {
             LOGGER.info("Receive multicast message: " + msg + " from " + remoteAddress);
@@ -409,17 +472,37 @@ public class MulticastRegistry extends Registry {
     }
 
 
+    /**
+     * 相关处理见{@link #addToCache}、{@link #notifyConsumerListeners}。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param providerInfoUrl 文本值
+     */
     private void receiveRegister(String serviceName, String providerInfoUrl) {
         ProviderInfo providerInfo = ProviderHelper.toProviderInfo(providerInfoUrl);
         ProviderGroup providerGroup = addToCache(serviceName, providerInfo, allProviderCache);
         notifyConsumerListeners(serviceName, providerGroup);
     }
 
+    /**
+     * 将处理交给{@link #removeFromCache}。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param providerInfoUrl 文本值
+     */
     private void receiveUnregistered(String serviceName, String providerInfoUrl) {
         ProviderInfo providerInfo = ProviderHelper.toProviderInfo(providerInfoUrl);
         removeFromCache(serviceName, providerInfo, allProviderCache);
     }
 
+    /**
+     * 通过{@code oldGroup.remove} 移除相应条目。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @param cache 键值映射
+     * @return {@code ProviderGroup} 类型的返回结果
+     */
     private ProviderGroup removeFromCache(String serviceName, ProviderInfo providerInfo, Map<String, ProviderGroup> cache) {
         ProviderGroup oldGroup = cache.get(serviceName);
         if (oldGroup != null) { // 存在老的key
@@ -443,6 +526,13 @@ public class MulticastRegistry extends Registry {
     }
 
 
+    /**
+     * 相关处理见{@link #addToCache}、{@link #multicast}。
+     *
+     * @param appName 应用名称
+     * @param serviceName 供服务索引使用的名称
+     * @param providerInfo 候选或已经选中的提供方实例
+     */
     private void doRegister(String appName, String serviceName, ProviderInfo providerInfo) {
         if (LOGGER.isInfoEnabled(appName)) {
             LOGGER.infoWithApp(appName, LogCodes.getLog(LogCodes.INFO_ROUTE_REGISTRY_PUB, serviceName));
@@ -455,6 +545,14 @@ public class MulticastRegistry extends Registry {
         notifyConsumerListeners(serviceName, allProviderCache.get(serviceName));
     }
 
+    /**
+     * 通过{@code oldGroup.add} 追加元素，通过{@code news.add} 追加元素。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @param cache 键值映射
+     * @return {@code ProviderGroup} 类型的返回结果
+     */
     private ProviderGroup addToCache(String serviceName, ProviderInfo providerInfo, Map<String, ProviderGroup> cache) {
         ProviderGroup oldGroup = cache.get(serviceName);
         if (oldGroup != null) { // 存在老的key
@@ -468,6 +566,12 @@ public class MulticastRegistry extends Registry {
     }
 
 
+    /**
+     * 相关处理见{@link #removeFromCache}、{@link #multicast}。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param providerInfo 候选或已经选中的提供方实例
+     */
     private void doUnRegister(String serviceName, ProviderInfo providerInfo) {
         removeFromCache(serviceName, providerInfo, allProviderCache);
         removeFromCache(serviceName, providerInfo, registeredCache);
@@ -479,6 +583,12 @@ public class MulticastRegistry extends Registry {
     }
 
 
+    /**
+     * 将最新变化交给对应配置下登记的监听器。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param providerGroup 同一分组的提供方集合
+     */
     private void notifyConsumerListeners(String serviceName, ProviderGroup providerGroup) {
         List<ConsumerConfig> consumerConfigs = notifyListeners.get(serviceName);
         if (consumerConfigs != null) {
@@ -491,6 +601,11 @@ public class MulticastRegistry extends Registry {
         }
     }
 
+    /**
+     * 返回内存里的服务列表 {service : [provider...]}。
+     *
+     * @return 键值映射
+     */
     public Map<String, ProviderGroup> getAllProviderCache() {
         return allProviderCache;
     }

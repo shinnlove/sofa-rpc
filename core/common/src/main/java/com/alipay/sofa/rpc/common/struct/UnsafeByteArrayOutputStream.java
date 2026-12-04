@@ -24,6 +24,8 @@ import java.nio.ByteBuffer;
 import java.util.Arrays;
 
 /**
+ * 基于内存字节数组提供流访问，供编解码过程读取或写入。 具体处理见{@link #writeTo}、{@link #close}。
+ *
  * 去掉了synchronized关键字，和修改了数组增长策略（ByteArrayOutputStream默认是翻倍）无需关闭
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -34,10 +36,18 @@ public class UnsafeByteArrayOutputStream extends OutputStream {
 
     protected int    mCount;
 
+    /**
+     * 使用{@code 32} 调用本类的另一构造入口，沿用相同的初始化流程。
+     */
     public UnsafeByteArrayOutputStream() {
         this(32);
     }
 
+    /**
+     * 构造时建立 {@code IllegalArgumentException} 实例，作为本组件的初始化步骤。
+     *
+     * @param size 整型值
+     */
     public UnsafeByteArrayOutputStream(int size) {
         if (size < 0) {
             throw new IllegalArgumentException("Negative initial size: " + size);
@@ -71,6 +81,11 @@ public class UnsafeByteArrayOutputStream extends OutputStream {
         mCount = newcount;
     }
 
+    /**
+     * 返回当前集合所含元素的数量。
+     *
+     * @return 整型值
+     */
     public int size() {
         return mCount;
     }
@@ -87,6 +102,12 @@ public class UnsafeByteArrayOutputStream extends OutputStream {
         return ByteBuffer.wrap(mBuffer, 0, mCount);
     }
 
+    /**
+     * 委托 {@code out.write} 处理。
+     *
+     * @param out 输出目标
+     * @throws IOException 读写底层资源失败
+     */
     public void writeTo(OutputStream out) throws IOException {
         out.write(mBuffer, 0, mCount);
     }
@@ -100,6 +121,11 @@ public class UnsafeByteArrayOutputStream extends OutputStream {
         return new String(mBuffer, 0, mCount, charset);
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @throws IOException 读写底层资源失败
+     */
     @Override
     public void close() throws IOException {
     }

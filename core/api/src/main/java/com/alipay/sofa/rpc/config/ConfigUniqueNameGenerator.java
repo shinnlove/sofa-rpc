@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.config;
 import com.alipay.sofa.rpc.common.utils.StringUtils;
 
 /**
+ * 生成服务的唯一名称，发布时建立索引和请求到达时定位服务必须遵循同一规则。
+ *
  * 统一的配置名称生成器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

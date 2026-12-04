@@ -38,6 +38,9 @@ import java.util.Set;
 import static com.alipay.sofa.rpc.common.json.JSON.getSerializeFields;
 
 /**
+ * 参与框架内的 JSON 对象映射，处理类型、字段选择、编码或解析错误。
+ * 具体处理见{@link #deserializeByType}、{@link #mapToObject}。
+ *
  * Bean serializer of json
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -142,6 +145,15 @@ public class BeanSerializer {
         return map;
     }
 
+    /**
+     * 将处理交给{@link #deserialize}。
+     *
+     * @param <K> 键类型
+     * @param <V> 值类型
+     * @param src 键值映射
+     * @param dstClazz 类型信息
+     * @return 键值映射
+     */
     private static <K, V> Map<K, V> mapToMap(Map<K, V> src, Class<? extends Map> dstClazz) {
         if (dstClazz.isInterface()) {
             dstClazz = HashMap.class;
@@ -153,6 +165,14 @@ public class BeanSerializer {
         return des;
     }
 
+    /**
+     * 相关处理见{@link #collection2Collection}、{@link #arrayToCollection}。
+     *
+     * @param <T> 类型参数
+     * @param src 键值映射
+     * @param dstClazz 类型信息
+     * @return 接口或声明类型对应的结果
+     */
     private static <T> T mapToObject(Map src, Class<T> dstClazz) {
         String actualType = (String) src.get(JSON.CLASS_KEY);
         Class realClass = actualType != null ? ClassUtils.forName(actualType) : dstClazz;
@@ -207,6 +227,15 @@ public class BeanSerializer {
         return (T) bean;
     }
 
+    /**
+     * 将处理交给{@link #deserializeByType}。
+     *
+     * @param <T> 类型参数
+     * @param src {@code Object} 类型的 {@code src}
+     * @param clazz 消息类型或其表示
+     * @param genericType 类型信息
+     * @return {@code Collection<T>} 类型的返回结果
+     */
     private static <T> Collection<T> arrayToCollection(Object src,
                                                        Class<? extends Collection> clazz, Class<T> genericType) {
         if (clazz.isInterface()) {
@@ -223,6 +252,15 @@ public class BeanSerializer {
         return collection;
     }
 
+    /**
+     * 将处理交给{@link #arrayToCollection}。
+     *
+     * @param <T> 类型参数
+     * @param src {@code Collection} 类型的 {@code src}
+     * @param clazz 消息类型或其表示
+     * @param genericType 类型信息
+     * @return {@code Collection<T>} 类型的返回结果
+     */
     private static <T> Collection<T> collection2Collection(Collection src,
                                                            Class<? extends Collection> clazz, Class<T> genericType) {
         return arrayToCollection(src.toArray(), clazz, genericType);
@@ -232,6 +270,14 @@ public class BeanSerializer {
         return array2Array(src.toArray(), componentType);
     }
 
+    /**
+     * 将处理交给{@link #deserializeByType}。
+     *
+     * @param <T> 类型参数
+     * @param src 按声明顺序排列的对象数组
+     * @param componentType 类型信息
+     * @return {@code T[]} 类型的返回结果
+     */
     private static <T> T[] array2Array(Object[] src, Class<T> componentType) {
         Object array = Array.newInstance(componentType, src.length);
         for (int i = 0; i < src.length; ++i) {
@@ -330,6 +376,12 @@ public class BeanSerializer {
         }
     }
 
+    /**
+     * 按所配置的类型与格式从输入数据恢复对象。
+     *
+     * @param object {@code Object} 类型的 {@code object}
+     * @return {@code Object} 类型的返回结果
+     */
     public static Object deserialize(Object object) {
         return deserializeByType(object, Object.class);
     }

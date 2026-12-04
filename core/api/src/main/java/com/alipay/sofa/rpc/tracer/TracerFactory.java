@@ -22,6 +22,8 @@ import com.alipay.sofa.rpc.ext.ExtensionLoaderFactory;
 import com.alipay.sofa.rpc.log.LogCodes;
 
 /**
+ * 通过扩展机制取得追踪组件，供调用链记录阶段信息。
+ *
  * Factory of Tracer
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

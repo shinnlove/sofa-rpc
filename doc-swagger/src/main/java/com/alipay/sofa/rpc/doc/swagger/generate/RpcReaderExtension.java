@@ -70,6 +70,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * 从公开的服务与方法描述里提取 API 文档所需信息，供 Swagger 模块展示。
+ * 具体处理见{@link #applyResponses}、{@link #applyTags}。
+ */
 public class RpcReaderExtension implements ReaderExtension {
 
     private final LocalVariableTableParameterNameDiscoverer localVariableTableParameterNameDiscoverer = new LocalVariableTableParameterNameDiscoverer();
@@ -86,6 +90,14 @@ public class RpcReaderExtension implements ReaderExtension {
         return apiAnnotation == null || (context.isReadHidden() || !apiAnnotation.hidden());
     }
 
+    /**
+     * 将处理交给{@link #parseStringValues}。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applyConsumes
+     */
     @Override
     public void applyConsumes(ReaderContext context, Operation operation, Method method) {
         final List<String> consumes = new ArrayList<String>();
@@ -109,6 +121,12 @@ public class RpcReaderExtension implements ReaderExtension {
 
     }
 
+    /**
+     * 将处理交给{@link #parseAnnotationValues}。
+     *
+     * @param str 文本值
+     * @return 列表
+     */
     private static List<String> parseStringValues(String str) {
         return parseAnnotationValues(str, new Function<String, String>() {
             @Override
@@ -118,6 +136,14 @@ public class RpcReaderExtension implements ReaderExtension {
         });
     }
 
+    /**
+     * 通过{@code result.add} 追加元素。
+     *
+     * @param <T> 类型参数
+     * @param str 文本值
+     * @param processor 已登记的命令或业务处理器
+     * @return 列表
+     */
     private static <T> List<T> parseAnnotationValues(String str, Function<String, T> processor) {
         final List<T> result = new ArrayList<T>();
         for (String item : Splitter.on(",").trimResults().omitEmptyStrings().split(str)) {
@@ -126,6 +152,14 @@ public class RpcReaderExtension implements ReaderExtension {
         return result;
     }
 
+    /**
+     * 将处理交给{@link #parseStringValues}。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applyProduces
+     */
     @Override
     public void applyProduces(ReaderContext context, Operation operation, Method method) {
         final List<String> produces = new ArrayList<String>();
@@ -166,6 +200,13 @@ public class RpcReaderExtension implements ReaderExtension {
 
     }
 
+    /**
+     * 委托 {@code operation.operationId} 处理。
+     *
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applyOperationId
+     */
     @Override
     public void applyOperationId(Operation operation, Method method) {
         operation.operationId(method.getName());
@@ -181,6 +222,13 @@ public class RpcReaderExtension implements ReaderExtension {
 
     }
 
+    /**
+     * 将处理交给{@link #outputMethod}。
+     *
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applyDescription
+     */
     @Override
     public void applyDescription(Operation operation, Method method) {
         final ApiOperation apiOperation = ReflectionUtils.getAnnotation(method, ApiOperation.class);
@@ -223,6 +271,14 @@ public class RpcReaderExtension implements ReaderExtension {
 
     }
 
+    /**
+     * 将处理交给{@link #parseSchemes}。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applySchemes
+     */
     @Override
     public void applySchemes(ReaderContext context, Operation operation, Method method) {
         final List<Scheme> schemes = new ArrayList<Scheme>();
@@ -243,6 +299,12 @@ public class RpcReaderExtension implements ReaderExtension {
 
     }
 
+    /**
+     * 通过{@code result.add} 追加元素。
+     *
+     * @param schemes 文本值
+     * @return 列表
+     */
     private static List<Scheme> parseSchemes(String schemes) {
         final List<Scheme> result = new ArrayList<Scheme>();
         for (String item : StringUtils.trimToEmpty(schemes).split(",")) {
@@ -254,12 +316,27 @@ public class RpcReaderExtension implements ReaderExtension {
         return result;
     }
 
+    /**
+     * 设置当前声明是否已标记为过时。
+     *
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#setDeprecated
+     */
     @Override
     public void setDeprecated(Operation operation, Method method) {
         operation.deprecated(ReflectionUtils.getAnnotation(method, Deprecated.class) != null);
 
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applySecurityRequirements
+     */
     @Override
     public void applySecurityRequirements(ReaderContext context, Operation operation,
                                           Method method) {
@@ -274,6 +351,14 @@ public class RpcReaderExtension implements ReaderExtension {
     // }
     // }
 
+    /**
+     * 通过{@code tags.add} 追加元素，通过{@code tags.addAll} 合并一组元素。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applyTags
+     */
     @Override
     public void applyTags(ReaderContext context, Operation operation, Method method) {
         final List<String> tags = new ArrayList<String>();
@@ -321,6 +406,13 @@ public class RpcReaderExtension implements ReaderExtension {
         return !ReflectionUtils.isVoid(javaType);
     }
 
+    /**
+     * 将处理交给{@link #appendModels}。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param headers {@code ResponseHeader[]} 类型的 {@code headers}
+     * @return 键值映射
+     */
     private static Map<String, Property> parseResponseHeaders(ReaderContext context,
                                                               ResponseHeader[] headers) {
         Map<String, Property> responseHeaders = null;
@@ -368,6 +460,14 @@ public class RpcReaderExtension implements ReaderExtension {
             : StringUtils.defaultIfBlank(apiOperation.responseContainer(), null);
     }
 
+    /**
+     * 相关处理见{@link #parseResponseHeaders}、{@link #appendModels}。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applyResponses
+     */
     @Override
     public void applyResponses(ReaderContext context, Operation operation, Method method) {
         final Map<Integer, Response> result = new HashMap<Integer, Response>();
@@ -431,11 +531,31 @@ public class RpcReaderExtension implements ReaderExtension {
 
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param type 对象或消息的类型标识
+     * @param annotations {@code Annotation[]} 类型的 {@code annotations}
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applyParameters(com.alipay.sofa.rpc.doc.swagger.generate.ReaderContext, io.swagger.models.Operation, java.lang.reflect.Type, java.lang.annotation.Annotation[])
+     */
     @Override
     public void applyParameters(ReaderContext context, Operation operation, Type type,
                                 Annotation[] annotations) {
     }
 
+    /**
+     * 将处理交给{@link #readParam}。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param name 对外使用的名称
+     * @param type 对象或消息的类型标识
+     * @param cls 类型信息
+     * @param annotations {@code Annotation[]} 类型的 {@code annotations}
+     * @param interfaceParamAnnotations {@code Annotation[]} 类型的 {@code interfaceParamAnnotations}
+     */
     private void applyParametersV2(ReaderContext context, Operation operation, String name,
                                    Type type, Class<?> cls, Annotation[] annotations,
                                    Annotation[] interfaceParamAnnotations) {
@@ -464,6 +584,15 @@ public class RpcReaderExtension implements ReaderExtension {
         }
     }
 
+    /**
+     * 向 {@code p} 写入对象或消息的类型标识、{@code required}。
+     *
+     * @param swagger {@code Swagger} 类型的 {@code swagger}
+     * @param type 对象或消息的类型标识
+     * @param cls 类型信息
+     * @param param {@code ApiParam} 类型的 {@code param}
+     * @return {@code Parameter} 类型的返回结果
+     */
     private Parameter readParam(Swagger swagger, Type type, Class<?> cls, ApiParam param) {
         PrimitiveType fromType = PrimitiveType.fromType(type);
         final Parameter para = null == fromType ? new BodyParameter() : new QueryParameter();
@@ -488,6 +617,15 @@ public class RpcReaderExtension implements ReaderExtension {
         return parameter;
     }
 
+    /**
+     * 把本次服务配置中的附加参数应用到目标对象。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @param interfaceMethod 反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applyParameters(com.alipay.sofa.rpc.doc.swagger.generate.ReaderContext, io.swagger.models.Operation, java.lang.reflect.Method, java.lang.reflect.Method)
+     */
     @Override
     public void applyParameters(ReaderContext context, Operation operation, Method method,
                                 Method interfaceMethod) {
@@ -522,6 +660,14 @@ public class RpcReaderExtension implements ReaderExtension {
         return parameterNames;
     }
 
+    /**
+     * 将处理交给{@link #readImplicitParam}。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     * @param operation {@code Operation} 类型的 {@code operation}
+     * @param method 本地解析的反射方法
+     * @see com.alipay.sofa.rpc.doc.swagger.generate.ReaderExtension#applyImplicitParameters
+     */
     @Override
     public void applyImplicitParameters(ReaderContext context, Operation operation, Method method) {
         final ApiImplicitParams implicitParams = method.getAnnotation(ApiImplicitParams.class);
@@ -581,8 +727,14 @@ public class RpcReaderExtension implements ReaderExtension {
             }
         };
 
+        /** 持有当前组件或数据的容器。 */
         private final String container;
 
+        /**
+         * 构造时保存持有当前组件或数据的容器。
+         *
+         * @param container 持有当前组件或数据的容器
+         */
         ContainerWrapper(String container) {
             this.container = container;
         }
@@ -601,6 +753,13 @@ public class RpcReaderExtension implements ReaderExtension {
             return property;
         }
 
+        /**
+         * 将处理交给{@link #doWrap}。
+         *
+         * @param container 持有当前组件或数据的容器
+         * @param property {@code Property} 类型的 {@code property}
+         * @return {@code Property} 类型的返回结果
+         */
         public Property wrap(String container, Property property) {
             if (this.container.equalsIgnoreCase(container)) {
                 return doWrap(property);

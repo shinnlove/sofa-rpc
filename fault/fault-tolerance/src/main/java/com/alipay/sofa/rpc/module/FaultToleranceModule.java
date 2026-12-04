@@ -32,6 +32,9 @@ import com.alipay.sofa.rpc.ext.Extension;
 import com.alipay.sofa.rpc.ext.ExtensionLoaderFactory;
 
 /**
+ * 管理自适应容错模块的启停，把调用事件统计和周期调控接到 RPC 运行时。
+ * 实现入口见{@link #install}、{@link #uninstall}。
+ *
  * FaultToleranceModule
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -45,15 +48,29 @@ public class FaultToleranceModule implements Module {
     private FaultToleranceSubscriber subscriber;
 
     /**
+     * 执行容错调节的组件。
+     *
      * Regulator
      */
     private Regulator                regulator = new TimeWindowRegulator();
 
+    /**
+     * 判定该可选模块是否满足装载条件。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.module.Module#needLoad
+     */
     @Override
     public boolean needLoad() {
         return true;
     }
 
+    /**
+     * 通过{@code EventBus.register} 登记对象，
+     * 通过{@code ExtensionLoaderFactory.getExtensionLoader} 取得扩展加载器。
+     *
+     * @see com.alipay.sofa.rpc.module.Module#install
+     */
     @Override
     public void install() {
         subscriber = new FaultToleranceSubscriber();
@@ -68,6 +85,11 @@ public class FaultToleranceModule implements Module {
         regulator.init();
     }
 
+    /**
+     * 解除已安装的监听或扩展，使模块从 RPC 运行时退出。
+     *
+     * @see com.alipay.sofa.rpc.module.Module#uninstall
+     */
     @Override
     public void uninstall() {
         if (subscriber != null) {
@@ -81,6 +103,8 @@ public class FaultToleranceModule implements Module {
     }
 
     /**
+     * 返回执行容错调节的组件。
+     *
      * Get regulator
      *
      * @return Regulator

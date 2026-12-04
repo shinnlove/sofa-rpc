@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.core.request;
 import java.io.Serializable;
 
 /**
+ * 保存请求类型之间共用的服务标识与属性。
+ *
  * Sofa RPC request base class
  * <p>
  * This class contains all data which RPC request object need
@@ -31,26 +33,36 @@ public abstract class RequestBase implements Serializable {
     private static final long  serialVersionUID = -7323141575870688636L;
 
     /**
+     * 业务方法名。
+     *
      * Method name
      */
     private String             methodName;
 
     /**
+     * 声明参数的类型签名，按参数位置排列。
+     *
      * Argument type strings of method
      */
     private String[]           methodArgSigs;
 
     /**
+     * 按方法声明顺序排列的实参。
+     *
      * Argument values of method
      */
     private transient Object[] methodArgs;
 
     /**
+     * 由请求携带的目标服务标识。
+     *
      * Target service unique name, contains interfaceName, uniqueId and etc.
      */
     private String             targetServiceUniqueName;
 
     /**
+     * 返回业务方法名。
+     *
      * Gets method name.
      *
      * @return the method name
@@ -60,6 +72,8 @@ public abstract class RequestBase implements Serializable {
     }
 
     /**
+     * 返回按方法声明顺序排列的实参。
+     *
      * Get method args object [ ].
      *
      * @return the object [ ]
@@ -69,6 +83,8 @@ public abstract class RequestBase implements Serializable {
     }
 
     /**
+     * 返回声明参数的类型签名，按参数位置排列。
+     *
      * Get method arg sigs string [ ].
      *
      * @return the string [ ]
@@ -78,6 +94,8 @@ public abstract class RequestBase implements Serializable {
     }
 
     /**
+     * 返回由请求携带的目标服务标识。
+     *
      * Gets target service unique name.
      *
      * @return the target service unique name
@@ -87,6 +105,8 @@ public abstract class RequestBase implements Serializable {
     }
 
     /**
+     * 设置业务方法名。
+     *
      * Sets method name.
      *
      * @param methodName the method name
@@ -96,6 +116,8 @@ public abstract class RequestBase implements Serializable {
     }
 
     /**
+     * 设置按方法声明顺序排列的实参。
+     *
      * Sets method args.
      *
      * @param methodArgs the method args
@@ -105,6 +127,8 @@ public abstract class RequestBase implements Serializable {
     }
 
     /**
+     * 设置声明参数的类型签名，按参数位置排列。
+     *
      * Sets method arg sigs.
      *
      * @param methodArgSigs the method arg sigs
@@ -114,6 +138,8 @@ public abstract class RequestBase implements Serializable {
     }
 
     /**
+     * 设置由请求携带的目标服务标识。
+     *
      * Sets target service unique name.
      *
      * @param targetServiceUniqueName the target service unique name
@@ -122,6 +148,11 @@ public abstract class RequestBase implements Serializable {
         this.targetServiceUniqueName = targetServiceUniqueName;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder(128);

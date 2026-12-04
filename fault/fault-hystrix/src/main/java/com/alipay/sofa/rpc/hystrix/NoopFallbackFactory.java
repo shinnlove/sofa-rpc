@@ -17,12 +17,21 @@
 package com.alipay.sofa.rpc.hystrix;
 
 /**
+ * 提供空操作的后备工厂实现，作为无自定义备用逻辑时的选项。
+ *
  * Default implements, always returns null
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>
  */
 public class NoopFallbackFactory<T> implements FallbackFactory<T> {
 
+    /**
+     * 此实现固定返回 {@code null}，由调用方决定后续处理。
+     *
+     * @param context {@code FallbackContext} 类型的 {@code context}
+     * @return 接口或声明类型对应的结果
+     * @see com.alipay.sofa.rpc.hystrix.FallbackFactory#create
+     */
     @Override
     public T create(FallbackContext context) {
         return null;

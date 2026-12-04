@@ -29,6 +29,9 @@ import com.alipay.sofa.rpc.filter.FilterChain;
 import com.alipay.sofa.rpc.message.http.HttpResponseFuture;
 
 /**
+ * 将 HTTP 响应交给客户端对应的调用方式，处理通道事件和结果交付。
+ * 具体处理见{@link #doOnResponse}、{@link #doOnException}。
+ *
  * Future调用的响应处理器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -42,6 +45,8 @@ public class FutureInvokeClientHandler extends AbstractHttpClientHandler {
     public HttpResponseFuture rpcFuture;
 
     /**
+     * 构造时保存请求结果Future。
+     *
      * Instantiates a new FutureInvokeClientHandler.
      *
      * @param consumerConfig the consumer config
@@ -58,6 +63,12 @@ public class FutureInvokeClientHandler extends AbstractHttpClientHandler {
         this.rpcFuture = rpcFuture;
     }
 
+    /**
+     * 通过{@code EventBus.post} 发布运行事件。
+     *
+     * @param result {@code Object} 类型的 {@code result}
+     * @see com.alipay.sofa.rpc.transport.http.AbstractHttpClientHandler#doOnResponse
+     */
     @Override
     public void doOnResponse(Object result) {
         if (rpcFuture == null) {
@@ -95,6 +106,12 @@ public class FutureInvokeClientHandler extends AbstractHttpClientHandler {
         }
     }
 
+    /**
+     * 通过{@code EventBus.post} 发布运行事件。
+     *
+     * @param e 捕获的异常
+     * @see com.alipay.sofa.rpc.transport.http.AbstractHttpClientHandler#doOnException
+     */
     @Override
     public void doOnException(Throwable e) {
         if (rpcFuture == null) {

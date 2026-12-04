@@ -21,6 +21,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 表示集合或值的新旧差异，调用方据此区分新增、移除或修改的数据。
+ * 具体处理见{@link #valueEquals}、{@link #areEqual}。
+ *
  * Map比较结果，比较两个Map，得到两个map的差别，返回左边独有，右边独有，两个都有且相同，两个都有但不同（不同值）<br>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -46,6 +49,8 @@ public class MapDifference<K, V> {
     private Map<K, ValueDifference<V>> differences;
 
     /**
+     * 比较两份映射，区分只在某一侧出现的键、双方共有的项及值发生变化的项。
+     *
      * Instantiates a new Map difference.
      *
      * @param left
@@ -109,6 +114,8 @@ public class MapDifference<K, V> {
     }
 
     /**
+     * 委托 {@code onlyOnLeft.isEmpty} 处理并返回其结果。
+     *
      * Are equal.
      *
      * @return the boolean

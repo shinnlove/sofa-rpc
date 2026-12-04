@@ -23,6 +23,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
+ * 封装框架日志的编码、取得或输出，供业务路径记录带应用信息的诊断事件。
+ * 具体处理见{@link #logWithBiConsume}、{@link #logWithConsumer}。
  * @author zhaowang
  * @version : TimeWaitLogger.java, v 0.1 2020年07月31日 10:46 上午 zhaowang Exp $
  */
@@ -32,6 +34,11 @@ public class TimeWaitLogger {
     private volatile long lastLogTime;
     private final boolean disabled;
 
+    /**
+     * 构造时以 {@code waitTimeMills} 初始化 {@code waitTime}。
+     *
+     * @param waitTimeMills 长整型值
+     */
     public TimeWaitLogger(long waitTimeMills) {
         this.waitTime = waitTimeMills;
         this.disabled = SofaConfigs.getBooleanValue(RpcOptions.DISABLE_LOG_TIME_WAIT_CONF, false);

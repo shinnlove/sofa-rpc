@@ -35,10 +35,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 处理 Kubernetes 注册适配器使用的客户端配置与端点数据。
+ * 具体处理见{@link #convertToUrl}、{@link #convertPodsToProviders}。
+ */
 public class KubernetesRegistryHelper extends RegistryUtils {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(KubernetesRegistryHelper.class);
 
+    /**
+     * 通过{@code providerInfos.add} 追加元素。
+     *
+     * @param pods 列表
+     * @param config 当前对象使用的配置
+     * @return 列表
+     */
     public static List<ProviderInfo> convertPodsToProviders(List<Pod> pods, ConsumerConfig config) {
         List<ProviderInfo> providerInfos = new ArrayList<>();
         if (CommonUtils.isEmpty(pods) || null == config) {
@@ -76,6 +87,13 @@ public class KubernetesRegistryHelper extends RegistryUtils {
         return uri;
     }
 
+    /**
+     * 将处理交给{@link #buildDataId}。
+     *
+     * @param pod {@code Pod} 类型的 {@code pod}
+     * @param config 当前对象使用的配置
+     * @return 本次选中的提供方信息
+     */
     private static ProviderInfo getProviderInfo(Pod pod, ConsumerConfig config) {
         try {
             String dataId = buildDataId(config, config.getProtocol());

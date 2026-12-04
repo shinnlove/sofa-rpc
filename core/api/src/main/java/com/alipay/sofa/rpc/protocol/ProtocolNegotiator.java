@@ -22,6 +22,8 @@ import com.alipay.sofa.rpc.ext.Extensible;
 import com.alipay.sofa.rpc.transport.ClientTransport;
 
 /**
+ * 定义通信协议及其识别或编码边界，使传输层可以按协议选择对应处理。 具体处理见{@link #handshake}。
+ *
  * <p>协议谈判</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

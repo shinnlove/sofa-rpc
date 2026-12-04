@@ -26,6 +26,8 @@ import javax.annotation.concurrent.ThreadSafe;
 import java.util.List;
 
 /**
+ * 从路由后的实例列表中选出本次调用的一个目标。
+ *
  * 负载均衡器：从一堆Provider列表里选出一个
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

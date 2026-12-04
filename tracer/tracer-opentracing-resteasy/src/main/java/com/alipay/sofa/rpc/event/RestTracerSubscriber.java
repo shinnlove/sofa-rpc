@@ -22,6 +22,7 @@ import com.alipay.sofa.rpc.tracer.Tracers;
 import com.alipay.sofa.rpc.tracer.sofatracer.RestTracerAdapter;
 
 /**
+ * 在模块初始化、事件订阅或过滤器阶段建立 RPC 调用与追踪系统的联系。 具体处理见{@link #onEvent}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">zhanggeng</a>
  */
 public class RestTracerSubscriber extends Subscriber {

@@ -20,6 +20,9 @@ import com.alipay.sofa.rpc.common.RemotingConstants;
 import com.alipay.sofa.rpc.context.RpcInvokeContext;
 
 /**
+ * 兼容旧有 RPC API 的调用状态或结果表示，供旧接口与当前框架衔接。
+ * 具体处理见{@link #lastReferenceContext}、{@link #currentServiceContext}。
+ *
  * The util class of SOFA RPC context
  *
  * @author <a href=mailto:hongwei.yhw@antfin.com>hongwei.yhw</a>
@@ -27,6 +30,8 @@ import com.alipay.sofa.rpc.context.RpcInvokeContext;
 public class RpcContextManager {
 
     /**
+     * 将处理交给{@link #clearReferenceContext}。
+     *
      * get the last reference invoke information
      *
      * @param clear true: framework will clear the ThreadLocal when return
@@ -52,6 +57,8 @@ public class RpcContextManager {
     }
 
     /**
+     * 将处理交给{@link #clearServiceContext}。
+     *
      * get current service context
      *
      * @param clear true: framework will clear the ThreadLocal when return

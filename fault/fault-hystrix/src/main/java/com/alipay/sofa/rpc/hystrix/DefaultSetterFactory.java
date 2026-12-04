@@ -27,6 +27,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 连接 Hystrix 的命令配置、失败现场或异步结果与 SOFARPC 调用链。
+ * 具体处理见{@link #createSetter}、{@link #generateCommandKey}。
+ *
  * Default implements, uses interface id as group key, method name as command key
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>
@@ -35,6 +38,14 @@ public class DefaultSetterFactory implements SetterFactory {
 
     private static final Map<Method, HystrixCommand.Setter> SETTER_CACHE = new ConcurrentHashMap<Method, HystrixCommand.Setter>();
 
+    /**
+     * 将处理交给{@link #generateCommandKey}。
+     *
+     * @param invoker 承接后续调用的执行入口
+     * @param request 待处理的请求
+     * @return {@code HystrixCommand.Setter} 类型的返回结果
+     * @see com.alipay.sofa.rpc.hystrix.SetterFactory#createSetter
+     */
     @Override
     public HystrixCommand.Setter createSetter(FilterInvoker invoker, SofaRequest request) {
         Method clientMethod = request.getMethod();

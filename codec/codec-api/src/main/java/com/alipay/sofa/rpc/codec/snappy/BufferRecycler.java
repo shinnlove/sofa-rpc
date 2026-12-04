@@ -19,6 +19,9 @@ package com.alipay.sofa.rpc.codec.snappy;
 import java.lang.ref.SoftReference;
 
 /**
+ * 复用压缩与解压所需的临时缓冲，减少重复分配。
+ * 实现入口见{@link #instance}、{@link #allocEncodingBuffer}。
+ *
  * Simple helper class to encapsulate details of basic buffer
  * recycling scheme, which helps a lot (as per profiling) for
  * smaller encoding cases.
@@ -46,7 +49,11 @@ class BufferRecycler {
     private short[]                                                   encodingHash;
 
     /**
+     * 从线程本地软引用取得回收器，引用已失效时重新创建。
+     *
      * Accessor to get thread-local recycler instance
+     *
+     * @return {@code BufferRecycler} 类型的返回结果
      */
     public static BufferRecycler instance() {
         SoftReference<BufferRecycler> ref = recyclerRef.get();
@@ -69,6 +76,12 @@ class BufferRecycler {
     // Buffers for encoding (output)
     ///////////////////////////////////////////////////////////////////////
 
+    /**
+     * 取可复用的编码字节数组；容量不足时按请求大小及最小容量重新分配。
+     *
+     * @param minSize 整型值
+     * @return 字节数组
+     */
     public byte[] allocEncodingBuffer(int minSize) {
         byte[] buf = encodingBuffer;
         if (buf == null || buf.length < minSize) {
@@ -79,12 +92,23 @@ class BufferRecycler {
         return buf;
     }
 
+    /**
+     * 归还编码缓冲区，优先保留容量较大的已有或归还数组。
+     *
+     * @param buffer 当前读写操作使用的缓冲区
+     */
     public void releaseEncodeBuffer(byte[] buffer) {
         if (encodingBuffer == null || buffer.length > encodingBuffer.length) {
             encodingBuffer = buffer;
         }
     }
 
+    /**
+     * 按输出所需的最小容量取得数组，优先消费本线程回收的缓冲区。
+     *
+     * @param minSize 整型值
+     * @return 字节数组
+     */
     public byte[] allocOutputBuffer(int minSize) {
         byte[] buf = outputBuffer;
         if (buf == null || buf.length < minSize) {
@@ -95,12 +119,23 @@ class BufferRecycler {
         return buf;
     }
 
+    /**
+     * 归还已用的输出数组，供当前线程后续编码重复利用。
+     *
+     * @param buffer 当前读写操作使用的缓冲区
+     */
     public void releaseOutputBuffer(byte[] buffer) {
         if (outputBuffer == null || (buffer != null && buffer.length > outputBuffer.length)) {
             outputBuffer = buffer;
         }
     }
 
+    /**
+     * 为压缩时的哈希查询取短整数数组，旧数组太小时按建议容量分配。
+     *
+     * @param suggestedSize 整型值
+     * @return {@code short[]} 类型的返回结果
+     */
     public short[] allocEncodingHash(int suggestedSize) {
         short[] buf = encodingHash;
         if (buf == null || buf.length < suggestedSize) {
@@ -111,6 +146,11 @@ class BufferRecycler {
         return buf;
     }
 
+    /**
+     * 回收压缩匹配使用的短整数表，优先保留较大的数组。
+     *
+     * @param buffer 当前读写操作使用的缓冲区
+     */
     public void releaseEncodingHash(short[] buffer) {
         if (encodingHash == null || (buffer != null && buffer.length > encodingHash.length)) {
             encodingHash = buffer;
@@ -121,6 +161,12 @@ class BufferRecycler {
     // Buffers for decoding (input)
     ///////////////////////////////////////////////////////////////////////
 
+    /**
+     * 为输入数据取得足够容量的字节数组，优先使用已归还的大块内存。
+     *
+     * @param minSize 整型值
+     * @return 字节数组
+     */
     public byte[] allocInputBuffer(int minSize) {
         byte[] buf = inputBuffer;
         if (buf == null || buf.length < minSize) {
@@ -131,12 +177,23 @@ class BufferRecycler {
         return buf;
     }
 
+    /**
+     * 把读取完成的输入缓冲区保存在本线程的回收器中。
+     *
+     * @param buffer 当前读写操作使用的缓冲区
+     */
     public void releaseInputBuffer(byte[] buffer) {
         if (inputBuffer == null || (buffer != null && buffer.length > inputBuffer.length)) {
             inputBuffer = buffer;
         }
     }
 
+    /**
+     * 取得解码使用的目标数组，复用条件是已缓存缓冲区足够大。
+     *
+     * @param size 整型值
+     * @return 字节数组
+     */
     public byte[] allocDecodeBuffer(int size) {
         byte[] buf = decodingBuffer;
         if (buf == null || buf.length < size) {
@@ -147,6 +204,11 @@ class BufferRecycler {
         return buf;
     }
 
+    /**
+     * 将解码工作区归还回收器，供之后同线程的解码请求使用。
+     *
+     * @param buffer 当前读写操作使用的缓冲区
+     */
     public void releaseDecodeBuffer(byte[] buffer) {
         if (decodingBuffer == null || (buffer != null && buffer.length > decodingBuffer.length)) {
             decodingBuffer = buffer;

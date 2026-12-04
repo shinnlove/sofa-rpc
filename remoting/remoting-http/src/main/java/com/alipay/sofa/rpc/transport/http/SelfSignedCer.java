@@ -20,6 +20,9 @@ import java.io.File;
 import java.security.cert.CertificateException;
 
 /**
+ * 为 HTTP 传输提供请求上下文、端点处理或 TLS 配置。
+ * 具体处理见{@link #certificate}、{@link #privateKey}。
+ *
  * Set path for certificate and privateKey separately
  * 
  * @author <a href="mailto:466178395@qq.com">LiHao</a>
@@ -30,12 +33,15 @@ public final class SelfSignedCer {
     private final File privateKey;
 
     /**
+     * 构造时建立 {@code File} 实例，作为本组件的初始化步骤。
+     *
      * initiate a new class.
      *
      * @param certificatePath
      *            path of certificate
      * @param privateKeyPath
      *            path of privateKey
+     * @throws CertificateException 执行该操作时向调用方传播的异常
      */
     public SelfSignedCer(String certificatePath, String privateKeyPath) throws CertificateException {
 

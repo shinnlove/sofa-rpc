@@ -16,18 +16,37 @@
  */
 package com.alipay.sofa.rpc.codec.snappy;
 
+/**
+ * 表示输入的压缩数据无法按预期块格式解释。
+ */
 public class CorruptionException extends RuntimeException {
     public CorruptionException() {
     }
 
+    /**
+     * 用传入的错误说明构造异常，供上层识别失败阶段。
+     *
+     * @param message 文本值
+     */
     public CorruptionException(String message) {
         super(message);
     }
 
+    /**
+     * 构造异常时保留底层失败原因，使上层可以回溯原调用。
+     *
+     * @param message 文本值
+     * @param cause 导致操作失败的异常
+     */
     public CorruptionException(String message, Throwable cause) {
         super(message, cause);
     }
 
+    /**
+     * 构造异常时保留底层失败原因，使上层可以回溯原调用。
+     *
+     * @param cause 导致操作失败的异常
+     */
     public CorruptionException(Throwable cause) {
         super(cause);
     }

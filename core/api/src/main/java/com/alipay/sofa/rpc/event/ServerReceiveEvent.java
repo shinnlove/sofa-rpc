@@ -22,19 +22,32 @@ import com.alipay.sofa.rpc.context.RpcRuntimeContext;
 import com.alipay.sofa.rpc.core.request.SofaRequest;
 
 /**
+ * 在对应的服务端处理阶段传递事件数据，供追踪和运行状态订阅者读取。
+ *
  * ServerReceiveEvent
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class ServerReceiveEvent implements Event {
+    /** 待处理的请求。 */
     private final SofaRequest request;
 
+    /**
+     * 构造时保存待处理的请求。
+     *
+     * @param request 待处理的请求
+     */
     public ServerReceiveEvent(SofaRequest request) {
         this.request = request;
         // S1:The time when the server receives the first packet, in microseconds
         RpcInvokeContext.getContext().put(RpcConstants.INTERNAL_KEY_SERVER_RECEIVE_TIME_MICRO, RpcRuntimeContext.now());
     }
 
+    /**
+     * 返回待处理的请求。
+     *
+     * @return RPC 请求
+     */
     public SofaRequest getRequest() {
         return request;
     }

@@ -59,6 +59,8 @@ import static com.alipay.sofa.rpc.common.RemotingConstants.HEAD_APP_NAME;
 import static com.alipay.sofa.rpc.server.triple.TripleHeadKeys.HEAD_KEY_UNIT_INFO;
 
 /**
+ * 将 Triple 调用阶段和追踪上下文联系起来。
+ *
  * 客户端：startRpc ——&gt; filter --&gt; beforeSend --&gt; 存入tracer信息 --&gt; clientReceived
  * 服务端：serverReceived --&gt; filter --&gt; serverSend
  *
@@ -392,6 +394,12 @@ public class TripleTracerAdapter {
         return null;
     }
 
+    /**
+     * 通过{@code requestBaggage.put} 写入键值映射。
+     *
+     * @param requestHeaders {@code Metadata} 类型的 {@code requestHeaders}
+     * @param sofaRequest RPC 请求
+     */
     private static void parseBaggageHeaders(Metadata requestHeaders, SofaRequest sofaRequest) {
         String prefix = RemotingConstants.RPC_REQUEST_BAGGAGE + ".";
         Map<String, String> requestBaggage = new HashMap<>();

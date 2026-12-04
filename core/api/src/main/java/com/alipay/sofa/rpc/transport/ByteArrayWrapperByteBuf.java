@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.transport;
 
 /**
+ * 为消息编解码提供缓冲区视图，以字节数组或流承载协议数据。 具体处理见{@link #readableBytes}、{@link #release}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class ByteArrayWrapperByteBuf extends AbstractByteBuf {
@@ -27,11 +28,23 @@ public class ByteArrayWrapperByteBuf extends AbstractByteBuf {
         this.data = data;
     }
 
+    /**
+     * 取得当前实现暴露的字节数组表示。
+     *
+     * @return 字节数组
+     * @see com.alipay.sofa.rpc.transport.AbstractByteBuf#array
+     */
     @Override
     public byte[] array() {
         return data;
     }
 
+    /**
+     * 计算当前读指针到可读区末尾之间的字节数。
+     *
+     * @return 整型值
+     * @see com.alipay.sofa.rpc.transport.AbstractByteBuf#readableBytes
+     */
     @Override
     public int readableBytes() {
         return data.length;

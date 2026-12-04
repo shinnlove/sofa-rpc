@@ -22,6 +22,8 @@ import com.alipay.sofa.rpc.transport.AbstractByteBuf;
 import java.util.Map;
 
 /**
+ * 组织 Hessian 的定制类型处理，使指定消息可以使用专门的序列化或反序列化实现。
+ * 具体处理见{@link #decodeObjectByTemplate}、{@link #decodeObject}。
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
  */
 public interface CustomHessianSerializer<T> {

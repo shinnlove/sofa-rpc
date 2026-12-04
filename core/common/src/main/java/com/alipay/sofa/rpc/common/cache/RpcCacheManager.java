@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.common.cache;
 
 /**
+ * 管理 RPC 使用的缓存资源和清理入口。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class RpcCacheManager {

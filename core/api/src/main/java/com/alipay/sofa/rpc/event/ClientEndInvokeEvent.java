@@ -20,29 +20,58 @@ import com.alipay.sofa.rpc.core.request.SofaRequest;
 import com.alipay.sofa.rpc.core.response.SofaResponse;
 
 /**
+ * 携带客户端在类名所示调用阶段的现场，供事件订阅者提取链路与耗时信息。
+ *
  * ClientEndInvokeEvent
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class ClientEndInvokeEvent implements Event {
+    /** 待处理的请求。 */
     private final SofaRequest  request;
+
+    /** 本次调用的响应。 */
     private final SofaResponse response;
+
+    /** 导致操作失败的异常。 */
     private final Throwable    throwable;
 
+    /**
+     * 构造时保存待处理的请求和本次调用的响应。
+     *
+     * @param request 待处理的请求
+     * @param response 本次调用的响应
+     * @param throwable 导致操作失败的异常
+     */
     public ClientEndInvokeEvent(SofaRequest request, SofaResponse response, Throwable throwable) {
         this.request = request;
         this.response = response;
         this.throwable = throwable;
     }
 
+    /**
+     * 返回待处理的请求。
+     *
+     * @return RPC 请求
+     */
     public SofaRequest getRequest() {
         return request;
     }
 
+    /**
+     * 返回本次调用的响应。
+     *
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     public SofaResponse getResponse() {
         return response;
     }
 
+    /**
+     * 返回导致操作失败的异常。
+     *
+     * @return 异常原因
+     */
     public Throwable getThrowable() {
         return throwable;
     }

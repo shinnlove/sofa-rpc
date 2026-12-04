@@ -68,6 +68,9 @@ import static com.alipay.sofa.rpc.registry.zk.ZookeeperRegistryHelper.buildOverr
 import static com.alipay.sofa.rpc.registry.zk.ZookeeperRegistryHelper.buildProviderPath;
 
 /**
+ * 通过 Curator 发布提供方 URL，并监听服务目录。消费者先拿到初始快照，再依靠子节点事件更新本机地址表。
+ * 实现入口见{@link #subscribe}、{@link #registerProviderUrls}。
+ *
  * <p>简单的Zookeeper注册中心,具有如下特性：<br>
  * 1.可以设置优先读取远程，还是优先读取本地备份文件<br>
  * 2.如果zk不可用，自动读取本地备份文件<br>
@@ -140,11 +143,15 @@ public class ZookeeperRegistry extends Registry {
     private final static byte[]                         PROVIDER_ONLINE         = new byte[] { 1 };
 
     /**
+     * 执行注册与监听操作的 Curator 客户端。
+     *
      * Zookeeper zkClient
      */
     private CuratorFramework                            zkClient;
 
     /**
+     * 注册数据在 ZooKeeper 中的根路径。
+     *
      * Root path of registry data
      */
     private String                                      rootPath;
@@ -157,6 +164,8 @@ public class ZookeeperRegistry extends Registry {
     private boolean                                     preferLocalFile         = false;
 
     /**
+     * 发布提供方时是否创建临时节点。
+     *
      * Create EPHEMERAL node when true, otherwise PERSISTENT
      *
      * @see ZookeeperRegistry#PARAM_CREATE_EPHEMERAL
@@ -190,6 +199,11 @@ public class ZookeeperRegistry extends Registry {
      */
     private ConcurrentMap<ConsumerConfig, String>       consumerUrls            = new ConcurrentHashMap<ConsumerConfig, String>();
 
+    /**
+     * 读取地址、根路径和节点类型配置，建立 Curator 客户端并安装连接状态处理。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public synchronized void init() {
         if (zkClient != null) {
@@ -252,6 +266,9 @@ public class ZookeeperRegistry extends Registry {
 
     //recover data when connect with zk again.
 
+    /**
+     * 会话恢复时依据本地保留的发布和订阅信息重新写入注册数据。
+     */
     protected void recoverRegistryData() {
 
         for (ProviderConfig providerConfig : providerUrls.keySet()) {
@@ -264,6 +281,12 @@ public class ZookeeperRegistry extends Registry {
 
     }
 
+    /**
+     * 按组件生命周期调用 {@code zkClient.start}。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.registry.Registry#start
+     */
     @Override
     public synchronized boolean start() {
         if (zkClient == null) {
@@ -281,6 +304,11 @@ public class ZookeeperRegistry extends Registry {
         return zkClient.getState() == CuratorFrameworkState.STARTED;
     }
 
+    /**
+     * 将处理交给{@link #closePathChildrenCache}。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         closePathChildrenCache(INTERFACE_CONFIG_CACHE);
@@ -292,6 +320,12 @@ public class ZookeeperRegistry extends Registry {
         consumerUrls.clear();
     }
 
+    /**
+     * 释放此注册实现持有的连接、订阅或后台资源。
+     *
+     * @param hook {@code DestroyHook} 类型的 {@code hook}
+     * @see com.alipay.sofa.rpc.registry.Registry#destroy
+     */
     @Override
     public void destroy(DestroyHook hook) {
         hook.preDestroy();
@@ -317,6 +351,12 @@ public class ZookeeperRegistry extends Registry {
      */
     private static final ConcurrentMap<String, PathChildrenCache>         INTERFACE_OVERRIDE_CACHE = new ConcurrentHashMap<String, PathChildrenCache>();
 
+    /**
+     * 为当前提供方登记可发布地址，并按配置订阅动态参数。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#register
+     */
     @Override
     public void register(ProviderConfig config) {
         String appName = config.getAppName();
@@ -342,8 +382,10 @@ public class ZookeeperRegistry extends Registry {
     }
 
     /***
+     * 将配置转换成提供方 URL，在相应路径创建地址节点；节点模式受 createEphemeral 配置控制。
+     *
      * 注册 服务信息
-     * @param config
+     * @param config 当前对象使用的配置
      * @return
      * @throws Exception
      */
@@ -372,6 +414,7 @@ public class ZookeeperRegistry extends Registry {
                     String providerUrl = providerPath + CONTEXT_SEP + url;
 
                     try {
+                        // 临时节点跟随会话失效；持久节点是否在线还要结合节点数据判断。
                         getAndCheckZkClient().create().creatingParentContainersIfNeeded()
                             .withMode(ephemeralNode ? CreateMode.EPHEMERAL : CreateMode.PERSISTENT) // 是否永久节点
                             .forPath(providerUrl, config.isDynamic() ? PROVIDER_ONLINE : PROVIDER_OFFLINE); // 是否默认上下线
@@ -493,6 +536,12 @@ public class ZookeeperRegistry extends Registry {
         }
     }
 
+    /**
+     * 按本地缓存找到该发布配置登记的地址节点，执行撤销并解除关联的监听。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unRegister
+     */
     @Override
     public void unRegister(ProviderConfig config) {
         String appName = config.getAppName();
@@ -542,6 +591,12 @@ public class ZookeeperRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnRegister
+     */
     @Override
     public void batchUnRegister(List<ProviderConfig> configs) {
         // 一个一个来，后续看看要不要使用curator的事务
@@ -550,6 +605,13 @@ public class ZookeeperRegistry extends Registry {
         }
     }
 
+    /**
+     * 建立服务目录的初始子节点缓存，把快照转换为地址分组；后续变化由子节点监听器更新。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe(final ConsumerConfig config) {
         String appName = config.getAppName();
@@ -619,6 +681,7 @@ public class ZookeeperRegistry extends Registry {
                             }
                         }
                     });
+                    // 先拿到子节点快照，再由已经安装的监听器跟进后续变更。
                     pathChildrenCache.start(PathChildrenCache.StartMode.BUILD_INITIAL_CACHE);
                     INTERFACE_PROVIDER_CACHE.put(config, pathChildrenCache);
                 }
@@ -641,8 +704,10 @@ public class ZookeeperRegistry extends Registry {
     }
 
     /***
+     * 为订阅者建立 ZooKeeper 临时节点，使注册中心能够表示当前消费者。
+     *
      * 订阅
-     * @param config
+     * @param config 当前对象使用的配置
      */
     protected void subscribeConsumerUrls(ConsumerConfig config) {
         // 注册Consumer节点
@@ -673,6 +738,12 @@ public class ZookeeperRegistry extends Registry {
         }
     }
 
+    /**
+     * 移除该消费者的监听和订阅记录，并清理对应缓存资源。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unSubscribe
+     */
     @Override
     public void unSubscribe(ConsumerConfig config) {
         // 反注册服务端节点
@@ -723,6 +794,12 @@ public class ZookeeperRegistry extends Registry {
         }
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnSubscribe
+     */
     @Override
     public void batchUnSubscribe(List<ConsumerConfig> configs) {
         // 一个一个来，后续看看要不要使用curator的事务
@@ -731,10 +808,20 @@ public class ZookeeperRegistry extends Registry {
         }
     }
 
+    /**
+     * 返回执行注册与监听操作的 Curator 客户端。
+     *
+     * @return {@code CuratorFramework} 类型的返回结果
+     */
     protected CuratorFramework getZkClient() {
         return zkClient;
     }
 
+    /**
+     * 取得 Curator 客户端并核对当前连接与运行状态，供执行 ZooKeeper 操作前使用。
+     *
+     * @return {@code CuratorFramework} 类型的返回结果
+     */
     private CuratorFramework getAndCheckZkClient() {
         if (zkClient == null || zkClient.getState() != CuratorFrameworkState.STARTED) {
             throw new SofaRpcRuntimeException(LogCodes.getLog(LogCodes.ERROR_ZOOKEEPER_CLIENT_UNAVAILABLE));

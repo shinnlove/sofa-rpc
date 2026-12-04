@@ -23,6 +23,8 @@ import com.alipay.sofa.rpc.ext.ExtensionLoaderFactory;
 import com.alipay.sofa.rpc.log.LogCodes;
 
 /**
+ * 按别名实例化负载均衡器，将 ConsumerBootstrap 传给带配置的选择策略。
+ *
  * Factory of load balancer
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

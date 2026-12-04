@@ -20,6 +20,8 @@ import com.alipay.sofa.rpc.ext.Extension;
 import com.alipay.sofa.rpc.transport.ServerTransportConfig;
 
 /**
+ * 在服务端为对应的 HTTP 版本安装 Netty 传输和监听逻辑。
+ *
  * Http2WithSSL Server Transport
  * 
  * @author <a href="mailto:466178395@qq.com">LiHao</a>

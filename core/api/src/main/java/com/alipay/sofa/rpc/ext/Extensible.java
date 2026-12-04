@@ -23,6 +23,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 标记可通过别名选择实现的抽象类型，决定资源名和实例是否允许按别名复用。
+ * 实现入口见{@link #singleton}、{@link #coded}。
+ *
  * <p>代表这个类或者接口是可扩展的，默认单例、不需要编码</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

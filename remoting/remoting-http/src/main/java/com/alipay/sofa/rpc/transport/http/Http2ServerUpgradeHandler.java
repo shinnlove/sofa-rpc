@@ -35,6 +35,7 @@ import static io.netty.handler.codec.http2.Http2CodecUtil.connectionPrefaceBuf;
 import static io.netty.util.internal.ObjectUtil.checkNotNull;
 
 /**
+ * 安装或配置 HTTP/2 pipeline，处理建连、升级或协议配置阶段。 具体处理见{@link #handlerAdded}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * 
  * @see CleartextHttp2ServerUpgradeHandler
@@ -82,6 +83,14 @@ public class Http2ServerUpgradeHandler extends ChannelHandlerAdapter {
      * by HTTP upgrade or prior knowledge
      */
     private final class PriorKnowledgeHandler extends ByteToMessageDecoder {
+        /**
+         * 按照本解码器负责的格式读取输入，交付解码后的结果。
+         *
+         * @param ctx 当前处理器的 Netty 通道上下文
+         * @param in 输入数据
+         * @param out 输出目标
+         * @throws Exception 执行该操作时向调用方传播的异常
+         */
         @Override
         protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
             int prefaceLength = CONNECTION_PREFACE.readableBytes();

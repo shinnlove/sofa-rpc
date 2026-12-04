@@ -18,6 +18,9 @@ package com.alipay.sofa.rpc.dynamic;
 
 import com.alipay.sofa.rpc.common.utils.StringUtils;
 
+/**
+ * 表示或解析运行期间的配置变更，使监听方能识别变更目标和取值。
+ */
 public class DynamicHelper {
 
     public static final String DEFAULT_DYNAMIC_VALUE = "RPC_DEFAULT_DYNAMIC_VALUE";

@@ -46,6 +46,8 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
+ * 为 Serializer 扩展提供相应格式的对象编码和还原；请求方和提供方通过格式编号对齐处理方式。 具体处理见{@link #encode}。
+ *
  * Serializer of SOFAHessian
  * <<p>
  * Encode: Object, SofaRequest and SofaResponse.
@@ -68,6 +70,8 @@ public class SofaHessianSerializer extends AbstractSerializer {
     /** Logger for SofaHessianSerializer **/
     private static final Logger LOGGER = LoggerFactory.getLogger(SofaHessianSerializer.class);
     /**
+     * 取得消息序列化实现的工厂。
+     *
      * Normal Serializer Factory
      */
     protected SerializerFactory serializerFactory;
@@ -77,6 +81,8 @@ public class SofaHessianSerializer extends AbstractSerializer {
     protected SerializerFactory genericSerializerFactory;
 
     /**
+     * 准备 Hessian 对象工厂和类型配置，使序列化时可以使用框架指定的类型处理。
+     *
      * Instantiates a new Sofa hessian serializer.
      */
     public SofaHessianSerializer() {
@@ -110,6 +116,8 @@ public class SofaHessianSerializer extends AbstractSerializer {
     }
 
     /**
+     * 依据泛化模式与多类加载器设置选择相应的 Hessian 工厂。
+     *
      * Gets serializer factory.
      *
      * @param multipleClassLoader the multiple class loader
@@ -126,6 +134,14 @@ public class SofaHessianSerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 按当前实现的输出格式写入编码数据。
+     *
+     * @param object {@code Object} 类型的 {@code object}
+     * @param context 键值映射
+     * @return {@code AbstractByteBuf} 类型的返回结果
+     * @see com.alipay.sofa.rpc.codec.Serializer#encode
+     */
     @Override
     public AbstractByteBuf encode(Object object, Map<String, String> context) {
 
@@ -147,6 +163,16 @@ public class SofaHessianSerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 按照本解码器负责的格式读取输入，交付解码后的结果。
+     *
+     * @param data 待处理数据
+     * @param clazz 消息类型或其表示
+     * @param context 键值映射
+     * @return {@code Object} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.Serializer#decode(com.alipay.sofa.rpc.transport.AbstractByteBuf, Class, java.util.Map)
+     */
     @Override
     public Object decode(AbstractByteBuf data, Class clazz, Map<String, String> context) throws SofaRpcException {
         if (clazz == null) {
@@ -170,6 +196,15 @@ public class SofaHessianSerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 按照本解码器负责的格式读取输入，交付解码后的结果。
+     *
+     * @param data 待处理数据
+     * @param template {@code Object} 类型的 {@code template}
+     * @param context 键值映射
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.Serializer#decode(com.alipay.sofa.rpc.transport.AbstractByteBuf, Object, java.util.Map)
+     */
     @Override
     public void decode(AbstractByteBuf data, Object template, Map<String, String> context) throws SofaRpcException {
         if (template == null) {
@@ -184,6 +219,12 @@ public class SofaHessianSerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 定位对当前消息生效的定制序列化器，找不到时由调用方走默认路径。
+     *
+     * @param obj {@code Object} 类型的 {@code obj}
+     * @return {@code CustomHessianSerializer} 类型的返回结果
+     */
     private static CustomHessianSerializer getCustomSerializer(Object obj) {
         if (obj == null) {
             return null;

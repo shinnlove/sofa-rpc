@@ -22,6 +22,8 @@ import io.swagger.models.parameters.Parameter;
 import java.util.List;
 
 /**
+ * 从公开的服务与方法描述里提取 API 文档所需信息，供 Swagger 模块展示。
+ *
  * The <code>ReaderContext</code> class is wrapper for the <code>Reader</code>
  * parameters.
  */

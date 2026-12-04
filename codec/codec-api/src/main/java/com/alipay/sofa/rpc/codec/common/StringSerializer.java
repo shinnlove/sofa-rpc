@@ -19,15 +19,28 @@ package com.alipay.sofa.rpc.codec.common;
 import com.alipay.sofa.rpc.common.RpcConstants;
 
 /**
+ * 负责字符串与字节形式的转换，注册中心等组件也复用它处理文本。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
 public final class StringSerializer {
 
+    /**
+     * 按当前实现的输出格式写入编码数据。
+     *
+     * @param s 文本值
+     * @return 字节数组
+     */
     public static byte[] encode(String s) {
         return s == null ? new byte[0] : s.getBytes(RpcConstants.DEFAULT_CHARSET);
     }
 
+    /**
+     * 按照本解码器负责的格式读取输入，交付解码后的结果。
+     *
+     * @param data 待处理数据
+     * @return 文本值
+     */
     public static String decode(byte[] data) {
         return data == null ? null : new String(data, RpcConstants.DEFAULT_CHARSET);
     }

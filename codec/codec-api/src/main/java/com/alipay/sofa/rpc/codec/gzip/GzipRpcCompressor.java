@@ -25,12 +25,21 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
+ * 为 RPC 负载实现本类命名的压缩格式，发送端压缩与接收端解压必须配对。
+ * 具体处理见{@link #deCompress}、{@link #compress}。
  * @author chengming
  * @version GzipRpcCompressor.java, v 0.1 2024年02月28日 11:25 AM chengming
  */
 @Extension(value = "gzip", code = 4)
 public class GzipRpcCompressor implements Compressor {
 
+    /**
+     * 将输入负载按当前算法压缩，返回或写入编码后的数据。
+     *
+     * @param src 字节数组
+     * @return 字节数组
+     * @see com.alipay.sofa.rpc.codec.Compressor#compress
+     */
     @Override
     public byte[] compress(byte[] src) {
         if (null == src || 0 == src.length) {
@@ -47,6 +56,13 @@ public class GzipRpcCompressor implements Compressor {
         return byteOutStream.toByteArray();
     }
 
+    /**
+     * 按当前格式还原压缩数据，供上层消息解码继续处理。
+     *
+     * @param src 字节数组
+     * @return 字节数组
+     * @see com.alipay.sofa.rpc.codec.Compressor#deCompress
+     */
     @Override
     public byte[] deCompress(byte[] src) {
         if (null == src || 0 == src.length) {

@@ -27,6 +27,7 @@ import io.netty.handler.codec.http2.Http2Settings;
 import io.netty.handler.logging.LogLevel;
 
 /**
+ * 安装或配置 HTTP/2 pipeline，处理建连、升级或协议配置阶段。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -36,6 +37,7 @@ public final class Http2ChannelHandlerBuilder
 
     private static final Http2FrameLogger LOGGER = new Http2FrameLogger(LogLevel.DEBUG, HttpServerHandler.class);
 
+    /** 处理入站请求的服务端组件。 */
     private final HttpServerHandler       serverHandler;
 
     /**
@@ -43,6 +45,12 @@ public final class Http2ChannelHandlerBuilder
      */
     private final int                     maxContentLength;
 
+    /**
+     * 构造时保存处理入站请求的服务端组件和HTTP/2 请求体的最大累计长度（字节），透传给  做请求体大小限制。
+     *
+     * @param serverHandler 处理入站请求的服务端组件
+     * @param maxContentLength 整型值
+     */
     public Http2ChannelHandlerBuilder(HttpServerHandler serverHandler, int maxContentLength) {
         frameLogger(LOGGER);
         this.serverHandler = serverHandler;

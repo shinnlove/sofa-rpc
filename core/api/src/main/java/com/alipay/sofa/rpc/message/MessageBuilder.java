@@ -24,6 +24,8 @@ import com.alipay.sofa.rpc.core.response.SofaResponse;
 import java.lang.reflect.Method;
 
 /**
+ * 把本地接口、Method 和实参转换为请求元数据，也提供构造框架错误响应的入口。
+ *
  * Build of message
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -31,6 +33,8 @@ import java.lang.reflect.Method;
 public class MessageBuilder {
 
     /**
+     * 把接口、方法和实参拆成请求所需的方法名、类型签名及参数值；接受 Method 的重载还会保存本地反射对象。
+     *
      * 构建请求，常用于代理类拦截
      *
      * @param clazz    接口类
@@ -51,6 +55,8 @@ public class MessageBuilder {
     }
 
     /**
+     * 把接口、方法和实参拆成请求所需的方法名、类型签名及参数值；接受 Method 的重载还会保存本地反射对象。
+     *
      * 构建请求，常用于代理类拦截
      *
      * @param clazz    接口类

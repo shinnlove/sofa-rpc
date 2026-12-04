@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.client.aft;
 
 /**
+ * 保存和查询容错阈值、调节系数及开关，供度量和权重策略读取。
+ *
  * The type Fault tolerance config.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -75,6 +77,8 @@ public class FaultToleranceConfig {
     private int     degradeMaxIpCount                = 2;
 
     /**
+     * 返回进行一次容错度量使用的时间窗口。
+     *
      * Gets time window.
      *
      * @return the time window
@@ -84,6 +88,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置进行一次容错度量使用的时间窗口。
+     *
      * Sets time window.
      *
      * @param timeWindow the time window
@@ -93,6 +99,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 返回即时开始,调用多少次以上才调控,如果不足,不处理.无需调控.。
+     *
      * Gets least invoke count.
      *
      * @return the least invoke count
@@ -102,6 +110,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置即时开始,调用多少次以上才调控,如果不足,不处理.无需调控.。
+     *
      * Sets least invoke count.
      *
      * @param leastCallCount the least invoke count
@@ -111,6 +121,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 返回满足度量条件的最小窗口调用数。
+     *
      * Gets least window count.
      *
      * @return the least window count
@@ -120,6 +132,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置满足度量条件的最小窗口调用数。
+     *
      * Sets least window count.
      *
      * @param leastWindowCount the least window count
@@ -129,6 +143,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 返回当前机器是平均异常率的多少倍才降级.如果某个ip的异常率是该服务所有ip的平均异常率到该比例时则会被判定为异常。
+     *
      * Gets least window exception rate multiple.
      *
      * @return the least window exception rate multiple
@@ -138,6 +154,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置当前机器是平均异常率的多少倍才降级.如果某个ip的异常率是该服务所有ip的平均异常率到该比例时则会被判定为异常。
+     *
      * Sets least window exception rate multiple.
      *
      * @param leastWindowExceptionRateMultiple the least window exception rate multiple
@@ -147,6 +165,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 判断当前窗口或节点是否满足实施本次容错调节的条件。
+     *
      * Is regulation effective boolean.
      *
      * @return the boolean
@@ -156,6 +176,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置是否开启调控.。
+     *
      * Sets regulation effective.
      *
      * @param regulationEffective the regulation effective
@@ -166,6 +188,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 返回调低节点权重使用的比例。
+     *
      * Gets weight degrade rate.
      *
      * @return the weight degrade rate
@@ -175,6 +199,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置调低节点权重使用的比例。
+     *
      * Sets weight degrade rate.
      *
      * @param weightDegradeRate the weight degrade rate
@@ -184,6 +210,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 判断当前窗口或节点是否满足实施本次容错调节的条件。
+     *
      * Is degrade effective boolean.
      *
      * @return the boolean
@@ -193,6 +221,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置默认是否进行降级。
+     *
      * Sets degrade effective.
      *
      * @param degradeEffective the degrade effective
@@ -202,6 +232,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 返回节点降权时允许的最低权重。
+     *
      * Gets degrade least weight.
      *
      * @return the degrade least weight
@@ -211,6 +243,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置节点降权时允许的最低权重。
+     *
      * Sets degrade least weight.
      *
      * @param degradeLeastWeight the degrade least weight
@@ -220,6 +254,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 返回恢复权重使用的比例。
+     *
      * Gets weight recover rate.
      *
      * @return the weight recover rate
@@ -229,6 +265,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置恢复权重使用的比例。
+     *
      * Sets weight recover rate.
      *
      * @param weightRecoverRate the weight recover rate
@@ -238,6 +276,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 返回同一调节范围内允许降级的节点数量上限。
+     *
      * Gets degrade max ip count.
      *
      * @return the degrade max ip count
@@ -247,6 +287,8 @@ public class FaultToleranceConfig {
     }
 
     /**
+     * 设置同一调节范围内允许降级的节点数量上限。
+     *
      * Sets degrade max ip count.
      *
      * @param degradeMaxIpCount the degrade max ip count
@@ -255,6 +297,11 @@ public class FaultToleranceConfig {
         this.degradeMaxIpCount = degradeMaxIpCount;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder("FaultToleranceConfig{");

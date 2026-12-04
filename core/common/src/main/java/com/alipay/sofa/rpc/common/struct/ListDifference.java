@@ -23,6 +23,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * 表示集合或值的新旧差异，调用方据此区分新增、移除或修改的数据。 具体处理见{@link #areEqual}。
+ *
  * 比较两个list的不同，列出差异部分：包括左侧独有，右侧独有，双方都有
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -45,6 +47,8 @@ public class ListDifference<T> {
     private List<T> onBoth;
 
     /**
+     * 对照两份列表整理相同或单侧出现的成员，供地址与配置变化计算使用。
+     *
      * Difference list difference.
      *
      * @param left  the left
@@ -83,6 +87,8 @@ public class ListDifference<T> {
     }
 
     /**
+     * 委托 {@code onlyOnLeft.isEmpty} 处理并返回其结果。
+     *
      * Are equal.
      *
      * @return the boolean

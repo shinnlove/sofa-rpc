@@ -30,6 +30,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 加载并管理符合启用条件的模块，用于接入跟踪和容错等可选能力。
+ * 实现入口见{@link #installModules}、{@link #needLoad}。
+ *
  * Factory of module
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -48,6 +51,8 @@ public class ModuleFactory {
     static final ConcurrentMap<String, Module> INSTALLED_MODULES = new ConcurrentHashMap<String, Module>();
 
     /**
+     * 判定该可选模块是否满足装载条件。
+     *
      * parse module load config
      *
      * @param moduleLoadList alias of all config modules

@@ -28,26 +28,52 @@ import net.bytebuddy.implementation.bind.annotation.This;
 import java.lang.reflect.Method;
 
 /**
+ * 接收 Byte Buddy 截获的业务方法并衔接框架的 Invoker。
  * @author bystander
  * @version $Id: BytebuddyInvocationHandler.java, v 0.1 2019年01月30日 12:31 bystander Exp $
  */
 public class BytebuddyInvocationHandler {
 
+    /** 承接后续调用的执行入口。 */
     private Invoker proxyInvoker;
 
+    /**
+     * 构造时保存承接后续调用的执行入口。
+     *
+     * @param proxyInvoker 承接后续调用的执行入口
+     */
     public BytebuddyInvocationHandler(Invoker proxyInvoker) {
 
         this.proxyInvoker = proxyInvoker;
     }
 
+    /**
+     * 返回承接后续调用的执行入口。
+     *
+     * @return 承接调用的执行入口
+     */
     public Invoker getProxyInvoker() {
         return proxyInvoker;
     }
 
+    /**
+     * 设置承接后续调用的执行入口。
+     *
+     * @param proxyInvoker 承接后续调用的执行入口
+     */
     public void setProxyInvoker(Invoker proxyInvoker) {
         this.proxyInvoker = proxyInvoker;
     }
 
+    /**
+     * 通过{@code proxyInvoker.invoke} 转交后续调用。
+     *
+     * @param proxy {@code Object} 类型的 {@code proxy}
+     * @param method 本地解析的反射方法
+     * @param args 按声明顺序传入的参数
+     * @return {@code Object} 类型的返回结果
+     * @throws Throwable 执行该操作时向调用方传播的异常
+     */
     @RuntimeType
     public Object byteBuddyInvoke(@This Object proxy, @Origin Method method, @AllArguments @RuntimeType Object[] args)
         throws Throwable {

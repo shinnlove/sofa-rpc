@@ -52,6 +52,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static com.alipay.sofa.rpc.common.RpcConstants.INTERNAL_KEY_CLIENT_FIRST_STREAM_RESP_NANO;
 
 /**
+ * 维护 Triple 的元数据约定，并在进出站拦截阶段传递请求头、标记或上下文。 具体处理见{@link #interceptCall}。
+ *
  * Grpc客户端侧的拦截器，主要是发送隐式传参，状态记录等
  * <p>
  * Created by zhanggeng on 2017/2/8.
@@ -64,6 +66,16 @@ public class ClientHeaderClientInterceptor implements ClientInterceptor {
     public ClientHeaderClientInterceptor() {
     }
 
+    /**
+     * 通过{@code receiveId.incrementAndGet} 原子递增计数，通过{@code context.put} 写入键值映射。
+     *
+     * @param <ReqT> 方法类型参数
+     * @param <RespT> 方法类型参数
+     * @param method 本地解析的反射方法
+     * @param callOptions {@code CallOptions} 类型的 {@code callOptions}
+     * @param next {@code Channel} 类型的 {@code next}
+     * @return {@code ClientCall<ReqT, RespT>} 类型的返回结果
+     */
     @Override
     public <ReqT, RespT> ClientCall<ReqT, RespT> interceptCall(MethodDescriptor<ReqT, RespT> method,
                                                                CallOptions callOptions, Channel next) {

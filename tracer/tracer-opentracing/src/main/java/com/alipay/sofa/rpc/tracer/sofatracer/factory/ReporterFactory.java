@@ -27,6 +27,7 @@ import com.alipay.sofa.rpc.common.config.RpcConfigKeys;
 import com.alipay.sofa.rpc.common.utils.StringUtils;
 
 /**
+ * 在 RPC 追踪实现中组织调用轨迹的状态、上报与输出。 具体处理见{@link #build}、{@link #buildEventReport}。
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
  */
 public class ReporterFactory {

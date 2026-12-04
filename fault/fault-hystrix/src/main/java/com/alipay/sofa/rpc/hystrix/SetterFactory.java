@@ -21,6 +21,8 @@ import com.alipay.sofa.rpc.filter.FilterInvoker;
 import com.netflix.hystrix.HystrixCommand;
 
 /**
+ * 连接 Hystrix 的命令配置、失败现场或异步结果与 SOFARPC 调用链。 具体处理见{@link #createSetter}。
+ *
  * Control the properties of a hystrix command, such as group key, command key...
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>

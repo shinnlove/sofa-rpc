@@ -22,20 +22,34 @@ import com.alipay.sofa.rpc.ext.Extensible;
 import com.alipay.sofa.rpc.listener.ConfigListener;
 
 /**
+ * 定义动态配置源的初始化和查询接口，供 Apollo、Nacos、ZooKeeper 等适配器实现。
  * @author bystander
  * @version : DynamicManager.java, v 0.1 2019年04月12日 11:35 bystander Exp $
  */
 @Extensible(singleton = true)
 public abstract class DynamicConfigManager {
 
+    /** 应用名称。 */
     private String     appName;
 
+    /** 携带动态参数的地址。 */
     private DynamicUrl dynamicUrl;
 
+    /**
+     * 构造时保存应用名称。
+     *
+     * @param appName 应用名称
+     */
     protected DynamicConfigManager(String appName) {
         this.appName = appName;
     }
 
+    /**
+     * 构造时保存应用名称。
+     *
+     * @param appName 应用名称
+     * @param configCenterAddress 文本值
+     */
     protected DynamicConfigManager(String appName, String configCenterAddress) {
         this.appName = appName;
         if (StringUtils.isNotBlank(configCenterAddress)) {
@@ -43,15 +57,27 @@ public abstract class DynamicConfigManager {
         }
     }
 
+    /**
+     * 返回应用名称。
+     *
+     * @return 文本值
+     */
     protected String getAppName() {
         return appName;
     }
 
+    /**
+     * 返回携带动态参数的地址。
+     *
+     * @return {@code DynamicUrl} 类型的返回结果
+     */
     protected DynamicUrl getDynamicUrl() {
         return dynamicUrl;
     }
 
     /**
+     * 初始化接口级动态配置，使后续调用可按服务取到对应配置值。
+     *
      * Init service's governance related configuration.
      * Such as auth rules、lb rules
      *
@@ -60,6 +86,8 @@ public abstract class DynamicConfigManager {
     public abstract void initServiceConfiguration(String service);
 
     /**
+     * 初始化接口级动态配置，使后续调用可按服务取到对应配置值。
+     *
      * Init service's governance related configuration.
      * Such as auth rules、lb rules
      *
@@ -70,6 +98,8 @@ public abstract class DynamicConfigManager {
     }
 
     /**
+     * 按服务名称和配置键查询指定一侧的接口级动态参数。
+     *
      * Get provider service related property.
      *
      * @param service target service
@@ -79,6 +109,8 @@ public abstract class DynamicConfigManager {
     public abstract String getProviderServiceProperty(String service, String key);
 
     /**
+     * 按服务名称和配置键查询指定一侧的接口级动态参数。
+     *
      * Get consumer service related property.
      *
      * @param service target service
@@ -88,6 +120,8 @@ public abstract class DynamicConfigManager {
     public abstract String getConsumerServiceProperty(String service, String key);
 
     /**
+     * 按服务与方法定位动态参数，使方法配置可以细于接口配置。
+     *
      * Get provider method related property.
      *
      * @param service target service
@@ -98,6 +132,8 @@ public abstract class DynamicConfigManager {
     public abstract String getProviderMethodProperty(String service, String method, String key);
 
     /**
+     * 按服务与方法定位动态参数，使方法配置可以细于接口配置。
+     *
      * Get consumer method related property.
      *
      * @param service target service
@@ -108,6 +144,8 @@ public abstract class DynamicConfigManager {
     public abstract String getConsumerMethodProperty(String service, String method, String key);
 
     /**
+     * 取得该服务的授权规则供后续判断。
+     *
      * Get service's auth rules.
      *
      * @param service target service
@@ -116,6 +154,8 @@ public abstract class DynamicConfigManager {
     public abstract AuthRuleGroup getServiceAuthRule(String service);
 
     /**
+     * 维护当前组件的监听关系，供对应变化发生时通知。
+     *
      * Add config listener.
      *
      * @param key      config key

@@ -40,6 +40,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 加载并访问运行配置，调用方按键读取布尔、数值、字符串或集合值。 具体处理见{@link #loadCustom}、{@link #init}。
+ *
  * 配置加载器和操作入口
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -60,6 +62,9 @@ public class RpcConfigs {
         init(); // 加载配置文件
     }
 
+    /**
+     * 将处理交给{@link #loadCustom}。
+     */
     private static void init() {
         try {
             // loadDefault
@@ -123,6 +128,8 @@ public class RpcConfigs {
     }
 
     /**
+     * 将处理交给{@link #changed}。
+     *
      * Put value.
      *
      * @param key      the key
@@ -142,6 +149,8 @@ public class RpcConfigs {
     }
 
     /**
+     * 通过{@code CFG.remove} 移除相应条目。
+     *
      * Remove value
      *
      * @param key Key
@@ -161,6 +170,8 @@ public class RpcConfigs {
     }
 
     /**
+     * 按要求的目标类型读取配置值。
+     *
      * Gets boolean value.
      *
      * @param primaryKey the primary key
@@ -176,6 +187,8 @@ public class RpcConfigs {
     }
 
     /**
+     * 按要求的目标类型读取配置值。
+     *
      * Gets boolean value.
      *
      * @param primaryKey   the primary key
@@ -195,6 +208,8 @@ public class RpcConfigs {
     }
 
     /**
+     * 按要求的目标类型读取配置值。
+     *
      * Gets int value.
      *
      * @param primaryKey the primary key
@@ -210,6 +225,8 @@ public class RpcConfigs {
     }
 
     /**
+     * 按要求的目标类型读取配置值。
+     *
      * Gets int value.
      *
      * @param primaryKey   the primary key
@@ -246,6 +263,8 @@ public class RpcConfigs {
     }
 
     /**
+     * 按要求的目标类型读取配置值。
+     *
      * Gets string value.
      *
      * @param primaryKey the primary key
@@ -261,6 +280,8 @@ public class RpcConfigs {
     }
 
     /**
+     * 按要求的目标类型读取配置值。
+     *
      * Gets string value.
      *
      * @param primaryKey   the primary key
@@ -365,11 +386,14 @@ public class RpcConfigs {
      * 用于排序的一个类
      */
     private static class CfgFile implements Sortable {
+        /** 当前操作使用的地址。 */
         private final URL url;
         private final int order;
         private final Map map;
 
         /**
+         * 构造时保存当前操作使用的地址。
+         *
          * Instantiates a new Cfg file.
          *
          * @param url   the url
@@ -383,6 +407,8 @@ public class RpcConfigs {
         }
 
         /**
+         * 返回当前操作使用的地址。
+         *
          * Gets url.
          *
          * @return the url
@@ -413,6 +439,8 @@ public class RpcConfigs {
      */
     public interface RpcConfigListener<T> {
         /**
+         * 接收来自配置源的变更，按最新值更新关联服务的视图。
+         *
          * On change.
          *
          * @param oldValue the old value

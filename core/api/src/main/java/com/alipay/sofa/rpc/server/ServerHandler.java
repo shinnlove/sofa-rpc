@@ -20,6 +20,9 @@ import com.alipay.sofa.rpc.common.annotation.Unstable;
 import com.alipay.sofa.rpc.transport.AbstractChannel;
 
 /**
+ * 参与服务端受理、调度或拒绝请求的流程，区分接口执行和传输线程的职责。
+ * 具体处理见{@link #unRegisterChannel}、{@link #registerChannel}。
+ *
  * <p>Sever Handler. Manager service invokers & client channels. </p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

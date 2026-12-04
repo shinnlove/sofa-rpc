@@ -27,6 +27,7 @@ import static com.alipay.sofa.rpc.common.RpcConstants.SERIALIZE_JAVA;
 import static com.alipay.sofa.rpc.common.RpcConstants.SERIALIZE_PROTOBUF;
 
 /**
+ * 在通用代理调用器上补充 Bolt 序列化编号等协议数据，使接口调用能交给 Bolt 传输。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class BoltClientProxyInvoker extends DefaultClientProxyInvoker {
@@ -39,6 +40,11 @@ public class BoltClientProxyInvoker extends DefaultClientProxyInvoker {
         super(bootstrap);
     }
 
+    /**
+     * 预先保存这个服务引用在各次调用之间可以复用的请求信息。
+     *
+     * @see com.alipay.sofa.rpc.bootstrap.DefaultClientProxyInvoker#cacheCommonData
+     */
     @Override
     protected void cacheCommonData() {
         // 缓存数据
@@ -46,6 +52,13 @@ public class BoltClientProxyInvoker extends DefaultClientProxyInvoker {
         this.serializeType = parseSerializeType(consumerConfig.getSerialization());
     }
 
+    /**
+     * 把配置中的序列化别名转换为通信使用的格式编号。
+     *
+     * @param serialization 编码请求与响应使用的序列化格式
+     * @return {@code Byte} 类型的返回结果
+     * @see com.alipay.sofa.rpc.bootstrap.DefaultClientProxyInvoker#parseSerializeType
+     */
     @Override
     protected Byte parseSerializeType(String serialization) {
         Byte serializeType;

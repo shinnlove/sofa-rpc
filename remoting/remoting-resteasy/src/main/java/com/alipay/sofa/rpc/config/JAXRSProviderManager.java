@@ -21,6 +21,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
+ * 适配 JAX-RS 和 RESTEasy 的资源注册、方法定位、分发或客户端构建。
+ * 具体处理见{@link #removeCustomProviderInstance}、{@link #registerCustomProviderInstance}。
+ *
  * jax-rs的SPI管理器。
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -46,8 +49,10 @@ public class JAXRSProviderManager {
     }
 
     /**
+     * 委托 {@code internalProviderClasses.remove} 处理。
+     *
      * remove internal jaxrs provider instace
-     * @param provider
+     * @param provider 类型信息
      */
     public static void removeInternalProviderClass(Class provider) {
         internalProviderClasses.remove(provider);
@@ -70,8 +75,10 @@ public class JAXRSProviderManager {
     }
 
     /**
+     * 委托 {@code customProviderInstances.remove} 处理。
+     *
      * remove custom jaxrs provider instace
-     * @param provider
+     * @param provider {@code Object} 类型的 {@code provider}
      */
     public static void removeCustomProviderInstance(Object provider) {
         customProviderInstances.remove(provider);

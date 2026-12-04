@@ -20,6 +20,9 @@ import io.fabric8.kubernetes.client.Config;
 import io.fabric8.kubernetes.client.KubernetesClient;
 import io.fabric8.kubernetes.client.KubernetesClientBuilder;
 
+/**
+ * 处理 Kubernetes 注册适配器使用的客户端配置与端点数据。 具体处理见{@link #buildKubernetesClient}。
+ */
 public class KubernetesClientUtils {
 
     public static KubernetesClient buildKubernetesClient(Config config) {

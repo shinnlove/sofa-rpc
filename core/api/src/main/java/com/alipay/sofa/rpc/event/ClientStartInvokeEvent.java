@@ -22,20 +22,33 @@ import com.alipay.sofa.rpc.context.RpcRuntimeContext;
 import com.alipay.sofa.rpc.core.request.SofaRequest;
 
 /**
+ * 携带客户端在类名所示调用阶段的现场，供事件订阅者提取链路与耗时信息。
+ *
  * ClientStartInvokeEvent
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class ClientStartInvokeEvent implements Event {
 
+    /** 待处理的请求。 */
     private final SofaRequest request;
 
+    /**
+     * 构造时保存待处理的请求。
+     *
+     * @param request 待处理的请求
+     */
     public ClientStartInvokeEvent(SofaRequest request) {
         this.request = request;
         // C1:Client start invoke time
         RpcInvokeContext.getContext().put(RpcConstants.INTERNAL_KEY_CLIENT_SEND_TIME_MICRO, RpcRuntimeContext.now());
     }
 
+    /**
+     * 返回待处理的请求。
+     *
+     * @return RPC 请求
+     */
     public SofaRequest getRequest() {
         return request;
     }

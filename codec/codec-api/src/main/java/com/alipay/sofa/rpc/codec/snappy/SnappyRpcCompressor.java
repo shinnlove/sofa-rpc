@@ -24,6 +24,9 @@ import com.alipay.sofa.rpc.log.LoggerFactory;
 import java.util.Arrays;
 
 /**
+ * 为 RPC 负载实现本类命名的压缩格式，发送端压缩与接收端解压必须配对。
+ * 具体处理见{@link #maxCompressedLength}、{@link #deCompress}。
+ *
  * SnappyRpcCompressor
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -42,21 +45,56 @@ public final class SnappyRpcCompressor implements Compressor {
         }
     }
 
+    /**
+     * 按当前格式还原压缩数据，供上层消息解码继续处理。
+     *
+     * @param src 字节数组
+     * @return 字节数组
+     * @see com.alipay.sofa.rpc.codec.Compressor#deCompress
+     */
     @Override
     public byte[] deCompress(byte[] src) {
         return uncompress(src, 0, src.length);
     }
 
+    /**
+     * 委托 {@code SnappyDecompressor.getUncompressedLength} 处理并返回其结果。
+     *
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @return 整型值
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
+     */
     public int getUncompressedLength(byte[] compressed, int compressedOffset)
         throws CorruptionException {
         return SnappyDecompressor.getUncompressedLength(compressed, compressedOffset);
     }
 
+    /**
+     * 按当前格式还原压缩数据，供上层消息解码继续处理。
+     *
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @param compressedSize 整型值
+     * @return 字节数组
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
+     */
     public byte[] uncompress(byte[] compressed, int compressedOffset, int compressedSize)
         throws CorruptionException {
         return SnappyDecompressor.uncompress(compressed, compressedOffset, compressedSize);
     }
 
+    /**
+     * 按当前格式还原压缩数据，供上层消息解码继续处理。
+     *
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @param compressedSize 整型值
+     * @param uncompressed 字节数组
+     * @param uncompressedOffset 整型值
+     * @return 整型值
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
+     */
     public int uncompress(byte[] compressed, int compressedOffset, int compressedSize, byte[] uncompressed,
                           int uncompressedOffset)
         throws CorruptionException {
@@ -64,10 +102,26 @@ public final class SnappyRpcCompressor implements Compressor {
             uncompressedOffset);
     }
 
+    /**
+     * 委托 {@code SnappyCompressor.maxCompressedLength} 处理并返回其结果。
+     *
+     * @param sourceLength 整型值
+     * @return 整型值
+     */
     public int maxCompressedLength(int sourceLength) {
         return SnappyCompressor.maxCompressedLength(sourceLength);
     }
 
+    /**
+     * 将输入负载按当前算法压缩，返回或写入编码后的数据。
+     *
+     * @param uncompressed 字节数组
+     * @param uncompressedOffset 整型值
+     * @param uncompressedLength 整型值
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @return 整型值
+     */
     public int compress(
                         byte[] uncompressed,
                         int uncompressedOffset,
@@ -81,6 +135,13 @@ public final class SnappyRpcCompressor implements Compressor {
             compressedOffset);
     }
 
+    /**
+     * 将输入负载按当前算法压缩，返回或写入编码后的数据。
+     *
+     * @param data 待处理数据
+     * @return 字节数组
+     * @see com.alipay.sofa.rpc.codec.Compressor#compress
+     */
     @Override
     public byte[] compress(byte[] data) {
         byte[] compressedOut = new byte[maxCompressedLength(data.length)];

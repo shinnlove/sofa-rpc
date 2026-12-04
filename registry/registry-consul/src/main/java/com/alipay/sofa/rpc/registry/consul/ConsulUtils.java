@@ -30,6 +30,8 @@ import static com.alipay.sofa.rpc.registry.utils.RegistryUtils.buildUniqueName;
 import static com.alipay.sofa.rpc.registry.utils.RegistryUtils.getServerHost;
 
 /**
+ * 服务于 Consul 注册适配，组织客户端参数、实例表示或健康实例监听。
+ * 具体处理见{@link #buildServiceIds}、{@link #buildServiceName}。
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>
  */
 public class ConsulUtils {
@@ -45,6 +47,12 @@ public class ConsulUtils {
         return META_KEY_PATTERN.matcher(key).matches();
     }
 
+    /**
+     * 按照本协议或注册实现的命名规则生成服务名称。
+     *
+     * @param config 当前对象使用的配置
+     * @return 文本值
+     */
     public static String buildServiceName(AbstractInterfaceConfig config) {
         String consulServiceName = config.getParameter(ConsulConstants.CONSUL_SERVICE_NAME_KEY);
         if (consulServiceName != null) {
@@ -53,6 +61,12 @@ public class ConsulUtils {
         return config.getInterfaceId();
     }
 
+    /**
+     * 将处理交给{@link #buildServiceId}。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     */
     public static List<String> buildServiceIds(ProviderConfig<?> config) {
         List<ServerConfig> servers = config.getServer();
         if (CommonUtils.isEmpty(servers)) {

@@ -22,6 +22,8 @@ import com.alipay.sofa.rpc.transport.AbstractByteBuf;
 import java.util.Map;
 
 /**
+ * 约定特定消息类型的定制编解码行为。
+ * 实现入口见{@link #decodeObjectByTemplate}、{@link #encodeObject}。
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
  */
 public interface CustomSerializer<T> {

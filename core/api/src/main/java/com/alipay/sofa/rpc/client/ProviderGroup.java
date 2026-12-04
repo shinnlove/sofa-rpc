@@ -25,6 +25,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * 把同一来源或分组的提供方聚合在一起，作为注册中心和消费者集群之间的更新单位。
+ * 实现入口见{@link #addAll}、{@link #removeAll}。
+ *
  * One provider group contains one list of some providers.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -42,6 +45,9 @@ public class ProviderGroup {
     protected List<ProviderInfo> providerInfos;
 
     /**
+     * 使用{@code RpcConstants.ADDRESS_DEFAULT_GROUP, new ArrayList<ProviderInfo>()} 调用本类的另一构造入口，
+     * 沿用相同的初始化流程。
+     *
      * Instantiates a new Provider group.
      */
     public ProviderGroup() {
@@ -49,6 +55,8 @@ public class ProviderGroup {
     }
 
     /**
+     * 使用{@code name, null} 调用本类的另一构造入口，沿用相同的初始化流程。
+     *
      * Instantiates a new Provider group.
      *
      * @param name          the name
@@ -58,6 +66,8 @@ public class ProviderGroup {
     }
 
     /**
+     * 构造时保存对外使用的名称。
+     *
      * Instantiates a new Provider group.
      *
      * @param name          the name
@@ -69,6 +79,9 @@ public class ProviderGroup {
     }
 
     /**
+     * 使用{@code RpcConstants.ADDRESS_DEFAULT_GROUP, providerInfos} 调用本类的另一构造入口，
+     * 沿用相同的初始化流程。
+     *
      * Instantiates a new Provider group.
      *
      * @param providerInfos the provider infos
@@ -78,6 +91,8 @@ public class ProviderGroup {
     }
 
     /**
+     * 返回对外使用的名称。
+     *
      * Gets name.
      *
      * @return the name
@@ -87,6 +102,8 @@ public class ProviderGroup {
     }
 
     /**
+     * 返回当前步骤使用的提供方列表。
+     *
      * Gets provider infos.
      *
      * @return the provider infos
@@ -96,6 +113,8 @@ public class ProviderGroup {
     }
 
     /**
+     * 设置当前步骤使用的提供方列表。
+     *
      * Sets provider infos.
      *
      * @param providerInfos the provider infos
@@ -105,6 +124,8 @@ public class ProviderGroup {
     }
 
     /**
+     * 返回容器或文本是否为空的判断结果。
+     *
      * Is empty boolean.
      *
      * @return the boolean
@@ -114,6 +135,8 @@ public class ProviderGroup {
     }
 
     /**
+     * 返回当前集合所含元素的数量。
+     *
      * Size int.
      *
      * @return the int
@@ -186,6 +209,11 @@ public class ProviderGroup {
         return this;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         return "ProviderGroup{" +

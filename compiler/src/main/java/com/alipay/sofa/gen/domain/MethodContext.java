@@ -17,12 +17,18 @@
 package com.alipay.sofa.gen.domain;
 
 /**
+ * 保存生成器渲染服务或方法模板时使用的描述信息。
+ * 具体处理见{@link #methodNameUpperUnderscore}、{@link #methodNamePascalCase}。
+ *
  * Template class for proto RPC objects.
  */
 public class MethodContext {
+    /** 业务方法名。 */
     private String  methodName;
     private String  inputType;
     private String  outputType;
+
+    /** 当前声明是否已标记为过时。 */
     private boolean deprecated;
     private boolean isManyInput;
     private boolean isManyOutput;
@@ -56,10 +62,20 @@ public class MethodContext {
         return String.valueOf(Character.toLowerCase(mn.charAt(0))) + mn.substring(1);
     }
 
+    /**
+     * 返回业务方法名。
+     *
+     * @return 文本值
+     */
     public String getMethodName() {
         return methodName;
     }
 
+    /**
+     * 设置业务方法名。
+     *
+     * @param methodName 业务方法名
+     */
     public void setMethodName(String methodName) {
         this.methodName = methodName;
     }
@@ -80,10 +96,20 @@ public class MethodContext {
         this.outputType = outputType;
     }
 
+    /**
+     * 返回当前声明是否已标记为过时。
+     *
+     * @return 判断成立时返回 true
+     */
     public boolean isDeprecated() {
         return deprecated;
     }
 
+    /**
+     * 设置当前声明是否已标记为过时。
+     *
+     * @param deprecated 当前声明是否已标记为过时
+     */
     public void setDeprecated(boolean deprecated) {
         this.deprecated = deprecated;
     }
@@ -136,6 +162,11 @@ public class MethodContext {
         this.javaDoc = javaDoc;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         return "MethodContext{" + "methodName='" + methodName + '\'' + ", inputType='" + inputType

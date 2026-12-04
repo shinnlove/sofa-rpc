@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.common.utils;
 import com.alipay.sofa.rpc.common.json.JSON;
 
 /**
+ * 参与框架内的 JSON 对象映射，处理类型、字段选择、编码或解析错误。 具体处理见{@link #parseObject}。
+ *
  * 内置Json工具类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

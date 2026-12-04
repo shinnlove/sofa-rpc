@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.common.threadpool;
 
 /**
+ * 集中约定线程池配置的名称与缺省参数。
  *
  * @author junyuan
  * @version ThreadPoolConstant.java, v 0.1 2023年12月12日 14:01 junyuan Exp $

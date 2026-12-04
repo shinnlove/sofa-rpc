@@ -23,12 +23,22 @@ import org.jboss.resteasy.spi.ResteasyProviderFactory;
 import org.jboss.resteasy.spi.metadata.ResourceMethod;
 
 /**
+ * 适配 JAX-RS 和 RESTEasy 的资源注册、方法定位、分发或客户端构建。
+ *
  * SofaResourceMethodInvoker base on ResourceMethodInvoker.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @see ResourceMethodInvoker
  */
 public class SofaResourceMethodInvoker extends ResourceMethodInvoker {
+    /**
+     * 将{@code method, injector, resource, providerFactory} 传给父类，沿用父类的初始化流程。
+     *
+     * @param method 本地解析的反射方法
+     * @param injector {@code InjectorFactory} 类型的 {@code injector}
+     * @param resource {@code ResourceFactory} 类型的 {@code resource}
+     * @param providerFactory {@code ResteasyProviderFactory} 类型的 {@code providerFactory}
+     */
     public SofaResourceMethodInvoker(ResourceMethod method, InjectorFactory injector, ResourceFactory resource,
                                      ResteasyProviderFactory providerFactory) {
         super(method, injector, resource, providerFactory);

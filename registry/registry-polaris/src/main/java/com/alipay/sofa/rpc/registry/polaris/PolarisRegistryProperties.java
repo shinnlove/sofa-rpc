@@ -32,6 +32,8 @@ import static com.alipay.sofa.rpc.registry.polaris.PolarisConstants.POLARIS_SERV
 import static com.alipay.sofa.rpc.registry.polaris.PolarisConstants.POLARIS_SERVER_CONNECTOR_PROTOCOL_KEY;
 
 /**
+ * 在北极星的实例发现或配置模型与 RPC 注册订阅接口之间做适配。
+ *
  * the properties of polaris registry
  *
  * @author <a href=mailto:bner666@gmail.com>ZhangLibin</a>
@@ -70,6 +72,13 @@ public class PolarisRegistryProperties {
         return get(key, Integer::parseInt, defaultValue);
     }
 
+    /**
+     * 将处理交给{@link #get}。
+     *
+     * @param key 当前操作所用的键或值
+     * @param defaultValue 文本值
+     * @return 文本值
+     */
     private String getString(String key, String defaultValue) {
         return get(key, Function.identity(), defaultValue);
     }

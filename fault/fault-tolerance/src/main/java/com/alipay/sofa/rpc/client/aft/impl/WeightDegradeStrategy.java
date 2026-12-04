@@ -28,6 +28,7 @@ import com.alipay.sofa.rpc.log.Logger;
 import com.alipay.sofa.rpc.log.LoggerFactory;
 
 /**
+ * 按比率下调消费者视角里的实例权重，保留最低权重，并识别仅记日志或实例预热等分支。
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
  */
@@ -37,6 +38,12 @@ public class WeightDegradeStrategy extends LogPrintDegradeStrategy {
     /** Logger for this class */
     private static final Logger LOGGER = LoggerFactory.getLogger(WeightDegradeStrategy.class);
 
+    /**
+     * 在节点存在且可调节时按配置的系数降低权重，并将结果限制在最低权重以上。
+     *
+     * @param measureResultDetail 对应节点在当前时间窗口的度量与调节信息
+     * @see com.alipay.sofa.rpc.client.aft.impl.LogPrintDegradeStrategy#degrade
+     */
     @Override
     public void degrade(MeasureResultDetail measureResultDetail) {
 
@@ -59,6 +66,7 @@ public class WeightDegradeStrategy extends LogPrintDegradeStrategy {
         int degradeLeastWeight = FaultToleranceConfigManager.getDegradeLeastWeight(appName);
 
         int degradeWeight = CalculateUtils.multiply(currentWeight, weightDegradeRate);
+        // 为调低后的权重设置下限，供后续的加权选址使用。
         degradeWeight = degradeWeight < degradeLeastWeight ? degradeLeastWeight : degradeWeight;
 
         // degrade weight of this provider info

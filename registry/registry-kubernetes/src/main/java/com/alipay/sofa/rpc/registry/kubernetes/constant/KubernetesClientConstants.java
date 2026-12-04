@@ -16,6 +16,9 @@
  */
 package com.alipay.sofa.rpc.registry.kubernetes.constant;
 
+/**
+ * 处理 Kubernetes 注册适配器使用的客户端配置与端点数据。
+ */
 public class KubernetesClientConstants {
 
     public static final String DEFAULT_MASTER_URL       = "https://kubernetes.default.svc";

@@ -19,6 +19,7 @@ package com.alipay.sofa.rpc.server.http;
 import com.alipay.sofa.rpc.ext.Extension;
 
 /**
+ * 配置并管理 HTTP 协议的服务端监听与请求受理。
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
@@ -26,6 +27,9 @@ import com.alipay.sofa.rpc.ext.Extension;
 @Extension("h2c")
 public class Http2ClearTextServer extends AbstractHttpServer {
 
+    /**
+     * 将{@code "h2c"} 传给父类，沿用父类的初始化流程。
+     */
     public Http2ClearTextServer() {
         super("h2c");
     }

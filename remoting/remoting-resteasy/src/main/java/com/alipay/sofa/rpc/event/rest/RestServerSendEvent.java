@@ -21,30 +21,59 @@ import org.jboss.resteasy.plugins.server.netty.NettyHttpRequest;
 import org.jboss.resteasy.plugins.server.netty.NettyHttpResponse;
 
 /**
+ * 将 REST 收发阶段的信息交给度量或追踪机制。
+ *
  * RestServerSendEvent
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class RestServerSendEvent implements Event {
 
+    /** 待处理的请求。 */
     private final NettyHttpRequest  request;
+
+    /** 本次调用的响应。 */
     private final NettyHttpResponse response;
+
+    /** 导致操作失败的异常。 */
     private final Throwable         throwable;
 
+    /**
+     * 构造时保存待处理的请求和本次调用的响应。
+     *
+     * @param request 待处理的请求
+     * @param response 本次调用的响应
+     * @param throwable 导致操作失败的异常
+     */
     public RestServerSendEvent(NettyHttpRequest request, NettyHttpResponse response, Throwable throwable) {
         this.request = request;
         this.response = response;
         this.throwable = throwable;
     }
 
+    /**
+     * 返回待处理的请求。
+     *
+     * @return {@code NettyHttpRequest} 类型的返回结果
+     */
     public NettyHttpRequest getRequest() {
         return request;
     }
 
+    /**
+     * 返回本次调用的响应。
+     *
+     * @return {@code NettyHttpResponse} 类型的返回结果
+     */
     public NettyHttpResponse getResponse() {
         return response;
     }
 
+    /**
+     * 返回导致操作失败的异常。
+     *
+     * @return 异常原因
+     */
     public Throwable getThrowable() {
         return throwable;
     }

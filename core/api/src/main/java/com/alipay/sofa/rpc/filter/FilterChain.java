@@ -45,6 +45,9 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
+ * 将实际启用的过滤器反向包裹在末端调用器外。客户端末端负责发送，服务端末端负责反射执行业务对象。
+ * 实现入口见{@link #selectActualFilters}、{@link #buildLoader}。
+ *
  * Chain of filter.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -74,6 +77,11 @@ public class FilterChain implements Invoker {
      */
     private final static ExtensionLoader<Filter>             EXTENSION_LOADER      = buildLoader();
 
+    /**
+     * 在扩展加载时识别自动启用的过滤器，供之后按服务配置组装调用链。
+     *
+     * @return {@code ExtensionLoader<Filter>} 类型的返回结果
+     */
     private static ExtensionLoader<Filter> buildLoader() {
         ExtensionLoader<Filter> extensionLoader = ExtensionLoaderFactory.getExtensionLoader(Filter.class);
         extensionLoader.addListener(new ExtensionLoaderListener<Filter>() {
@@ -111,6 +119,8 @@ public class FilterChain implements Invoker {
     private List<Filter>  loadedFilters;
 
     /**
+     * 从链尾向前包裹过滤器，配置顺序中的第一个过滤器将最先收到请求。
+     *
      * 构造执行链
      *
      * @param filters     包装过滤器列表
@@ -143,6 +153,8 @@ public class FilterChain implements Invoker {
     }
 
     /**
+     * 从提供方配置选择过滤器，把实际业务调用器作为执行链尾端。
+     *
      * 构造服务端的执行链
      *
      * @param providerConfig provider配置
@@ -154,6 +166,8 @@ public class FilterChain implements Invoker {
     }
 
     /**
+     * 选择消费者过滤器并包裹发送调用器，链中任一过滤器都可决定是否继续向下执行。
+     *
      * 构造调用端的执行链
      *
      * @param consumerConfig consumer配置
@@ -165,6 +179,8 @@ public class FilterChain implements Invoker {
     }
 
     /**
+     * 合并自动启用及显式配置的过滤器，处理排除项和先后顺序，供链构造器包装。
+     *
      * 获取真正的过滤器列表
      *
      * @param config            provider配置或者consumer配置
@@ -259,17 +275,33 @@ public class FilterChain implements Invoker {
         return excludeKeys;
     }
 
+    /**
+     * 判断配置是否以前缀表达排除语义。
+     *
+     * @param excludeName 文本值
+     * @return 判断成立时返回 true
+     */
     private static boolean startsWithExcludePrefix(String excludeName) {
         char c = excludeName.charAt(0);
         return c == '-' || c == '!';
     }
 
+    /**
+     * 将请求交给已组装链的头节点，返回值沿调用栈回到上一个过滤器。
+     *
+     * @param sofaRequest RPC 请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.invoke.Invoker#invoke
+     */
     @Override
     public SofaResponse invoke(SofaRequest sofaRequest) throws SofaRpcException {
         return invokerChain.invoke(sofaRequest);
     }
 
     /**
+     * 在异步响应到达后处理结果与异常，调用者返回时该步骤可能尚未发生。
+     *
      * Do filtering when async respond from server
      *
      * @param config    Consumer config

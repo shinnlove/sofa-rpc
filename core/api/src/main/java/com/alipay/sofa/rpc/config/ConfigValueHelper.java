@@ -23,6 +23,9 @@ import com.alipay.sofa.rpc.core.exception.SofaRpcRuntimeException;
 import java.util.regex.Pattern;
 
 /**
+ * 读取和合并服务配置值，处理不同配置来源的取值规则。
+ * 实现入口见{@link #checkPattern}、{@link #checkNotNegativeInteger}。
+ *
  * 配置检查器
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

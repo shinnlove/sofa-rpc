@@ -38,6 +38,9 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 在 RPC 追踪实现中组织调用轨迹的状态、上报与输出。
+ * 具体处理见{@link #doReport}、{@link #statisticReport}。
+ *
  * don't use for production
  *
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
@@ -59,7 +62,10 @@ public class MemoryReporterImpl extends AbstractReporter {
     private SpanEncoder                 serverDigestEncoder = new RpcServerDigestSpanJsonEncoder();
 
     //客户端和服务端一起本地进行测试的时候,是两个当前类对象,所以这里用静态方法
+    /** 保存当前一侧摘要追踪信息的对象。 */
     private static List<String>         clientDigestHolder  = new ArrayList<String>();
+
+    /** 保存当前一侧摘要追踪信息的对象。 */
     private static List<String>         serverDigestHolder  = new ArrayList<String>();
 
     private static Lock                 lock                = new ReentrantLock();
@@ -69,6 +75,11 @@ public class MemoryReporterImpl extends AbstractReporter {
         this.statReporter = statReporter;
     }
 
+    /**
+     * 将处理交给{@link #statisticReport}。
+     *
+     * @param span {@code SofaTracerSpan} 类型的 {@code span}
+     */
     @Override
     public void doReport(SofaTracerSpan span) {
 
@@ -119,10 +130,20 @@ public class MemoryReporterImpl extends AbstractReporter {
 
     }
 
+    /**
+     * 返回保存当前一侧摘要追踪信息的对象。
+     *
+     * @return 列表
+     */
     public List<String> getClientDigestHolder() {
         return clientDigestHolder;
     }
 
+    /**
+     * 返回保存当前一侧摘要追踪信息的对象。
+     *
+     * @return 列表
+     */
     public List<String> getServerDigestHolder() {
         return serverDigestHolder;
     }
@@ -153,6 +174,12 @@ public class MemoryReporterImpl extends AbstractReporter {
         return null;
     }
 
+    /**
+     * 通过{@code clientDigestHolder.clear} 清空已有内容，
+     * 通过{@code serverDigestHolder.clear} 清空已有内容。
+     *
+     * @return 判断成立时返回 true
+     */
     public boolean clearAll() {
         clientDigestHolder.clear();
         serverDigestHolder.clear();

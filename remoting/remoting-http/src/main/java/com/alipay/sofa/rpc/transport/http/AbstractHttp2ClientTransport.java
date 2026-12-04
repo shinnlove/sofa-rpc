@@ -78,6 +78,9 @@ import static io.netty.handler.codec.http.HttpMethod.POST;
 import static io.netty.handler.codec.http.HttpVersion.HTTP_1_1;
 
 /**
+ * 将 SOFARPC 消息通过 HTTP/2 客户端通道发送，维护所需连接及响应处理。
+ * 具体处理见{@link #doSend}、{@link #convertToHttpRequest}。
+ *
  * h2和h2c通用的客户端传输层
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -118,6 +121,8 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
     protected volatile AtomicInteger    currentRequests = new AtomicInteger(0);
 
     /**
+     * 承载数据读写的底层通道。
+     *
      * Channel
      */
     protected NettyChannel              channel;
@@ -166,6 +171,11 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 通过{@code nettyChannel.close} 释放所持资源。
+     *
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#disconnect
+     */
     @Override
     public void disconnect() {
         if (channel != null) {
@@ -181,26 +191,59 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         NettyHelper.closeClientIOEventGroup();
     }
 
+    /**
+     * 检查本组件当前是否有能力受理或发送调用。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return channel != null && channel.isAvailable();
     }
 
+    /**
+     * 设置承载数据读写的底层通道。
+     *
+     * @param channel 承载数据读写的底层通道
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#setChannel
+     */
     @Override
     public void setChannel(AbstractChannel channel) {
         this.channel = (NettyChannel) channel;
     }
 
+    /**
+     * 返回承载数据读写的底层通道。
+     *
+     * @return {@code AbstractChannel} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#getChannel
+     */
     @Override
     public AbstractChannel getChannel() {
         return channel;
     }
 
+    /**
+     * 返回当前传输正在处理的请求数量。
+     *
+     * @return 整型值
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#currentRequests
+     */
     @Override
     public int currentRequests() {
         return currentRequests.get();
     }
 
+    /**
+     * 启动发送后交出异步结果，等待与完成由后续的 Future 或回调承担。
+     *
+     * @param request 待处理的请求
+     * @param timeout 此操作的超时设置
+     * @return {@code ResponseFuture} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#asyncSend
+     */
     @Override
     public ResponseFuture asyncSend(SofaRequest request, int timeout) throws SofaRpcException {
         checkConnection();
@@ -243,6 +286,15 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 沿当前协议的传输路径发出请求，并在本次调用中取回响应。
+     *
+     * @param request 待处理的请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#syncSend
+     */
     @Override
     public SofaResponse syncSend(SofaRequest request, int timeout) throws SofaRpcException {
         checkConnection();
@@ -283,6 +335,13 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         return future.getSofaResponse(timeout, TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * 相关处理见{@link #convertToHttpRequest}、{@link #sendHttpRequest}。
+     *
+     * @param request 待处理的请求
+     * @param callback 完成时通知调用方的回调
+     * @param timeoutMills 整型值
+     */
     protected void doSend(final SofaRequest request, AbstractHttpClientHandler callback, final int timeoutMills) {
         AbstractByteBuf data = null;
         try {
@@ -322,6 +381,12 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 相关处理见{@link #addToHeader}、{@link #flatCopyTo}。
+     *
+     * @param request 待处理的请求
+     * @return {@code FullHttpRequest} 类型的返回结果
+     */
     protected FullHttpRequest convertToHttpRequest(SofaRequest request) {
         HttpScheme scheme = SslContextBuilder.SSL ? HttpScheme.HTTPS : HttpScheme.HTTP;
         AsciiString hostName = new AsciiString(providerInfo.getHost() + ':' + providerInfo.getPort());
@@ -349,6 +414,13 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         return httpRequest;
     }
 
+    /**
+     * 通过{@code responseChannelHandler.put} 写入键值映射。
+     *
+     * @param httpRequest {@code FullHttpRequest} 类型的 {@code httpRequest}
+     * @param callback 完成时通知调用方的回调
+     * @return 整型值
+     */
     protected int sendHttpRequest(FullHttpRequest httpRequest, AbstractHttpClientHandler callback) {
         final int requestId = streamId.getAndAdd(2);
         Channel channel = this.channel.channel();
@@ -357,6 +429,14 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         return requestId;
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param request 待处理的请求
+     * @param timeout 此操作的超时设置
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#oneWaySend
+     */
     @Override
     public void oneWaySend(SofaRequest request, int timeout) throws SofaRpcException {
         throw new UnsupportedOperationException();
@@ -392,11 +472,23 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param response 本次调用的响应
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#receiveRpcResponse
+     */
     @Override
     public void receiveRpcResponse(SofaResponse response) {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#handleRpcRequest
+     */
     @Override
     public void handleRpcRequest(SofaRequest request) {
         throw new UnsupportedOperationException();
@@ -412,6 +504,11 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         return channel == null ? null : channel.localAddress();
     }
 
+    /**
+     * 查询目标连接是否可用，部分重载可在缺失时触发创建。
+     *
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     */
     protected void checkConnection() throws SofaRpcException {
         if (!isAvailable()) {
             throw new SofaRpcException(RpcErrorType.CLIENT_NETWORK, "channel is not available");
@@ -445,6 +542,13 @@ public abstract class AbstractHttp2ClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 通过{@code headers.add} 追加元素。
+     *
+     * @param headers {@code HttpHeaders} 类型的 {@code headers}
+     * @param key 当前操作所用的键或值
+     * @param value 当前操作所用的键或值
+     */
     private void addToHeader(HttpHeaders headers, CharSequence key, CharSequence value) {
         if (StringUtils.isNotEmpty(value)) {
             headers.add(key, value);

@@ -44,6 +44,9 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
+ * 管理进程级 RPC 运行资源及配置引用，用于发布、引用和关闭阶段。
+ * 实现入口见{@link #initContext}、{@link #putIfAbsent}。
+ *
  * 全局的运行时上下文
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

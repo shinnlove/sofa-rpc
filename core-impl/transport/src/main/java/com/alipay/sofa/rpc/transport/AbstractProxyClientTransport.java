@@ -39,6 +39,9 @@ import java.net.SocketTimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 为通过底层客户端代理发送请求的传输实现提供公共适配。
+ * 实现入口见{@link #convertToRpcException}、{@link #syncSend}。
+ *
  * Abstract ProxyClientTransport for 3rd protocol, like cxf/resteasy.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -118,26 +121,59 @@ public abstract class AbstractProxyClientTransport extends ClientTransport {
         disconnect();
     }
 
+    /**
+     * 检查本组件当前是否有能力受理或发送调用。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return open;
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param channel 承载数据读写的底层通道
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#setChannel
+     */
     @Override
     public void setChannel(AbstractChannel channel) {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @return {@code AbstractChannel} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#getChannel
+     */
     @Override
     public AbstractChannel getChannel() {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 返回当前传输正在处理的请求数量。
+     *
+     * @return 整型值
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#currentRequests
+     */
     @Override
     public int currentRequests() {
         return 0;
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param message RPC 请求
+     * @param timeout 此操作的超时设置
+     * @return {@code ResponseFuture} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#asyncSend
+     */
     @Override
     public ResponseFuture asyncSend(SofaRequest message, int timeout) throws SofaRpcException {
         throw new UnsupportedOperationException("Unsupported asynchronous RPC in short connection");
@@ -152,6 +188,15 @@ public abstract class AbstractProxyClientTransport extends ClientTransport {
      */
     protected abstract Method getMethod(SofaRequest request) throws SofaRpcException;
 
+    /**
+     * 沿当前协议的传输路径发出请求，并在本次调用中取回响应。
+     *
+     * @param request 待处理的请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#syncSend
+     */
     @Override
     public SofaResponse syncSend(SofaRequest request, int timeout) throws SofaRpcException {
         RpcInternalContext context = RpcInternalContext.getContext();
@@ -260,26 +305,58 @@ public abstract class AbstractProxyClientTransport extends ClientTransport {
         return exception;
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param message RPC 请求
+     * @param timeout 此操作的超时设置
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#oneWaySend
+     */
     @Override
     public void oneWaySend(SofaRequest message, int timeout) throws SofaRpcException {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param response 本次调用的响应
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#receiveRpcResponse
+     */
     @Override
     public void receiveRpcResponse(SofaResponse response) {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#handleRpcRequest
+     */
     @Override
     public void handleRpcRequest(SofaRequest request) {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 返回对端网络地址。
+     *
+     * @return {@code InetSocketAddress} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#remoteAddress
+     */
     @Override
     public InetSocketAddress remoteAddress() {
         return remoteAddress;
     }
 
+    /**
+     * 返回本端使用的网络地址。
+     *
+     * @return {@code InetSocketAddress} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#localAddress
+     */
     @Override
     public InetSocketAddress localAddress() {
         return localAddress;

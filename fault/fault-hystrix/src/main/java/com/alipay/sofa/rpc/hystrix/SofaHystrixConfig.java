@@ -22,6 +22,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 连接 Hystrix 的命令配置、失败现场或异步结果与 SOFARPC 调用链。
+ * 具体处理见{@link #loadFallbackFactory}、{@link #loadSetterFactory}。
+ *
  * Hystrix Config
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>
@@ -36,6 +39,12 @@ public class SofaHystrixConfig {
 
     private static SetterFactory                              GLOBAL_SETTER_FACTORY    = new DefaultSetterFactory();
 
+    /**
+     * 通过{@code FALLBACK_FACTORY_MAPPING.put} 写入键值映射。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param fallback {@code Object} 类型的 {@code fallback}
+     */
     public static void registerFallback(ConsumerConfig consumerConfig, Object fallback) {
         FALLBACK_FACTORY_MAPPING.put(consumerConfig, new DefaultFallbackFactory<Object>(fallback));
     }

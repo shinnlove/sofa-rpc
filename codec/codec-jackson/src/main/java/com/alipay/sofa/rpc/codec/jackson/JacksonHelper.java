@@ -31,6 +31,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import static com.alipay.sofa.rpc.common.utils.ClassLoaderUtils.getCurrentClassLoader;
 
 /**
+ * 封装所用编解码库的类型处理与转换操作，供本模块的序列化器调用。
+ * 具体处理见{@link #loadClassToCache}、{@link #clearCache}。
  * @author <a href="mailto:zhiyuan.lzy@antfin.com">zhiyuan.lzy</a>
  */
 public class JacksonHelper {
@@ -48,6 +50,8 @@ public class JacksonHelper {
     private ConcurrentHashMap<ClassLoader, Map<String, JavaType>>   responseClassCache = new ConcurrentHashMap<>();
 
     /**
+     * 相关处理见{@link #buildMethodKey}、{@link #loadClassToCache}。
+     *
      * Fetch request class for cache according  service and method
      *
      * @param service    interface name
@@ -67,14 +71,30 @@ public class JacksonHelper {
         return getRequestCache().get(key);
     }
 
+    /**
+     * 通过{@code requestClassCache.computeIfAbsent} 按键延迟创建缺失的映射。
+     *
+     * @return 键值映射
+     */
     private Map<String, JavaType[]> getRequestCache() {
         return requestClassCache.computeIfAbsent(getCurrentClassLoader(), k -> new ConcurrentHashMap<>());
     }
 
+    /**
+     * 通过{@code responseClassCache.computeIfAbsent} 按键延迟创建缺失的映射。
+     *
+     * @return 键值映射
+     */
     private Map<String, JavaType> getResponseCache() {
         return responseClassCache.computeIfAbsent(getCurrentClassLoader(), k -> new ConcurrentHashMap<>());
     }
 
+    /**
+     * 通过{@code requestClassCache.remove} 移除相应条目，
+     * 通过{@code responseClassCache.remove} 移除相应条目。
+     *
+     * @param classLoader 解析类型使用的类加载器
+     */
     public void clearCache(ClassLoader classLoader) {
         if (classLoader == null) {
             return;
@@ -84,6 +104,8 @@ public class JacksonHelper {
     }
 
     /**
+     * 将处理交给{@link #loadClassToCache}。
+     *
      * Fetch result class for cache according  service and method
      *
      * @param service    interface name
@@ -103,6 +125,8 @@ public class JacksonHelper {
     }
 
     /**
+     * 依据接口方法信息构造查找键，供配置、缓存或分发查询复用。
+     *
      * build cache key
      *
      * @param serviceName interface name

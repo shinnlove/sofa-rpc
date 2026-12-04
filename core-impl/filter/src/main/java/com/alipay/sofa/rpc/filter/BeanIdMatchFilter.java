@@ -25,6 +25,9 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 在过滤器链中处理 Bean 匹配、调用头或异常映射，执行时可读到当前请求及其调用器。
+ * 具体处理见{@link #formatId}、{@link #needToLoad}。
+ *
  *  规则id的配置形式：a，b，!c，d
  *                  表示该Filter对bean id为a，b，d的服务生效，对bean id为c的服务不生效。
  *
@@ -53,6 +56,13 @@ public abstract class BeanIdMatchFilter extends Filter {
     private volatile boolean    formatComplete;
     protected final Lock        lock         = new ReentrantLock();
 
+    /**
+     * 根据当前服务配置判断本扩展是否应进入实际调用链。
+     *
+     * @param invoker 承接后续调用的执行入口
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.filter.Filter#needToLoad
+     */
     @Override
     public boolean needToLoad(FilterInvoker invoker) {
         AbstractInterfaceConfig config = invoker.config;
@@ -73,6 +83,11 @@ public abstract class BeanIdMatchFilter extends Filter {
 
     }
 
+    /**
+     * 通过{@code excludeId.add} 追加元素，通过{@code effectiveId.add} 追加元素。
+     *
+     * @param ruleId 文本值
+     */
     protected void formatId(String ruleId) {
         if (StringUtils.isBlank(ruleId)) {
             return;
@@ -111,6 +126,8 @@ public abstract class BeanIdMatchFilter extends Filter {
     }
 
     /**
+     * 返回拦截器id规则。
+     *
      * Getter method for property <tt>idRule</tt>.
      *
      * @return property value of idRule
@@ -120,6 +137,8 @@ public abstract class BeanIdMatchFilter extends Filter {
     }
 
     /**
+     * 设置拦截器id规则。
+     *
      * Setter method for property <tt>idRule</tt>.
      *
      * @param idRule  value to be assigned to property idRule

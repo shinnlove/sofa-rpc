@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.client;
 import com.alipay.sofa.rpc.common.RpcConstants;
 
 /**
+ * 定义附在 ProviderInfo 上的属性键，连接地址元数据与运行时选址。
+ *
  * 服务提供者信息的的一些属性
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

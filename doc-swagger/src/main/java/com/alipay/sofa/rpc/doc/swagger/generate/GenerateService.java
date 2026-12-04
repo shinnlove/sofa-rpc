@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 从公开的服务与方法描述里提取 API 文档所需信息，供 Swagger 模块展示。
  * @author <a href=mailto:orezsilence@163.com>zhangchengxi</a>
  */
 public class GenerateService {
@@ -40,6 +41,12 @@ public class GenerateService {
     public GenerateService() {
     }
 
+    /**
+     * 将 {@code defaultProtocol}、{@code basePath} 保存在本实例中，供后续操作复用。
+     *
+     * @param defaultProtocol 文本值
+     * @param basePath 文本值
+     */
     public GenerateService(String defaultProtocol, String basePath) {
         this.defaultProtocol = defaultProtocol;
         this.basePath = basePath;
@@ -49,6 +56,12 @@ public class GenerateService {
         return generate(defaultProtocol);
     }
 
+    /**
+     * 通过{@code interfaceMapRef.put} 写入键值映射。
+     *
+     * @param protocol 当前使用的通信协议
+     * @return 文本值
+     */
     public String generate(String protocol) {
         if (protocol == null) {
             protocol = defaultProtocol;
@@ -82,6 +95,11 @@ public class GenerateService {
         return result;
     }
 
+    /**
+     * 向 {@code info} 写入版本标识、{@code title}。
+     *
+     * @return {@code Info} 类型的返回结果
+     */
     public Info getInfo() {
         Info info = new Info();
         info.setVersion("");

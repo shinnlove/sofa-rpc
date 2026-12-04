@@ -28,6 +28,8 @@ import io.netty.util.concurrent.FutureListener;
 import java.net.InetSocketAddress;
 
 /**
+ * 将 Netty 的缓冲区、通道或批量写操作接入 RPC 传输抽象。
+ * 具体处理见{@link #writeAndFlush}、{@link #remoteAddress}。
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
@@ -48,13 +50,24 @@ public class NettyChannel extends AbstractChannel<ChannelHandlerContext, Channel
      */
     private Channel               channel;
 
+    /** 等待传输通道写出的队列。 */
     private NettyBatchWriteQueue  writeQueue;
 
+    /**
+     * 构造时保存承载数据读写的底层通道。
+     *
+     * @param channel 承载数据读写的底层通道
+     */
     public NettyChannel(Channel channel) {
         this.channel = channel;
         this.writeQueue = NettyBatchWriteQueue.createWriteQueue(channel);
     }
 
+    /**
+     * 构造时保存长连接上下文。
+     *
+     * @param context 当前处理器的 Netty 上下文
+     */
     public NettyChannel(ChannelHandlerContext context) {
         this.context = context;
         this.channel = context.channel();
@@ -65,6 +78,12 @@ public class NettyChannel extends AbstractChannel<ChannelHandlerContext, Channel
         return context;
     }
 
+    /**
+     * 返回承载数据读写的底层通道。
+     *
+     * @return {@code Channel} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.AbstractChannel#channel
+     */
     @Override
     public Channel channel() {
         return channel;
@@ -80,6 +99,12 @@ public class NettyChannel extends AbstractChannel<ChannelHandlerContext, Channel
         return (InetSocketAddress) channel.localAddress();
     }
 
+    /**
+     * 相关处理见{@link #localAddress}、{@link #remoteAddress}。
+     *
+     * @param obj {@code Object} 类型的 {@code obj}
+     * @see com.alipay.sofa.rpc.transport.AbstractChannel#writeAndFlush
+     */
     @Override
     public void writeAndFlush(final Object obj) {
         Future future = writeQueue.enqueue(obj);
@@ -94,14 +119,22 @@ public class NettyChannel extends AbstractChannel<ChannelHandlerContext, Channel
         });
     }
 
+    /**
+     * 检查本组件当前是否有能力受理或发送调用。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.transport.AbstractChannel#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return channel.isOpen() && channel.isActive();
     }
 
     /**
+     * 设置等待传输通道写出的队列。
+     *
      * UT only
-     * @param writeQueue
+     * @param writeQueue 等待传输通道写出的队列
      */
     @Deprecated
     public void setWriteQueue(NettyBatchWriteQueue writeQueue) {

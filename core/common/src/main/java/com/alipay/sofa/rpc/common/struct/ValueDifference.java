@@ -17,6 +17,9 @@
 package com.alipay.sofa.rpc.common.struct;
 
 /**
+ * 表示集合或值的新旧差异，调用方据此区分新增、移除或修改的数据。
+ * 具体处理见{@link #rightValue}、{@link #leftValue}。
+ *
  * MapDifference辅助类，表达一个Map.Entry里value的变化，包含变化前后的值
  * 
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -34,6 +37,8 @@ public class ValueDifference<V> {
     private V rightValue;
 
     /**
+     * 将 {@code leftValue}、{@code rightValue} 保存在本实例中，供后续操作复用。
+     *
      * Instantiates a new Value difference.
      *
      * @param leftValue

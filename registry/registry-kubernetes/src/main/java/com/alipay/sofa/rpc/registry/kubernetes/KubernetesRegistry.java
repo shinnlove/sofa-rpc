@@ -47,6 +47,10 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+/**
+ * 将 Kubernetes 的服务发现结果转换为 RPC 提供方视图，并将变化交给消费者监听器。
+ * 实现入口见{@link #subscribe}、{@link #register}。
+ */
 @Extension("kubernetes")
 public class KubernetesRegistry extends Registry {
 
@@ -57,6 +61,7 @@ public class KubernetesRegistry extends Registry {
 
     private KubernetesClient kubernetesClient;
 
+    /** 当前主机名。 */
     private String currentHostname;
 
     private String namespace;
@@ -66,14 +71,21 @@ public class KubernetesRegistry extends Registry {
     private final ConcurrentMap<ConsumerConfig, SharedIndexInformer<Pod>> consumerListeners = new ConcurrentHashMap<>(64);
 
     /**
+     * 将{@code registryConfig} 传给父类，沿用父类的初始化流程。
+     *
      * Instantiates a new kubernetes registry.
      *
-     * @param registryConfig
+     * @param registryConfig 注册中心协议、地址和连接配置
      */
     public KubernetesRegistry(RegistryConfig registryConfig) {
         super(registryConfig);
     }
 
+    /**
+     * 准备注册中心客户端及其订阅资源，供随后发布或获取服务地址。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public synchronized void init() {
         // init kubernetes config
@@ -95,6 +107,12 @@ public class KubernetesRegistry extends Registry {
         return true;
     }
 
+    /**
+     * 按当前注册实现登记提供方，使订阅同一服务的消费者能够取得地址。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#register
+     */
     @Override
     public void register(ProviderConfig config) {
         String appName = config.getAppName();
@@ -129,6 +147,12 @@ public class KubernetesRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unRegister
+     */
     @Override
     public void unRegister(ProviderConfig config) {
         String appName = config.getAppName();
@@ -159,6 +183,12 @@ public class KubernetesRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnRegister
+     */
     @Override
     public void batchUnRegister(List<ProviderConfig> configs) {
         // one by one
@@ -171,6 +201,13 @@ public class KubernetesRegistry extends Registry {
         }
     }
 
+    /**
+     * 为消费者建立订阅，接收当前提供方或后续地址变化。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe(ConsumerConfig config) {
         String appName = config.getAppName();
@@ -222,6 +259,12 @@ public class KubernetesRegistry extends Registry {
         return null;
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unSubscribe
+     */
     @Override
     public void unSubscribe(ConsumerConfig config) {
         if (config.isSubscribe()) {
@@ -234,6 +277,12 @@ public class KubernetesRegistry extends Registry {
         kubernetesRegistryProviderWatcher.removeProviderListener(config);
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnSubscribe
+     */
     @Override
     public void batchUnSubscribe(List<ConsumerConfig> configs) {
         // one by one
@@ -246,6 +295,11 @@ public class KubernetesRegistry extends Registry {
         }
     }
 
+    /**
+     * 将处理交给{@link #unSubscribe}。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         // unRegister consumer
@@ -263,7 +317,11 @@ public class KubernetesRegistry extends Registry {
     }
 
     /**
+     * 设置当前主机名。
+     *
      * UT used only
+     *
+     * @param currentHostname 当前主机名
      */
     @VisibleForTesting
     public void setCurrentHostname(String currentHostname) {
@@ -271,7 +329,11 @@ public class KubernetesRegistry extends Registry {
     }
 
     /**
+     * 取得当前消费者需要接收状态或地址变化通知的监听器。
+     *
      * UT used only
+     *
+     * @return {@code ConcurrentMap<ConsumerConfig, SharedIndexInformer<Pod>>} 类型的返回结果
      */
     @VisibleForTesting
     public ConcurrentMap<ConsumerConfig, SharedIndexInformer<Pod>> getConsumerListeners() {

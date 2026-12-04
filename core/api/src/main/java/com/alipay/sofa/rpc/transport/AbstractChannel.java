@@ -21,6 +21,8 @@ import com.alipay.sofa.rpc.common.annotation.Unstable;
 import java.net.InetSocketAddress;
 
 /**
+ * 向框架暴露底层连接或通道上的处理上下文。 具体处理见{@link #remoteAddress}、{@link #localAddress}。
+ *
  * AbstractChannel
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

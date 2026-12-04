@@ -22,6 +22,8 @@ import com.alipay.sofa.rpc.common.utils.ExceptionUtils;
 import java.io.Serializable;
 
 /**
+ * 表达一个配置参数，将外部配置携带的键和值交给上层配置对象。
+ *
  * 参数配置
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -46,6 +48,8 @@ public class ParameterConfig implements Serializable {
     private boolean           hide             = false;
 
     /**
+     * 返回当前操作所用的键或值。
+     *
      * Gets key.
      *
      * @return the key
@@ -68,6 +72,8 @@ public class ParameterConfig implements Serializable {
     }
 
     /**
+     * 返回当前操作所用的键或值。
+     *
      * Gets value.
      *
      * @return the value
@@ -77,6 +83,8 @@ public class ParameterConfig implements Serializable {
     }
 
     /**
+     * 设置当前操作所用的键或值。
+     *
      * Sets value.
      *
      * @param value the value
@@ -86,6 +94,8 @@ public class ParameterConfig implements Serializable {
     }
 
     /**
+     * 判断是否隐藏（是的话，业务代码不能获取到）。
+     *
      * Is hide.
      *
      * @return the boolean
@@ -95,6 +105,8 @@ public class ParameterConfig implements Serializable {
     }
 
     /**
+     * 设置是否隐藏（是的话，业务代码不能获取到）。
+     *
      * Sets hide.
      *
      * @param hide the hide

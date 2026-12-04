@@ -22,6 +22,7 @@ import com.alipay.sofa.rpc.common.utils.StringUtils;
 import com.google.common.net.InetAddresses;
 
 /**
+ * 将域名或直连 URL 转换为 DomainRegistry 使用的地址记录。
  * @author zhaowang
  * @version : DomainRegistryHelper.java, v 0.1 2022年05月24日 5:26 下午 zhaowang
  */
@@ -43,10 +44,22 @@ public class DomainRegistryHelper {
         }
     }
 
+    /**
+     * 返回主机名或 IP 地址。
+     *
+     * @param host 主机名或 IP 地址
+     * @return 判断成立时返回 true
+     */
     private static boolean isIp(String host) {
         return InetAddresses.isInetAddress(host);
     }
 
+    /**
+     * 返回服务域名。
+     *
+     * @param url 当前操作使用的地址
+     * @return 文本值
+     */
     public static String getDomain(String url) {
         ProviderInfo providerInfo = ProviderHelper.toProviderInfo(url);
         return providerInfo.getHost();

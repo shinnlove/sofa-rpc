@@ -55,6 +55,9 @@ import static org.jboss.resteasy.plugins.server.netty.RestEasyHttpRequestDecoder
 import static org.jboss.resteasy.plugins.server.netty.RestEasyHttpRequestDecoder.Protocol.HTTPS;
 
 /**
+ * 适配 JAX-RS 和 RESTEasy 的资源注册、方法定位、分发或客户端构建。
+ * 具体处理见{@link #start}、{@link #createChannelInitializer}。
+ *
  * 参考NettyJaxrsServer的实现，增加了自定义功能，区别搜索 CHANGE<br>
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -62,12 +65,19 @@ import static org.jboss.resteasy.plugins.server.netty.RestEasyHttpRequestDecoder
  */
 public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
 
+    /** 监听端点与执行器配置。 */
     private final ServerConfig         serverConfig;
+
+    /** 当前组件的启动器。 */
     protected ServerBootstrap          bootstrap           = null;
     protected String                   hostname            = null;
+
+    /** 网络端口。 */
     protected int                      port                = 8080;
     protected ResteasyDeployment       deployment          = new SofaResteasyDeployment(); // CHANGE: 使用sofa的类
     protected String                   root                = "";
+
+    /** 服务域名。 */
     protected SecurityDomain           domain;
     private EventLoopGroup             eventLoopGroup;
     private EventLoopGroup             eventExecutor;
@@ -75,13 +85,19 @@ public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
     private int                        executorThreadCount = 16;
     private SSLContext                 sslContext;
     private int                        maxRequestSize      = 1024 * 1024 * 10;
+    /** 监听端待处理连接队列配置。 */
     private int                        backlog             = 128;
+    /** 参与通道事件的处理器或监听器。 */
     private List<ChannelHandler>       channelHandlers     = Collections.emptyList();
+    /** Netty 通道的配置选项。 */
     private Map<ChannelOption, Object> channelOptions      = Collections.emptyMap();
+    /** Netty 通道的配置选项。 */
     private Map<ChannelOption, Object> childChannelOptions = Collections.emptyMap();
     private List<ChannelHandler>       httpChannelHandlers = Collections.emptyList();
 
     /**
+     * 构造时保存监听端点与执行器配置。
+     *
      * Build SofaNettyJaxrsServer
      *
      * @param serverConfig ServerConfig
@@ -134,19 +150,36 @@ public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
         this.hostname = hostname;
     }
 
+    /**
+     * 返回网络端口。
+     *
+     * @return 整型值
+     */
     public int getPort() {
         return port;
     }
 
+    /**
+     * 设置网络端口。
+     *
+     * @param port 网络端口
+     */
     public void setPort(int port) {
         this.port = port;
     }
 
+    /**
+     * 设置监听端待处理连接队列配置。
+     *
+     * @param backlog 监听端待处理连接队列配置
+     */
     public void setBacklog(int backlog) {
         this.backlog = backlog;
     }
 
     /**
+     * 设置参与通道事件的处理器或监听器。
+     *
      * Add additional {@link io.netty.channel.ChannelHandler}s to the {@link io.netty.bootstrap.ServerBootstrap}.
      * <p>The additional channel handlers are being added <em>before</em> the HTTP handling.</p>
      *
@@ -168,6 +201,8 @@ public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
     }
 
     /**
+     * 设置Netty 通道的配置选项。
+     *
      * Add Netty {@link io.netty.channel.ChannelOption}s to the {@link io.netty.bootstrap.ServerBootstrap}.
      *
      * @param channelOptions the additional {@link io.netty.channel.ChannelOption}s.
@@ -178,6 +213,8 @@ public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
     }
 
     /**
+     * 设置Netty 通道的配置选项。
+     *
      * Add child options to the {@link io.netty.bootstrap.ServerBootstrap}.
      *
      * @param channelOptions the additional child {@link io.netty.channel.ChannelOption}s.
@@ -216,6 +253,9 @@ public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
             deployment.getProviderFactory(), domain);
     }
 
+    /**
+     * 将处理交给{@link #createChannelInitializer}。
+     */
     @Override
     public void start() {
         // CHANGE: 增加线程名字
@@ -253,6 +293,11 @@ public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
         bootstrap.bind(socketAddress).syncUninterruptibly();
     }
 
+    /**
+     * 相关处理见{@link #createRequestDispatcher}、{@link #setupHandlers}。
+     *
+     * @return {@code ChannelInitializer<SocketChannel>} 类型的返回结果
+     */
     private ChannelInitializer<SocketChannel> createChannelInitializer() {
         final RequestDispatcher dispatcher = createRequestDispatcher();
         if (sslContext == null) {
@@ -275,6 +320,13 @@ public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
         }
     }
 
+    /**
+     * 通过{@code channelPipeline.addLast} 向处理链尾部安装组件。
+     *
+     * @param ch {@code SocketChannel} 类型的 {@code ch}
+     * @param dispatcher {@code RequestDispatcher} 类型的 {@code dispatcher}
+     * @param protocol 当前使用的通信协议
+     */
     private void setupHandlers(SocketChannel ch, RequestDispatcher dispatcher,
                                RestEasyHttpRequestDecoder.Protocol protocol) {
         ChannelPipeline channelPipeline = ch.pipeline();
@@ -288,6 +340,10 @@ public class SofaNettyJaxrsServer implements EmbeddedJaxrsServer {
         channelPipeline.addLast(eventExecutor, new SofaRestRequestHandler(dispatcher)); // CHANGE: 用sofa的处理类
     }
 
+    /**
+     * 通过{@code eventLoopGroup.shutdownGracefully} 发起平滑关闭，
+     * 通过{@code eventExecutor.shutdownGracefully} 发起平滑关闭。
+     */
     @Override
     public void stop() {
         try {

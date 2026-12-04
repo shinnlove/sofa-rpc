@@ -50,6 +50,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 为服务接口生成实现类，将参数和 Method 缓存写进代理代码；生成的方法把 SofaRequest 交给绑定的 Invoker。
+ * 实现入口见{@link #createMethod}、{@link #asArgument}。
+ *
  * Proxy implement base on javassist
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -77,6 +80,15 @@ public class JavassistProxy implements Proxy {
      */
     private static final Map<Class, Class> PROXY_CLASS_MAP = new ConcurrentHashMap<Class, Class>();
 
+    /**
+     * 取得或生成接口代理类，再为这次服务引用绑定调用器。代理类可以共享，绑定的 Invoker 由本次引用提供。
+     *
+     * @param <T> 类型参数
+     * @param interfaceClass 对外暴露的接口类型
+     * @param proxyInvoker 承接后续调用的执行入口
+     * @return 接口或声明类型对应的结果
+     * @see com.alipay.sofa.rpc.proxy.Proxy#getProxy
+     */
     @Override
     @SuppressWarnings("unchecked")
     public <T> T getProxy(Class<T> interfaceClass, Invoker proxyInvoker) {
@@ -152,6 +164,13 @@ public class JavassistProxy implements Proxy {
         }
     }
 
+    /**
+     * 为接口方法生成代理方法体。生成的代码把 Method 和实参转换成请求，再把响应还原为声明的返回类型。
+     *
+     * @param interfaceClass 对外暴露的接口类型
+     * @param fieldList 列表
+     * @param resultList 列表
+     */
     private void createMethod(Class<?> interfaceClass, List<String> fieldList, List<String> resultList) {
         Method[] methodAry = interfaceClass.getMethods();
         StringBuilder sb = new StringBuilder(512);
@@ -261,6 +280,13 @@ public class JavassistProxy implements Proxy {
         resultList.add(sb.toString());
     }
 
+    /**
+     * 将方法参数转换为生成代码中正确的表达式，区分基本类型与引用类型。
+     *
+     * @param cl 类型信息
+     * @param name 对外使用的名称
+     * @return 文本值
+     */
     private String asArgument(Class<?> cl, String name) {
         if (cl.isPrimitive()) {
             if (Boolean.TYPE == cl) {
@@ -292,12 +318,21 @@ public class JavassistProxy implements Proxy {
         return "(" + ClassTypeUtils.getTypeStr(cl) + ")" + name;
     }
 
+    /**
+     * 从当前实现或代理中取得相应的调用器。
+     *
+     * @param proxyObject {@code Object} 类型的 {@code proxyObject}
+     * @return 承接调用的执行入口
+     * @see com.alipay.sofa.rpc.proxy.Proxy#getInvoker
+     */
     @Override
     public Invoker getInvoker(Object proxyObject) {
         return parseInvoker(proxyObject);
     }
 
     /**
+     * 生成方法去重使用的签名，避免接口继承带来的重复声明被写入同一代理类。
+     *
      * Builds a unique method signature string in the format: returnType methodName(paramType1,paramType2,...)
      * Used to deduplicate methods inherited from multiple parent interfaces that declare the same method.
      * Without deduplication, Javassist throws DuplicateMemberException when the same method is added twice.
@@ -324,6 +359,8 @@ public class JavassistProxy implements Proxy {
     }
 
     /**
+     * 从代理暴露的结构中还原其绑定的调用器。
+     *
      * Parse proxy invoker from proxy object
      *
      * @param proxyObject Proxy object

@@ -34,6 +34,8 @@ import java.lang.reflect.Method;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 用 REST 客户端调用已发布资源，并将响应转为 RPC 调用结果。
+ *
  * Rest proxy client transport
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -46,6 +48,11 @@ public class RestClientTransport extends AbstractProxyClientTransport {
      */
     private static final int MIN_CONNECTION_POOL_SIZE = 80;
 
+    /**
+     * 将{@code transportConfig} 传给父类，沿用父类的初始化流程。
+     *
+     * @param transportConfig {@code ClientTransportConfig} 类型的 {@code transportConfig}
+     */
     public RestClientTransport(ClientTransportConfig transportConfig) {
         super(transportConfig);
     }

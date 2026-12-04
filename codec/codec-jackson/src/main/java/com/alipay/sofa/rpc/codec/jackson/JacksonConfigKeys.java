@@ -19,6 +19,7 @@ package com.alipay.sofa.rpc.codec.jackson;
 import com.alipay.sofa.common.config.ConfigKey;
 
 /**
+ * 声明 Jackson 编解码的配置键。
  *
  * @author junyuan
  * @version JacksonConfigKeys.java, v 0.1 2024-01-15 16:46 junyuan Exp $

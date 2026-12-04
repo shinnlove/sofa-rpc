@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.common;
 
 /**
+ * 识别框架版本，为日志与通信元信息提供版本值。
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
  * @since 5.1.0

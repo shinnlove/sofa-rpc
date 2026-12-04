@@ -22,10 +22,15 @@ import io.grpc.Metadata;
 import io.opentracing.Span;
 import io.opentracing.SpanContext;
 
+/**
+ * 维护 Triple 的元数据约定，并在进出站拦截阶段传递请求头、标记或上下文。
+ * 具体处理见{@link #activeSpanContext}、{@link #activeSpan}。
+ */
 public class TracingContextKey {
 
     public static final String                    KEY_NAME              = "io.opentracing.active-span";
     public static final String                    KEY_CONTEXT_NAME      = "io.opentracing.active-span-context";
+    /** 当前操作所用的键或值。 */
     private static final Context.Key<Span>        key                   = Context.key(KEY_NAME);
     private static final Context.Key<SpanContext> keyContext            = Context.key(KEY_CONTEXT_NAME);
     public static final String                    KEY_SOFA_REQUEST_NAME = "io.opentracing.sofa-request";
@@ -35,6 +40,8 @@ public class TracingContextKey {
     private static final Context.Key<String>      keyUserId             = Context.key(KEY_TRIPLE_USER_ID);
 
     /**
+     * 委托 {@code key.get} 处理并返回其结果。
+     *
      * Retrieves the active span.
      *
      * @return the active span for the current request
@@ -44,6 +51,8 @@ public class TracingContextKey {
     }
 
     /**
+     * 返回当前操作所用的键或值。
+     *
      * Retrieves the span key.
      *
      * @return the OpenTracing context key
@@ -61,6 +70,11 @@ public class TracingContextKey {
         return keyContext;
     }
 
+    /**
+     * 委托 {@code keyContext.get} 处理并返回其结果。
+     *
+     * @return {@code SpanContext} 类型的返回结果
+     */
     public static SpanContext activeSpanContext() {
         return keyContext.get();
     }

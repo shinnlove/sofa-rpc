@@ -50,6 +50,9 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 /**
+ * 从公开的服务与方法描述里提取 API 文档所需信息，供 Swagger 模块展示。
+ * 具体处理见{@link #readSwaggerConfig}、{@link #readInfoConfig}。
+ *
  * The <code>Reader</code> class scans classes for Swagger annotations.
  */
 public class Reader {
@@ -95,6 +98,11 @@ public class Reader {
         }
     }
 
+    /**
+     * 将处理交给{@link #readSwaggerConfig}。
+     *
+     * @param context {@code ReaderContext} 类型的 {@code context}
+     */
     private void read(ReaderContext context) {
         final SwaggerDefinition swaggerDefinition = context.getCls()
             .getAnnotation(SwaggerDefinition.class);
@@ -179,6 +187,11 @@ public class Reader {
         return method;
     }
 
+    /**
+     * 将处理交给{@link #readInfoConfig}。
+     *
+     * @param config 当前对象使用的配置
+     */
     @SuppressWarnings("deprecation")
     private void readSwaggerConfig(SwaggerDefinition config) {
         readInfoConfig(config);
@@ -290,6 +303,11 @@ public class Reader {
         }
     }
 
+    /**
+     * 从配置中提取 Swagger 文档的信息字段并合入最终模型。
+     *
+     * @param config 当前对象使用的配置
+     */
     private void readInfoConfig(SwaggerDefinition config) {
         final Info infoConfig = config.info();
         io.swagger.models.Info info = swagger.getInfo();

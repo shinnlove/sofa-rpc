@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.registry.mesh.model;
 
 /**
+ * 描述 Mesh 控制接口交换的数据，字段与发布、撤销或订阅 API 的请求和响应对应。
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
  */
 public class MeshConstants {

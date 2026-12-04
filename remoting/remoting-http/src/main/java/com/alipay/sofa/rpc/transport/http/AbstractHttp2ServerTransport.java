@@ -39,6 +39,8 @@ import io.netty.handler.ssl.SslContext;
 import java.net.InetSocketAddress;
 
 /**
+ * 在服务端为对应的 HTTP 版本安装 Netty 传输和监听逻辑。 具体处理见{@link #start}、{@link #stop}。
+ *
  * h2和h2c通用的服务端端传输层
  * 
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -70,6 +72,12 @@ public abstract class AbstractHttp2ServerTransport extends ServerTransport {
      */
     private EventLoopGroup           bizGroup;
 
+    /**
+     * 将处理交给{@link #stop}。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.transport.ServerTransport#start
+     */
     @Override
     public boolean start() {
         if (serverBootstrap != null) {
@@ -141,6 +149,11 @@ public abstract class AbstractHttp2ServerTransport extends ServerTransport {
         }
     }
 
+    /**
+     * 通过{@code bizGroup.shutdownGracefully} 发起平滑关闭。
+     *
+     * @see com.alipay.sofa.rpc.transport.ServerTransport#stop
+     */
     @Override
     public void stop() {
         if (LOGGER.isInfoEnabled()) {

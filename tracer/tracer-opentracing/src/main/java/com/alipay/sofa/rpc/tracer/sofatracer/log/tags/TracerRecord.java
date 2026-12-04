@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.tracer.sofatracer.log.tags;
 
 /**
+ * 约定追踪记录的字段、标签或日志类别，使发送和报告阶段能够解读同一份数据。
+ *
  * 阶段说明（单位微秒）                TraceLog字符串	备注
  * 流式首响应耗时（client <- server）  R0
  * 路由寻址（client）	                R1

@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.client;
 
 /**
+ * 表达实例所处的服务状态，供预热和权重调整等策略读取。
+ *
  * 服务提供者的状态
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

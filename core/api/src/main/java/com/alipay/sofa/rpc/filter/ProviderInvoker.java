@@ -38,6 +38,9 @@ import java.lang.reflect.Method;
 import static com.alipay.sofa.rpc.common.RpcOptions.CONFIG_KEY_DEADLINE_ENABLE;
 
 /**
+ * 服务端过滤器链的末端。使用已解析的本地 Method 在 providerConfig.getRef() 上执行，
+ * 分别封装正常返回、目标业务异常和反射错误。
+ *
  * 服务端调用业务实现类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -51,6 +54,8 @@ public class ProviderInvoker<T> extends FilterInvoker {
                                                .getLogger(ProviderInvoker.class);
 
     /**
+     * 待发布服务的接口、实现与发布配置。
+     *
      * The Provider config.
      */
     private final ProviderConfig<T> providerConfig;
@@ -68,6 +73,8 @@ public class ProviderInvoker<T> extends FilterInvoker {
     }
 
     /**
+     * 构造时保存待发布服务的接口、实现与发布配置。
+     *
      * Instantiates a new Provider invoke filter.
      *
      * @param providerConfig the provider config
@@ -77,6 +84,16 @@ public class ProviderInvoker<T> extends FilterInvoker {
         this.providerConfig = providerConfig;
     }
 
+    /**
+     * 使用请求中已经解析的 Method 对 ref 执行反射调用。业务实现抛出的异常从 InvocationTargetException 中解出，
+     * 放进响应的业务结果槽。
+     *
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.filter.FilterInvoker#invoke
+     * @see com.alipay.sofa.rpc.server.ProviderProxyInvoker#invoke
+     */
     @Override
     public SofaResponse invoke(SofaRequest request) throws SofaRpcException {
 
@@ -117,6 +134,7 @@ public class ProviderInvoker<T> extends FilterInvoker {
                 throw new SofaRpcException(RpcErrorType.SERVER_FILTER,
                     LogCodes.getLog(LogCodes.ERROR_NEED_DECODE_METHOD));
             }
+            // 这里跨入用户实现。判断异常来源时需区分反射本身失败与目标方法抛错。
             Object result = method.invoke(providerConfig.getRef(), request.getMethodArgs());
 
             sofaResponse.setAppResponse(result);
@@ -129,6 +147,7 @@ public class ProviderInvoker<T> extends FilterInvoker {
             //        } catch (ClassNotFoundException e) { // 如果指定的类加载器无法定位该类
             //            sofaResponse.setErrorMsg(e.getMessage());
         } catch (InvocationTargetException e) { // 业务代码抛出异常
+            // 拆掉反射包装异常，按框架约定将业务异常放入应用返回值。
             cutCause(e.getCause());
             sofaResponse.setAppResponse(e.getCause());
         } finally {

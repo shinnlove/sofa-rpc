@@ -23,6 +23,7 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 
 /**
+ * 从公开的服务与方法描述里提取 API 文档所需信息，供 Swagger 模块展示。 具体处理见{@link #api}。
  * @author <a href=mailto:orezsilence@163.com>zhangchengxi</a>
  */
 @Path("swagger")

@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.lookout;
 
 /**
+ * 适配 JAX-RS 和 RESTEasy 的资源注册、方法定位、分发或客户端构建。
  * @author bystander
  * @version $Id: RestConstants.java, v 0.1 2019年02月15日 13:17 bystander Exp $
  */

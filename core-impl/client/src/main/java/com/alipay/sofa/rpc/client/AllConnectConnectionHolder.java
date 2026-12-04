@@ -58,6 +58,9 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 为提供方集合管理连接，处理连接建立、掉线和恢复，让集群能够按选中的节点获取传输。
+ * 实现入口见{@link #closeAllClientTransports}、{@link #doReconnect}。
+ *
  * 全部建立长连接，自动维护长连接
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -128,6 +131,8 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
     protected Lock                                         providerLock             = new ReentrantLock();
 
     /**
+     * 返回失败待重试的客户端列表（连上后断开的）。
+     *
      * Gets retry connections.
      *
      * @return the retry connections
@@ -137,6 +142,8 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
     }
 
     /**
+     * 将处理交给{@link #checkState}。
+     *
      * Add alive.
      *
      * @param providerInfo the provider
@@ -149,6 +156,8 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
     }
 
     /**
+     * 委托 {@code retryConnections.put} 处理。
+     *
      * Add retry.
      *
      * @param providerInfo the provider
@@ -342,6 +351,11 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         }
     }
 
+    /**
+     * 将处理交给{@link #startReconnectThread}。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public void init() {
         if (reconThread == null) {
@@ -349,6 +363,12 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         }
     }
 
+    /**
+     * 把新出现的提供方接入当前地址或连接视图。
+     *
+     * @param providerGroup 同一分组的提供方集合
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#addProvider
+     */
     @Override
     public void addProvider(ProviderGroup providerGroup) {
         // 忽略了tags属性
@@ -357,6 +377,12 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         }
     }
 
+    /**
+     * 从当前视图移除已退出的提供方。
+     *
+     * @param providerGroup 同一分组的提供方集合
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#removeProvider
+     */
     @Override
     public void removeProvider(ProviderGroup providerGroup) {
         // 忽略了tags属性
@@ -365,6 +391,12 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         }
     }
 
+    /**
+     * 用新的地址分组协调当前持有的实例信息。
+     *
+     * @param providerGroup 同一分组的提供方集合
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateProviders
+     */
     @Override
     public void updateProviders(ProviderGroup providerGroup) {
         try {
@@ -403,6 +435,12 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         }
     }
 
+    /**
+     * 用完整的提供方分组快照更新消费侧视图。
+     *
+     * @param providerGroups 按来源或名称组织的提供方分组
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateAllProviders
+     */
     @Override
     public void updateAllProviders(List<ProviderGroup> providerGroups) {
         List<ProviderInfo> mergePs = new ArrayList<ProviderInfo>();
@@ -416,6 +454,11 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         updateProviders(new ProviderGroup().addAll(mergePs));
     }
 
+    /**
+     * 把新出现的提供方纳入连接管理，依当前连接策略取得传输。
+     *
+     * @param providerInfoList 当前步骤使用的提供方列表
+     */
     protected void addNode(List<ProviderInfo> providerInfoList) {
 
         //first update last all providers
@@ -477,6 +520,13 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         });
     }
 
+    /**
+     * 相关处理见{@link #doubleCheck}、{@link #printSuccess}。
+     *
+     * @param interfaceId 业务接口名称
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @param transport {@code ClientTransport} 类型的 {@code transport}
+     */
     protected void initClientTransport(String interfaceId, ProviderInfo providerInfo, ClientTransport transport) {
         try {
             transport.connect();
@@ -496,6 +546,11 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         }
     }
 
+    /**
+     * 按移除的提供方调整连接集合，避免后续请求继续使用已退出的地址。
+     *
+     * @param providerInfos 当前步骤使用的提供方列表
+     */
     public void removeNode(List<ProviderInfo> providerInfos) {
 
         //first update last all providers
@@ -525,6 +580,12 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         }
     }
 
+    /**
+     * 返回当前可用的连接或实例集合。
+     *
+     * @return {@code ConcurrentMap<ProviderInfo, ClientTransport>} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.ConnectionHolder#getAvailableConnections
+     */
     @Override
     public ConcurrentMap<ProviderInfo, ClientTransport> getAvailableConnections() {
         return aliveConnections.isEmpty() ? subHealthConnections : aliveConnections;
@@ -538,6 +599,13 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         return new ArrayList<ProviderInfo>(map.keySet());
     }
 
+    /**
+     * 相关处理见{@link #initClientTransport}、{@link #providerToClientConfig}。
+     *
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @return {@code ClientTransport} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.ConnectionHolder#getAvailableClientTransport
+     */
     @Override
     public ClientTransport getAvailableClientTransport(ProviderInfo providerInfo) {
         // 先去存活列表
@@ -584,6 +652,12 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         return transport;
     }
 
+    /**
+     * 委托 {@code aliveConnections.isEmpty} 处理并返回其结果。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.client.ConnectionHolder#isAvailableEmpty
+     */
     @Override
     public boolean isAvailableEmpty() {
         return aliveConnections.isEmpty() && subHealthConnections.isEmpty();
@@ -624,6 +698,13 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         }
     }
 
+    /**
+     * 将处理交给{@link #notifyStateChangeToUnavailable}。
+     *
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @param transport {@code ClientTransport} 类型的 {@code transport}
+     * @see com.alipay.sofa.rpc.client.ConnectionHolder#setUnavailable
+     */
     @Override
     public void setUnavailable(ProviderInfo providerInfo, ClientTransport transport) {
         providerLock.lock();
@@ -645,6 +726,11 @@ public class AllConnectConnectionHolder extends ConnectionHolder {
         destroy(null);
     }
 
+    /**
+     * 相关处理见{@link #shutdownReconnectThread}、{@link #closeAllClientTransports}。
+     *
+     * @param destroyHook {@code DestroyHook} 类型的 {@code destroyHook}
+     */
     @Override
     public void destroy(DestroyHook destroyHook) {
         // 关闭重连线程

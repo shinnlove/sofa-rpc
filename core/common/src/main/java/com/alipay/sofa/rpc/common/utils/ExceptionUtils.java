@@ -20,6 +20,8 @@ import com.alipay.sofa.rpc.core.exception.SofaRpcException;
 import com.alipay.sofa.rpc.core.exception.SofaRpcRuntimeException;
 
 /**
+ * 集中处理本类负责的公共数据转换或资源操作，方法约定供多个框架模块共享。
+ *
  * 异常工具类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -36,11 +38,23 @@ public final class ExceptionUtils {
         return new SofaRpcRuntimeException(msg);
     }
 
+    /**
+     * 返回对应调用侧记录的异常。
+     *
+     * @param exception 本次执行捕获的异常
+     * @return 判断成立时返回 true
+     */
     public static boolean isServerException(SofaRpcException exception) {
         int errorType = exception.getErrorType();
         return errorType >= 100 && errorType < 200;
     }
 
+    /**
+     * 返回对应调用侧记录的异常。
+     *
+     * @param exception 本次执行捕获的异常
+     * @return 判断成立时返回 true
+     */
     public static boolean isClientException(SofaRpcException exception) {
         int errorType = exception.getErrorType();
         return errorType >= 200 && errorType < 300;

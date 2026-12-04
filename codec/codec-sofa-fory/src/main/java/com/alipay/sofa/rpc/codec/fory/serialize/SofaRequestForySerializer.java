@@ -30,6 +30,9 @@ import org.apache.fory.memory.MemoryBuffer;
 import java.util.Map;
 
 /**
+ * 按本序列化格式专门处理 SofaRequest，维护服务、方法信息与参数内容的对应关系。
+ * 具体处理见{@link #decodeObjectByTemplate}、{@link #decodeObject}。
+ *
  * Custom serializer for {@link SofaRequest} using Apache Fory.
  *
  * @author <a href="mailto:sunhailin.shl@antgroup.com">sunhailin-Leo</a>
@@ -42,6 +45,15 @@ public class SofaRequestForySerializer implements CustomSerializer<SofaRequest> 
         this.fory = fory;
     }
 
+    /**
+     * 通过{@code fory.serialize} 执行序列化。
+     *
+     * @param object RPC 请求
+     * @param context 键值映射
+     * @return {@code AbstractByteBuf} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.CustomSerializer#encodeObject
+     */
     @Override
     public AbstractByteBuf encodeObject(SofaRequest object, Map<String, String> context) throws SofaRpcException {
         try {
@@ -66,6 +78,15 @@ public class SofaRequestForySerializer implements CustomSerializer<SofaRequest> 
         }
     }
 
+    /**
+     * 通过{@code fory.deserialize} 恢复消息对象。
+     *
+     * @param data 待处理数据
+     * @param context 键值映射
+     * @return RPC 请求
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.CustomSerializer#decodeObject
+     */
     @Override
     public SofaRequest decodeObject(AbstractByteBuf data, Map<String, String> context) throws SofaRpcException {
         MemoryBuffer readBuffer = MemoryBuffer.fromByteArray(data.array());
@@ -87,6 +108,15 @@ public class SofaRequestForySerializer implements CustomSerializer<SofaRequest> 
         }
     }
 
+    /**
+     * 通过{@code fory.deserialize} 恢复消息对象。
+     *
+     * @param data 待处理数据
+     * @param context 键值映射
+     * @param template RPC 请求
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.CustomSerializer#decodeObjectByTemplate
+     */
     @Override
     public void decodeObjectByTemplate(AbstractByteBuf data, Map<String, String> context, SofaRequest template)
         throws SofaRpcException {
@@ -116,6 +146,12 @@ public class SofaRequestForySerializer implements CustomSerializer<SofaRequest> 
         }
     }
 
+    /**
+     * 判断消息是否采用泛化调用格式。
+     *
+     * @param serializeType 序列化方式的标识
+     * @return 判断成立时返回 true
+     */
     protected boolean isGenericRequest(String serializeType) {
         return serializeType != null && !serializeType.equals(RemotingConstants.SERIALIZE_FACTORY_NORMAL);
     }

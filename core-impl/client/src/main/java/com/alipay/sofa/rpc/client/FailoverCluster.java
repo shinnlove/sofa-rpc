@@ -32,6 +32,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 按方法配置控制重试次数，记录已经访问的实例，重新选址并执行过滤器链；异常类型决定是否进入下一轮。
+ *
  * 故障转移，支持重试和指定地址调用
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -53,6 +55,15 @@ public class FailoverCluster extends AbstractCluster {
         super(consumerBootstrap);
     }
 
+    /**
+     * 每轮选址后调用过滤器链。服务繁忙、客户端超时以及空响应进入后续尝试，其他异常按分支抛出；配置 n 次重试最多执行 n+1 轮。
+     *
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.client.AbstractCluster#doInvoke
+     * @see com.alipay.sofa.rpc.client.AbstractCluster#select(com.alipay.sofa.rpc.core.request.SofaRequest, java.util.List)
+     */
     @Override
     public SofaResponse doInvoke(SofaRequest request) throws SofaRpcException {
         String methodName = request.getMethodName();
@@ -83,6 +94,7 @@ public class FailoverCluster extends AbstractCluster {
                     time++;
                 }
             } catch (SofaRpcException e) { // 服务端异常+ 超时异常 才发起rpc异常重试
+                // 服务繁忙和客户端超时属于这里明确允许重试的框架异常。
                 if (e.getErrorType() == RpcErrorType.SERVER_BUSY
                     || e.getErrorType() == RpcErrorType.CLIENT_TIMEOUT) {
                     throwable = e;
@@ -107,6 +119,7 @@ public class FailoverCluster extends AbstractCluster {
                 }
             }
             if (providerInfo != null) {
+                // 保留失败节点以供下一轮优先避开；本列表只属于这一次业务调用。
                 invokedProviderInfos.add(providerInfo);
             }
         } while (time <= retries);

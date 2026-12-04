@@ -63,6 +63,8 @@ import static com.alipay.sofa.rpc.common.RpcOptions.CONSUMER_STICKY;
 import static com.alipay.sofa.rpc.common.RpcOptions.DEFAULT_PROTOCOL;
 
 /**
+ * 集中保存服务引用的协议、订阅方式、超时和方法级参数。业务从 {@link #refer()} 获取实现接口的客户端代理。
+ *
  * 服务消费者配置
  *
  * @param <T> the type parameter
@@ -247,9 +249,12 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     private transient volatile ProviderInfoListener providerInfoListener;
 
     /**
+     * 由当前对象的关键标识构造查找键，供缓存、配置或分发表使用。
+     *
      * Build key.
      *
      * @return the string
+     * @see com.alipay.sofa.rpc.config.AbstractInterfaceConfig#buildKey
      */
     @Override
     public String buildKey() {
@@ -287,6 +292,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回当前使用的通信协议。
+     *
      * Gets protocol.
      *
      * @return the protocol
@@ -296,6 +303,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置当前使用的通信协议。
+     *
      * Sets protocol.
      *
      * @param protocol the protocol
@@ -307,6 +316,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回绕过外部服务发现时指定的目标地址。
+     *
      * Gets directUrl.
      *
      * @return the directUrl
@@ -316,6 +327,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置绕过外部服务发现时指定的目标地址。
+     *
      * Sets directUrl.
      *
      * @param directUrl the directUrl
@@ -327,6 +340,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 判断当前配置是否启用泛化调用。
+     *
      * Is generic boolean.
      *
      * @return the boolean
@@ -336,6 +351,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置是否泛化调用。
+     *
      * Sets generic.
      *
      * @param generic the generic
@@ -347,6 +364,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回同步、异步或单向等调用方式。
+     *
      * Gets invoke type.
      *
      * @return the invoke type
@@ -356,6 +375,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置同步、异步或单向等调用方式。
+     *
      * Sets invoke type.
      *
      * @param invokeType the invoke type
@@ -367,6 +388,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回连接或调用的超时设置，单位为毫秒。
+     *
      * Gets connect timeout.
      *
      * @return the connect timeout
@@ -376,6 +399,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置连接或调用的超时设置，单位为毫秒。
+     *
      * Sets connect timeout.
      *
      * @param connectTimeout the connect timeout
@@ -387,6 +412,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回关闭超时时间（如果还有请求，会等待请求结束或者超时）。
+     *
      * Gets disconnect timeout.
      *
      * @return the disconnect timeout
@@ -396,6 +423,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置关闭超时时间（如果还有请求，会等待请求结束或者超时）。
+     *
      * Sets disconnect timeout.
      *
      * @param disconnectTimeout the disconnect timeout
@@ -407,6 +436,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回当前服务引用的集群实例。
+     *
      * Gets cluster.
      *
      * @return the cluster
@@ -416,6 +447,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置当前服务引用的集群实例。
+     *
      * Sets cluster.
      *
      * @param cluster the cluster
@@ -427,6 +460,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回首次调用失败后允许再尝试的次数。
+     *
      * Gets retries.
      *
      * @return the retries
@@ -436,6 +471,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置首次调用失败后允许再尝试的次数。
+     *
      * Sets retries.
      *
      * @param retries the retries
@@ -447,6 +484,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回由提供方定位客户端传输的连接管理对象。
+     *
      * Gets connection holder.
      *
      * @return the connection holder
@@ -456,6 +495,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置由提供方定位客户端传输的连接管理对象。
+     *
      * Sets connection holder.
      *
      * @param connectionHolder the connection holder
@@ -467,6 +508,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回消费者本地的提供方地址视图。
+     *
      * Gets address holder.
      *
      * @return the address holder
@@ -476,6 +519,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置消费者本地的提供方地址视图。
+     *
      * Sets address holder.
      *
      * @param addressHolder the address holder
@@ -487,6 +532,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回从候选节点中选择目标的均衡策略。
+     *
      * Gets load balancer.
      *
      * @return the load balancer
@@ -496,6 +543,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置从候选节点中选择目标的均衡策略。
+     *
      * Sets load balancer.
      *
      * @param loadBalancer the load balancer
@@ -507,6 +556,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 判断是否延迟建立长连接（第一次调用时新建，注意此参数可能和check冲突，开启check后lazy自动失效）。
+     *
      * Is lazy boolean.
      *
      * @return the boolean
@@ -516,6 +567,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置是否延迟建立长连接（第一次调用时新建，注意此参数可能和check冲突，开启check后lazy自动失效）。
+     *
      * Sets lazy.
      *
      * @param lazy the lazy
@@ -527,6 +580,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回粘滞连接，一个断开才选下一个。
+     *
      * Is sticky boolean.
      *
      * @return the boolean
@@ -536,6 +591,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置粘滞连接，一个断开才选下一个。
+     *
      * Sets sticky.
      *
      * @param sticky the sticky
@@ -547,6 +604,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 判断是否jvm内部调用（provider和consumer配置在同一个jvm内，则走本地jvm内部，不走远程）。
+     *
      * Is in jvm boolean.
      *
      * @return the boolean
@@ -556,6 +615,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置是否jvm内部调用（provider和consumer配置在同一个jvm内，则走本地jvm内部，不走远程）。
+     *
      * Sets in jvm.
      *
      * @param inJVM the in jvm
@@ -567,6 +628,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 判断是否强依赖（即没有服务节点就启动失败，注意此参数可能和lazy冲突，开启check后lazy自动失效)。
+     *
      * Is check boolean.
      *
      * @return the boolean
@@ -576,6 +639,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置是否强依赖（即没有服务节点就启动失败，注意此参数可能和lazy冲突，开启check后lazy自动失效)。
+     *
      * Sets check.
      *
      * @param check the check
@@ -587,6 +652,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回长连接个数，不是所有的框架都支持一个地址多个长连接。
+     *
      * Gets connectionNum.
      *
      * @return the connectionNum
@@ -596,6 +663,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置长连接个数，不是所有的框架都支持一个地址多个长连接。
+     *
      * Sets connectionNum.
      *
      * @param connectionNum the connectionNum
@@ -607,6 +676,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回Consumer给Provider发心跳的间隔。
+     *
      * Gets heartbeatPeriod.
      *
      * @return the heartbeatPeriod
@@ -616,6 +687,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置Consumer给Provider发心跳的间隔。
+     *
      * Sets heartbeatPeriod.
      *
      * @param heartbeatPeriod the heartbeatPeriod
@@ -627,6 +700,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回Consumer给Provider重连的间隔。
+     *
      * Gets reconnectPeriod.
      *
      * @return the reconnectPeriod
@@ -636,6 +711,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置Consumer给Provider重连的间隔。
+     *
      * Sets reconnectPeriod.
      *
      * @param reconnectPeriod the reconnectPeriod
@@ -647,6 +724,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回线程池拒绝执行任务时的处理策略。
+     *
      * Gets rejected execution policy.
      *
      * @return the rejected execution policy
@@ -656,6 +735,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置线程池拒绝执行任务时的处理策略。
+     *
      * Sets rejected execution policy.
      *
      * @param rejectedExecutionPolicy the rejected execution policy
@@ -667,6 +748,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回路由配置别名。
+     *
      * Gets router.
      *
      * @return the router
@@ -676,6 +759,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置路由配置别名。
+     *
      * Sets router.
      *
      * @param router the router
@@ -687,6 +772,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 通过{@code this.router.addAll} 合并一组元素。
+     *
      * Add router.
      *
      * @param router the add router
@@ -699,6 +786,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回路由规则引用，多个用英文逗号隔开。List。
+     *
      * Gets routerRef.
      *
      * @return the routerRef
@@ -708,6 +797,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置路由规则引用，多个用英文逗号隔开。List。
+     *
      * Sets routerRef.
      *
      * @param routerRef the routerRef
@@ -719,6 +810,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回返回值之前的listener,处理结果或者异常。
+     *
      * Gets on return.
      *
      * @return the on return
@@ -728,6 +821,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置返回值之前的listener,处理结果或者异常。
+     *
      * Sets on return.
      *
      * @param onReturn the on return
@@ -739,6 +834,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回连接事件监听器实例，连接或者断开时触发。
+     *
      * Gets on connect.
      *
      * @return the on connect
@@ -748,6 +845,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置连接事件监听器实例，连接或者断开时触发。
+     *
      * Sets on connect.
      *
      * @param onConnect the on connect
@@ -759,6 +858,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回客户端状态变化监听器实例，状态可用和不可以时触发。
+     *
      * Gets on available.
      *
      * @return the on available
@@ -768,6 +869,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置客户端状态变化监听器实例，状态可用和不可以时触发。
+     *
      * Sets on available.
      *
      * @param onAvailable the on available
@@ -779,6 +882,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回此操作的超时设置。
+     *
      * Gets timeout.
      *
      * @return the timeout
@@ -788,6 +893,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置此操作的超时设置。
+     *
      * Sets timeout.
      *
      * @param timeout the timeout
@@ -799,6 +906,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回接口下每方法的最大可并行执行请求数，配置-1关闭并发过滤器，等于0表示开启过滤但是不限制。
+     *
      * Gets concurrents.
      *
      * @return the concurrents
@@ -808,6 +917,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置接口下每方法的最大可并行执行请求数，配置-1关闭并发过滤器，等于0表示开启过滤但是不限制。
+     *
      * Sets concurrents.
      *
      * @param concurrents the concurrents
@@ -819,6 +930,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回当前组件的启动器。
+     *
      * Gets bootstrap.
      *
      * @return the bootstrap
@@ -828,6 +941,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置当前组件的启动器。
+     *
      * Sets bootstrap.
      *
      * @param bootstrap the bootstrap
@@ -839,6 +954,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回等待地址获取时间(毫秒)，-1表示等到拿到地址位置。
+     *
      * Gets address wait.
      *
      * @return the address wait
@@ -848,6 +965,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置等待地址获取时间(毫秒)，-1表示等到拿到地址位置。
+     *
      * Sets address wait.
      *
      * @param addressWait the address wait
@@ -859,6 +978,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回同一服务允许重复引用的数量上限。
+     *
      * Gets max proxy count.
      *
      * @return the max proxy count
@@ -868,6 +989,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置同一服务允许重复引用的数量上限。
+     *
      * Sets max proxy count.
      *
      * @param repeatedReferLimit the max proxy count
@@ -963,9 +1086,12 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 取得实现业务接口的代理。代理持有调用入口，后续业务方法会另行构造请求和选址。
+     *
      * 引用服务
      *
      * @return 服务代理类 t
+     * @see com.alipay.sofa.rpc.bootstrap.Bootstraps#from(ConsumerConfig)
      */
     public T refer() {
         if (consumerBootstrap == null) {
@@ -993,10 +1119,13 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置编码请求与响应使用的序列化格式。
+     *
      * Sets serialization.
      *
      * @param serialization the serialization
      * @return the serialization
+     * @see com.alipay.sofa.rpc.config.AbstractInterfaceConfig#setSerialization
      */
     @Override
     public ConsumerConfig<T> setSerialization(String serialization) {
@@ -1005,6 +1134,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 返回服务列表的listener。
+     *
      * Gets provider info listener.
      *
      * @return the provider info listener
@@ -1014,6 +1145,8 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
     }
 
     /**
+     * 设置服务列表的listener。
+     *
      * Sets provider info listener.
      *
      * @param providerInfoListener the provider info listener
@@ -1024,6 +1157,12 @@ public class ConsumerConfig<T> extends AbstractInterfaceConfig<T, ConsumerConfig
         return this;
     }
 
+    /**
+     * 通过{@code sofaStub.invoke} 转交后续调用。
+     *
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.config.AbstractInterfaceConfig#getInterfaceId
+     */
     @Override
     public String getInterfaceId() {
         if (StringUtils.equals(RpcConstants.PROTOCOL_TYPE_TRIPLE, this.getProtocol())) {

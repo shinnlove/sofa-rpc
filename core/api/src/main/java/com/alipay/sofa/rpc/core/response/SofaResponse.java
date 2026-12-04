@@ -23,6 +23,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 把业务结果、业务异常和框架错误信息带回调用端，代理据此还原业务方法的返回或异常。
+ *
  * Sofa RPC Response class
  *
  * @author <a href=mailto:hongwei.yhw@antfin.com>HongWei Yi</a>
@@ -47,6 +49,8 @@ public final class SofaResponse implements Serializable {
     private Object                    appResponse;
 
     /**
+     * 响应携带的附加属性。
+     *
      * extensional properties
      */
     private Map<String, String>       responseProps;
@@ -64,6 +68,8 @@ public final class SofaResponse implements Serializable {
     private transient AbstractByteBuf data;
 
     /**
+     * 返回响应中承载的业务返回值或业务异常。
+     *
      * Gets app response.
      *
      * @return the app response
@@ -73,6 +79,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 设置响应中承载的业务返回值或业务异常。
+     *
      * Sets app response.
      *
      * @param response the response
@@ -82,6 +90,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 判断是否携带框架错误信息，供代理和容错命令决定怎样处理本次响应。
+     *
      * Is error boolean.
      *
      * @return the boolean
@@ -91,6 +101,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 返回失败原因的描述。
+     *
      * Gets error msg.
      *
      * @return the error msg
@@ -100,6 +112,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 设置失败原因的描述。
+     *
      * Sets error msg.
      *
      * @param error the error
@@ -113,6 +127,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 返回响应携带的附加属性。
+     *
      * Gets response prop.
      *
      * @param key the key
@@ -123,6 +139,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 通过{@code responseProps.put} 写入键值映射。
+     *
      * Add response prop.
      *
      * @param key   the key
@@ -138,6 +156,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 通过{@code responseProps.remove} 移除相应条目。
+     *
      * Remove response props.
      *
      * @param key the key
@@ -149,6 +169,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 返回响应携带的附加属性。
+     *
      * Gets response props.
      *
      * @return the response props
@@ -158,6 +180,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 设置响应携带的附加属性。
+     *
      * Sets response props.
      *
      * @param responseProps the response props
@@ -167,6 +191,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 返回序列化方式的标识。
+     *
      * Gets serialize type.
      *
      * @return the serialize type
@@ -176,6 +202,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 设置序列化方式的标识。
+     *
      * Sets serialize type.
      *
      * @param serializeType the serialize type
@@ -187,6 +215,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 返回数据。
+     *
      * Gets data.
      *
      * @return the data
@@ -196,6 +226,8 @@ public final class SofaResponse implements Serializable {
     }
 
     /**
+     * 设置数据。
+     *
      * Sets data.
      *
      * @param data the data
@@ -206,6 +238,11 @@ public final class SofaResponse implements Serializable {
         return this;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder(128);

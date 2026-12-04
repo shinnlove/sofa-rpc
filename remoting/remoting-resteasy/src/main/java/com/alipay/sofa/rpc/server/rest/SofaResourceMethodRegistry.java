@@ -29,12 +29,20 @@ import org.jboss.resteasy.spi.metadata.ResourceLocator;
 import org.jboss.resteasy.spi.metadata.ResourceMethod;
 
 /**
+ * 适配 JAX-RS 和 RESTEasy 的资源注册、方法定位、分发或客户端构建。
+ * 具体处理见{@link #processMethod}、{@link #addResourceFactory}。
+ *
  * SofaResourceMethodRegistry base on ResourceMethodRegistry.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @see ResourceMethodRegistry
  */
 public class SofaResourceMethodRegistry extends ResourceMethodRegistry {
+    /**
+     * 将{@code providerFactory} 传给父类，沿用父类的初始化流程。
+     *
+     * @param providerFactory {@code ResteasyProviderFactory} 类型的 {@code providerFactory}
+     */
     public SofaResourceMethodRegistry(ResteasyProviderFactory providerFactory) {
         super(providerFactory);
     }
@@ -57,6 +65,13 @@ public class SofaResourceMethodRegistry extends ResourceMethodRegistry {
         return super.getResourceInvoker(request);
     }
 
+    /**
+     * 读取 JAX-RS 资源方法的元数据，将可受理的资源方法登记到分发表。
+     *
+     * @param rf {@code ResourceFactory} 类型的 {@code rf}
+     * @param base 文本值
+     * @param method 本地解析的反射方法
+     */
     @Override
     protected void processMethod(ResourceFactory rf, String base, ResourceLocator method)
     {

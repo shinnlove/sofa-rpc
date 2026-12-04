@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.tracer.sofatracer.log.tags;
 
 /**
+ * 约定追踪记录的字段、标签或日志类别，使发送和报告阶段能够解读同一份数据。
+ *
  * RpcSpanTags
  *
  * @author <a href=mailto:guanchao.ygc@antfin.com>GuanChao Yang</a>

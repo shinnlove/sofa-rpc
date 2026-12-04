@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.api.context;
 
 /**
+ * 兼容旧有 RPC API 的调用状态或结果表示，供旧接口与当前框架衔接。
+ *
  * SOFA RPC response result code
  * 
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -44,8 +46,14 @@ public enum ResultCodeEnum {
      */
     ROUTE_FAILED("04");
 
+    /** 供调用方判断结果的状态码。 */
     private final String resultCode;
 
+    /**
+     * 构造时保存供调用方判断结果的状态码。
+     *
+     * @param resultCode 供调用方判断结果的状态码
+     */
     private ResultCodeEnum(final String resultCode) {
         this.resultCode = resultCode;
     }
@@ -61,6 +69,11 @@ public enum ResultCodeEnum {
         return null;
     }
 
+    /**
+     * 返回供调用方判断结果的状态码。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         return resultCode;

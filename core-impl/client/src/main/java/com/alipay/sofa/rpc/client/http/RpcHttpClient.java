@@ -33,6 +33,7 @@ import org.apache.http.util.EntityUtils;
 import java.io.IOException;
 
 /**
+ * 为远程 mock 模式发送 HTTP 请求，并将返回内容转换为业务类型。 实现入口见{@link #doPost}、{@link #doGet}。
  *  @author <a href=mailto:zhiyuan.lzy@antfin.com>zhiyuan.lzy</a>
  */
 public class RpcHttpClient {
@@ -46,10 +47,24 @@ public class RpcHttpClient {
         shutdownHttpClientHook();
     }
 
+    /**
+     * 此实现使用固定值 {@code INSTANCE}。
+     *
+     * @return {@code RpcHttpClient} 类型的返回结果
+     */
     public static RpcHttpClient getInstance() {
         return INSTANCE;
     }
 
+    /**
+     * 将处理交给{@link #parseRequestConfig}。
+     *
+     * @param <T> 类型参数
+     * @param url 当前操作使用的地址
+     * @param tClass 类型信息
+     * @return 接口或声明类型对应的结果
+     * @throws Throwable 执行该操作时向调用方传播的异常
+     */
     public <T> T doGet(String url, Class<T> tClass) throws Throwable {
         long start = System.currentTimeMillis();
         CloseableHttpClient httpClient = getCloseableHttpClient();
@@ -80,6 +95,16 @@ public class RpcHttpClient {
         }
     }
 
+    /**
+     * 将处理交给{@link #parseRequestConfig}。
+     *
+     * @param <T> 类型参数
+     * @param url 当前操作使用的地址
+     * @param jsonBody 文本值
+     * @param tClass 类型信息
+     * @return 接口或声明类型对应的结果
+     * @throws Throwable 执行该操作时向调用方传播的异常
+     */
     public <T> T doPost(String url, String jsonBody, Class<T> tClass) throws Throwable {
         long start = System.currentTimeMillis();
         CloseableHttpClient httpClient = getCloseableHttpClient();
@@ -134,6 +159,9 @@ public class RpcHttpClient {
         return RequestConfig.custom().build();
     }
 
+    /**
+     * 通过{@code closeableHttpClient.close} 释放所持资源。
+     */
     private void shutdownHttpClientHook() {
         Runtime.getRuntime().addShutdownHook(new Thread() {
 

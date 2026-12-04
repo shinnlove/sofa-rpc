@@ -19,6 +19,9 @@ package com.alipay.sofa.rpc.core.invoke;
 import com.alipay.sofa.rpc.core.exception.SofaRpcException;
 
 /**
+ * 提供异步结果的通知入口，使调用线程可以先返回，结果随后交给回调处理。
+ * 具体处理见{@link #sendSofaException}、{@link #sendAppException}。
+ *
  * 表示是一个异步可链路返回的Callback
  * <p>
  *

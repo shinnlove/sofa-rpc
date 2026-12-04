@@ -47,6 +47,9 @@ import static io.netty.handler.codec.http.HttpResponseStatus.REQUEST_ENTITY_TOO_
 import static io.netty.handler.codec.http.HttpVersion.HTTP_1_1;
 
 /**
+ * 适配 JAX-RS 和 RESTEasy 的资源注册、方法定位、分发或客户端构建。
+ * 具体处理见{@link #channelRead0}、{@link #exceptionCaught}。
+ *
  * 参考resteasy实现，增加了取远程地址的方法，包括vip或者nginx转发的情况
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -60,6 +63,13 @@ public class SofaRestRequestHandler extends SimpleChannelInboundHandler {
         this.dispatcher = dispatcher;
     }
 
+    /**
+     * 将处理交给{@link #send100Continue}。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param msg 本次传入的消息
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) throws Exception {
         if (msg instanceof NettyHttpRequest) {
@@ -135,11 +145,23 @@ public class SofaRestRequestHandler extends SimpleChannelInboundHandler {
         }
     }
 
+    /**
+     * 通过{@code ctx.writeAndFlush} 把消息写入通道并触发刷新。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     */
     private void send100Continue(ChannelHandlerContext ctx) {
         HttpResponse response = new DefaultHttpResponse(HTTP_1_1, CONTINUE);
         ctx.writeAndFlush(response);
     }
 
+    /**
+     * 处理当前网络处理器收到的异常，按照通道状态决定后续操作。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param e 捕获的异常
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable e)
         throws Exception {

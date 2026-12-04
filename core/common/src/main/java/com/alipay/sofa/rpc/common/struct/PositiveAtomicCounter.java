@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.common.struct;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 提供线程安全的递增计数，供需要正向索引的选择逻辑复用。
+ *
  * 计数器，从0开始，保证正数。
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -35,6 +37,11 @@ public class PositiveAtomicCounter {
         return atom.incrementAndGet() & MASK;
     }
 
+    /**
+     * 以原子方式读取当前计数并递增。
+     *
+     * @return 整型值
+     */
     public final int getAndIncrement() {
         return atom.getAndIncrement() & MASK;
     }

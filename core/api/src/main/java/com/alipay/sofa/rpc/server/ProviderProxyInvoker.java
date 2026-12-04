@@ -27,6 +27,8 @@ import com.alipay.sofa.rpc.filter.ProviderInvoker;
 import com.alipay.sofa.rpc.invoke.Invoker;
 
 /**
+ * 每个已发布的服务持有自己的服务端过滤器链，链尾由 ProviderInvoker 调用实际实现。
+ *
  * 服务端调用链入口
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -44,6 +46,8 @@ public class ProviderProxyInvoker implements Invoker {
     private final FilterChain    filterChain;
 
     /**
+     * 为单个已发布服务构建过滤器链，把持有同一 ProviderConfig 的 ProviderInvoker 放在链尾。
+     *
      * 构造执行链
      *
      * @param providerConfig 服务端配置
@@ -56,11 +60,14 @@ public class ProviderProxyInvoker implements Invoker {
     }
 
     /**
+     * 将请求交给这个服务自己的过滤器链，并记录过滤器段与业务执行相关的耗时。
+     *
      * proxy拦截的调用
      *
      * @param request 请求消息
      * @return 调用结果
      * @throws SofaRpcException rpc异常
+     * @see com.alipay.sofa.rpc.invoke.Invoker#invoke
      */
     @Override
     public SofaResponse invoke(SofaRequest request) throws SofaRpcException {
@@ -88,6 +95,7 @@ public class ProviderProxyInvoker implements Invoker {
     }
 
     /**
+     * 返回待发布服务的接口、实现与发布配置。
      * @return the providerConfig
      */
     public ProviderConfig getProviderConfig() {

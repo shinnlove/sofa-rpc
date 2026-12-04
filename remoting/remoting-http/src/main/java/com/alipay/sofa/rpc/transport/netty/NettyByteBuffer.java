@@ -20,6 +20,7 @@ import com.alipay.sofa.rpc.transport.AbstractByteBuf;
 import io.netty.buffer.ByteBuf;
 
 /**
+ * 将 Netty 的缓冲区、通道或批量写操作接入 RPC 传输抽象。 具体处理见{@link #array}、{@link #release}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -31,6 +32,12 @@ public class NettyByteBuffer extends AbstractByteBuf {
         this.byteBuf = byteBuf;
     }
 
+    /**
+     * 取得当前实现暴露的字节数组表示。
+     *
+     * @return 字节数组
+     * @see com.alipay.sofa.rpc.transport.AbstractByteBuf#array
+     */
     @Override
     public byte[] array() {
         if (byteBuf.hasArray()) {
@@ -44,11 +51,23 @@ public class NettyByteBuffer extends AbstractByteBuf {
         }
     }
 
+    /**
+     * 计算当前读指针到可读区末尾之间的字节数。
+     *
+     * @return 整型值
+     * @see com.alipay.sofa.rpc.transport.AbstractByteBuf#readableBytes
+     */
     @Override
     public int readableBytes() {
         return byteBuf.readableBytes();
     }
 
+    /**
+     * 委托 {@code byteBuf.refCnt} 处理并返回其结果。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.transport.AbstractByteBuf#release
+     */
     @Override
     public boolean release() {
         return byteBuf.refCnt() <= 0 || byteBuf.release();

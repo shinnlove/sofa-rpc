@@ -29,6 +29,7 @@ import com.alipay.sofa.rpc.test.HelloService;
 import com.alipay.sofa.rpc.test.HelloServiceImpl;
 
 /**
+ * 把同一注册中心配置交给两个服务，观察一个监听端口如何服务于多个接口。
  * <p></p>
  * <p>
  *
@@ -42,6 +43,11 @@ public class ZookeeperBoltServerMain {
      */
     private final static Logger LOGGER = LoggerFactory.getLogger(ZookeeperBoltServerMain.class);
 
+    /**
+     * 在同一注册中心和服务端配置下发布两个接口，供订阅示例发现与调用。
+     *
+     * @param args 按声明顺序传入的参数
+     */
     public static void main(String[] args) {
 
         /**

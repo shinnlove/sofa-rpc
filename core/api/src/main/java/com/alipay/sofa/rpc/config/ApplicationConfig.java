@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.config;
 import java.io.Serializable;
 
 /**
+ * 保存应用级身份和参数；同一应用下的服务配置可以共享这些信息。
+ *
  * 应用信息配置
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -26,11 +28,15 @@ import java.io.Serializable;
 public class ApplicationConfig implements Serializable {
 
     /**
+     * 应用名称。
+     *
      * The App name.
      */
     protected String appName;
 
     /**
+     * 应用标识。
+     *
      * The App id.
      */
     protected String appId;
@@ -41,6 +47,8 @@ public class ApplicationConfig implements Serializable {
     protected String insId;
 
     /**
+     * 返回应用名称。
+     *
      * Gets app name.
      *
      * @return the app name
@@ -50,6 +58,8 @@ public class ApplicationConfig implements Serializable {
     }
 
     /**
+     * 设置应用名称。
+     *
      * Sets app name.
      *
      * @param appName the app name
@@ -61,6 +71,8 @@ public class ApplicationConfig implements Serializable {
     }
 
     /**
+     * 返回应用标识。
+     *
      * Gets app id.
      *
      * @return the app id
@@ -70,6 +82,8 @@ public class ApplicationConfig implements Serializable {
     }
 
     /**
+     * 设置应用标识。
+     *
      * Sets app id.
      *
      * @param appId the app id

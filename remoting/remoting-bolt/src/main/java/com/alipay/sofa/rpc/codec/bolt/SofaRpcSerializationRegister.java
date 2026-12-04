@@ -24,6 +24,8 @@ import com.alipay.sofa.rpc.ext.Extension;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 把 SofaRequest、SofaResponse 等类型的自定义序列化处理安装到 Bolt 的注册表。
+ *
  * Register custom serializer to bolt.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -35,6 +37,11 @@ public class SofaRpcSerializationRegister extends AbstractSerializationRegister 
 
     private volatile AtomicBoolean     registered           = new AtomicBoolean(false);
 
+    /**
+     * 将处理交给{@link #innerRegisterCustomSerializer}。
+     *
+     * @see com.alipay.sofa.rpc.codec.bolt.AbstractSerializationRegister#doRegisterCustomSerializer
+     */
     @Override
     public void doRegisterCustomSerializer() {
         if (registered.compareAndSet(false, true)) {

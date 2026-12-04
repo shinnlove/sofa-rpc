@@ -23,11 +23,18 @@ import com.alipay.sofa.rpc.core.request.SofaRequest;
 import java.util.Map;
 
 /**
+ * 在框架调用上下文与跨调用传递的信息之间进行转换。 具体处理见{@link #carryWithRequest}。
  * @author Even
  * @date 2024/4/29 21:03
  */
 public class RecordContextResolver {
 
+    /**
+     * 向 {@code recordContext} 写入由请求携带的目标服务标识、业务方法名、标识当前调用或追踪链路的编号。
+     *
+     * @param recordContext 当前请求的阶段记录上下文
+     * @param sofaRequest RPC 请求
+     */
     public static void carryWithRequest(RecordContext recordContext, SofaRequest sofaRequest) {
         recordContext.setTargetServiceUniqueName(sofaRequest.getTargetServiceUniqueName());
         recordContext.setMethodName(sofaRequest.getMethodName());

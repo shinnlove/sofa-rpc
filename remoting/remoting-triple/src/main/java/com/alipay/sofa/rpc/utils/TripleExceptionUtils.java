@@ -23,6 +23,10 @@ import com.alipay.sofa.rpc.core.exception.SofaTimeOutException;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 
+/**
+ * 为 Triple 的泛化服务、消息转换、错误映射或接口标识分派提供支持。
+ * 具体处理见{@link #asStatusRuntimeException}。
+ */
 public class TripleExceptionUtils {
 
     public static StatusRuntimeException asStatusRuntimeException(Throwable t) {

@@ -59,6 +59,8 @@ import static com.alipay.sofa.rpc.common.RpcOptions.TRANSPORT_PAYLOAD_MAX;
 import static com.alipay.sofa.rpc.common.RpcOptions.TRANSPORT_SERVER_KEEPALIVE;
 
 /**
+ * 定义协议监听端口和执行器等服务端参数；发布多个接口时按构建规则取得实际 Server。
+ *
  * 服务端配置
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -191,6 +193,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     protected boolean                         daemon           = getBooleanValue(SERVER_DAEMON);
 
     /**
+     * 是否使用自适应监听端口。
+     *
      * The Adaptive port.
      */
     protected boolean                         adaptivePort     = getBooleanValue(SEVER_ADAPTIVE_PORT);
@@ -251,6 +255,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回当前使用的通信协议。
+     *
      * Gets protocol.
      *
      * @return the protocol
@@ -260,6 +266,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置当前使用的通信协议。
+     *
      * Sets protocol.
      *
      * @param protocol the protocol
@@ -271,6 +279,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回主机名或 IP 地址。
+     *
      * Gets host.
      *
      * @return the host
@@ -280,6 +290,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置主机名或 IP 地址。
+     *
      * Sets host.
      *
      * @param host the host
@@ -291,6 +303,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回网络端口。
+     *
      * Gets port.
      *
      * @return the port
@@ -315,6 +329,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回服务的上下文路径。
+     *
      * Gets context path.
      *
      * @return the context path
@@ -338,6 +354,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回io线程池大小。
+     *
      * Gets ioThreads.
      *
      * @return the ioThreads
@@ -347,6 +365,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置io线程池大小。
+     *
      * Sets ioThreads.
      *
      * @param ioThreads the ioThreads
@@ -358,6 +378,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回线程池类型。
+     *
      * Gets threadPoolType.
      *
      * @return the threadPoolType
@@ -367,6 +389,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置线程池类型。
+     *
      * Sets threadPoolType.
      *
      * @param threadPoolType the threadPoolType
@@ -378,6 +402,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回业务线程池大小。
+     *
      * Gets core threads.
      *
      * @return the core threads
@@ -387,6 +413,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置业务线程池大小。
+     *
      * Sets core threads.
      *
      * @param coreThreads the core threads
@@ -398,6 +426,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回业务线程池大小。
+     *
      * Gets max threads.
      *
      * @return the max threads
@@ -407,6 +437,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置业务线程池大小。
+     *
      * Sets max threads.
      *
      * @param maxThreads the max threads
@@ -418,6 +450,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 判断是否允许telnet，针对自定义协议。
+     *
      * Is telnet boolean.
      *
      * @return the boolean
@@ -427,6 +461,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置是否允许telnet，针对自定义协议。
+     *
      * Sets telnet.
      *
      * @param telnet the telnet
@@ -438,6 +474,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回线程池类型，默认普通线程池。
+     *
      * Gets queue type.
      *
      * @return the queue type
@@ -447,6 +485,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置线程池类型，默认普通线程池。
+     *
      * Sets queue type.
      *
      * @param queueType the queue type
@@ -458,6 +498,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回业务线程池队列大小。
+     *
      * Gets queues.
      *
      * @return the queues
@@ -467,6 +509,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置业务线程池队列大小。
+     *
      * Sets queues.
      *
      * @param queues the queues
@@ -478,6 +522,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回线程池回收时间。
+     *
      * Gets alive time.
      *
      * @return the alive time
@@ -487,6 +533,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置线程池回收时间。
+     *
      * Sets alive time.
      *
      * @param aliveTime the alive time
@@ -498,6 +546,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回线程池是否初始化核心线程。
+     *
      * Is pre start core boolean.
      *
      * @return the boolean
@@ -507,6 +557,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置线程池是否初始化核心线程。
+     *
      * Sets pre start core.
      *
      * @param preStartCore the pre start core
@@ -518,6 +570,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回服务端允许客户端建立的连接数。
+     *
      * Gets accepts.
      *
      * @return the accepts
@@ -527,6 +581,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置服务端允许客户端建立的连接数。
+     *
      * Sets accepts.
      *
      * @param accepts the accepts
@@ -539,6 +595,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回最大数据包大小。
+     *
      * Gets payload.
      *
      * @return the payload
@@ -548,6 +606,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置最大数据包大小。
+     *
      * Sets payload.
      *
      * @param payload the payload
@@ -559,6 +619,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回编码请求与响应使用的序列化格式。
+     *
      * Gets serialization.
      *
      * @return the serialization
@@ -568,6 +630,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置编码请求与响应使用的序列化格式。
+     *
      * Sets serialization.
      *
      * @param serialization the serialization
@@ -579,6 +643,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回事件分发规则。
+     *
      * Gets dispatcher.
      *
      * @return the dispatcher
@@ -588,6 +654,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置事件分发规则。
+     *
      * Sets dispatcher.
      *
      * @param dispatcher the dispatcher
@@ -599,6 +667,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回附加配置参数的映射。
+     *
      * Gets parameters.
      *
      * @return the parameters
@@ -622,6 +692,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回镜像ip，例如监听地址是1.2.3.4，告诉注册中心的却是3.4.5.6。
+     *
      * Gets virtualHost.
      *
      * @return the virtualHost
@@ -631,6 +703,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置镜像ip，例如监听地址是1.2.3.4，告诉注册中心的却是3.4.5.6。
+     *
      * Sets virtualHost.
      *
      * @param virtualHost the virtualHost
@@ -642,6 +716,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回镜像端口。
+     *
      * Gets virtual port.
      *
      * @return the virtual port
@@ -651,6 +727,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置镜像端口。
+     *
      * Sets virtual port.
      *
      * @param virtualPort the virtual port
@@ -662,6 +740,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回连接事件监听器实例，连接或者断开时触发。
+     *
      * Gets onConnect.
      *
      * @return the onConnect
@@ -671,6 +751,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置连接事件监听器实例，连接或者断开时触发。
+     *
      * Sets onConnect.
      *
      * @param onConnect the onConnect
@@ -682,6 +764,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 判断是否启动epoll。
+     *
      * Is epoll boolean.
      *
      * @return the boolean
@@ -691,6 +775,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置是否启动epoll。
+     *
      * Sets epoll.
      *
      * @param epoll the epoll
@@ -702,6 +788,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回线程是否以守护方式运行。
+     *
      * Is daemon boolean.
      *
      * @return the boolean
@@ -711,6 +799,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置线程是否以守护方式运行。
+     *
      * Sets daemon.
      *
      * @param daemon the daemon
@@ -722,6 +812,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回传输层。
+     *
      * Gets transport.
      *
      * @return the transport
@@ -731,6 +823,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置传输层。
+     *
      * Sets transport.
      *
      * @param transport the transport
@@ -742,6 +836,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 判断是否使用自适应监听端口。
+     *
      * Is adaptive port boolean.
      *
      * @return the boolean
@@ -751,6 +847,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置是否使用自适应监听端口。
+     *
      * Sets adaptive port.
      *
      * @param adaptivePort the adaptive port
@@ -762,6 +860,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 判断是否自动启动。
+     *
      * Is auto start boolean.
      *
      * @return the boolean
@@ -771,6 +871,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置是否自动启动。
+     *
      * Sets auto start.
      *
      * @param autoStart the auto start
@@ -782,6 +884,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回服务端关闭超时时间。
+     *
      * Gets stop timeout.
      *
      * @return the stop timeout
@@ -791,6 +895,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置服务端关闭超时时间。
+     *
      * Sets stop timeout.
      *
      * @param stopTimeout the stop timeout
@@ -802,6 +908,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回服务端对象。
+     *
      * Gets server.
      *
      * @return the server
@@ -811,14 +919,18 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置服务端对象。
+     *
      * Set server
-     * @param server
+     * @param server {@code Server} 类型的 {@code server}
      */
     public void setServer(Server server) {
         this.server = server;
     }
 
     /**
+     * 设置绑定的地址。是某个网卡，还是全部地址。
+     *
      * Sets bound host.
      *
      * @param boundHost the bound host
@@ -830,6 +942,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回绑定的地址。是某个网卡，还是全部地址。
+     *
      * Gets bound host
      *
      * @return bound host
@@ -839,6 +953,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 判断是否维持长连接。
+     *
      * Get KeepAlive
      *
      * @return 是否长连接
@@ -848,6 +964,8 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置是否维持长连接。
+     *
      * set KeepAlive
      *
      * @param keepAlive 是否长连接
@@ -858,6 +976,11 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
         return this;
     }
 
+    /**
+     * 为当前对象的相等性约定计算散列值，供基于散列的容器使用。
+     *
+     * @return 整型值
+     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -869,6 +992,12 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
         return result;
     }
 
+    /**
+     * 比较{@code host}、{@code port}、{@code protocol} 等成员以判断两个对象是否相等。
+     *
+     * @param obj {@code Object} 类型的 {@code obj}
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -901,6 +1030,11 @@ public class ServerConfig extends AbstractIdConfig implements Serializable {
         return true;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         return "ServerConfig [protocol=" + protocol + ", port=" + port + ", host=" + host + "]";

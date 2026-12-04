@@ -21,6 +21,7 @@ import com.alipay.sofa.rpc.config.ProviderConfig;
 import com.alipay.sofa.rpc.ext.Extension;
 
 /**
+ * 为 REST 协议装配服务引用或发布步骤，连接通用配置与 REST 实现。
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
  */

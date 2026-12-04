@@ -26,6 +26,9 @@ import javax.annotation.concurrent.ThreadSafe;
 import java.util.List;
 
 /**
+ * 根据请求上下文产生或缩小候选地址列表，返回结果供后续路由或负载均衡使用。
+ * 实现入口见{@link #recordRouterWay}、{@link #route}。
+ *
  * 路由器：从一堆Provider中筛选出一堆Provider
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

@@ -24,6 +24,8 @@ import com.alipay.sofa.rpc.transport.AbstractByteBuf;
 import java.util.Map;
 
 /**
+ * 定义对象编码与恢复的公共接口，协议适配层通过它传递请求或响应的内容。 具体处理见{@link #encode}。
+ *
  * 序列化器接口
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

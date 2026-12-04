@@ -19,16 +19,28 @@ package com.alipay.sofa.rpc.event;
 import com.alipay.sofa.rpc.config.ConsumerConfig;
 
 /**
+ * 记录服务订阅或发布发生时的配置，供进程内事件订阅者观察。
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
  */
 public class ConsumerSubEvent implements Event {
 
+    /** 当前服务引用的消费者配置。 */
     private ConsumerConfig consumerConfig;
 
+    /**
+     * 构造时保存当前服务引用的消费者配置。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     */
     public ConsumerSubEvent(ConsumerConfig consumerConfig) {
         this.consumerConfig = consumerConfig;
     }
 
+    /**
+     * 返回当前服务引用的消费者配置。
+     *
+     * @return {@code ConsumerConfig} 类型的返回结果
+     */
     public ConsumerConfig getConsumerConfig() {
         return consumerConfig;
     }

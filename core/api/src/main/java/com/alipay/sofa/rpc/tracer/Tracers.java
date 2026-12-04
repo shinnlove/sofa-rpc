@@ -26,6 +26,9 @@ import com.alipay.sofa.rpc.log.Logger;
 import com.alipay.sofa.rpc.log.LoggerFactory;
 
 /**
+ * 向调用主链提供追踪入口，使不同追踪实现能记录同一批 RPC 阶段。
+ * 具体处理见{@link #clientReceived}、{@link #serverSend}。
+ *
  * 包装工具类，自动判断是否启动Tracer。<br>
  * 
  * <pre>
@@ -79,6 +82,11 @@ public final class Tracers {
         }
     }
 
+    /**
+     * 返回Tracer实例，启动时初始化。
+     *
+     * @return {@code Tracer} 类型的返回结果
+     */
     public static Tracer getTracer() {
         return tracer;
     }

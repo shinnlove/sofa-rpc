@@ -23,6 +23,8 @@ import com.alipay.sofa.rpc.ext.ExtensionLoaderFactory;
 import com.alipay.sofa.rpc.log.LogCodes;
 
 /**
+ * 为一个消费引用选择地址持有器，供订阅更新和请求线程共享。
+ *
  * Factory of address holder.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

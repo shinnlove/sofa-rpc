@@ -21,6 +21,7 @@ import com.alipay.sofa.rpc.config.ProviderConfig;
 import com.alipay.sofa.rpc.ext.Extension;
 
 /**
+ * 为明文 HTTP/2 绑定服务配置与对应的启动流程。
  *
  * @author <a href="mailto:zhiyuan.lzy@antfin.com">zhiyuan.lzy</a>
  */

@@ -33,6 +33,7 @@ import java.io.IOException;
 import static com.alipay.sofa.rpc.common.RpcConstants.INTERNAL_KEY_PREFIX;
 
 /**
+ * 在 REST 请求或响应过滤阶段提取、传递或记录追踪信息。 具体处理见{@link #filter}。
  * @author <a href="mailto:zhiyuan.lzy@antfin.com">liangen</a>
  */
 @Provider

@@ -28,6 +28,8 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 
 /**
+ * 把 JDK 代理截获的业务 Method 和实参包装为 SofaRequest，再解开 SofaResponse 交回业务调用方。
+ *
  * JDK代理处理器，拦截请求变为invocation进行调用
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -45,6 +47,8 @@ public class JDKInvocationHandler implements InvocationHandler {
     private Invoker proxyInvoker;
 
     /**
+     * 构造时保存对外暴露的接口类型和承接后续调用的执行入口。
+     *
      * Instantiates a new Jdk invocation handler.
      *
      * @param proxyClass   the proxy class
@@ -55,6 +59,16 @@ public class JDKInvocationHandler implements InvocationHandler {
         this.proxyInvoker = proxyInvoker;
     }
 
+    /**
+     * 区分 Object 自带方法与业务接口方法。业务 Method 和实参交给 MessageBuilder，再通过 Invoker 执行并解开响应。
+     *
+     * @param proxy {@code Object} 类型的 {@code proxy}
+     * @param method 本地解析的反射方法
+     * @param paramValues 按方法声明顺序排列的实参
+     * @return {@code Object} 类型的返回结果
+     * @throws Throwable 执行该操作时向调用方传播的异常
+     * @see com.alipay.sofa.rpc.message.MessageBuilder#buildSofaRequest(Class, java.lang.reflect.Method, Class[], Object[])
+     */
     @Override
     public Object invoke(Object proxy, Method method, Object[] paramValues)
         throws Throwable {
@@ -87,6 +101,8 @@ public class JDKInvocationHandler implements InvocationHandler {
     }
 
     /**
+     * 返回对外暴露的接口类型。
+     *
      * Gets proxy class.
      *
      * @return the proxy class
@@ -96,6 +112,8 @@ public class JDKInvocationHandler implements InvocationHandler {
     }
 
     /**
+     * 返回承接后续调用的执行入口。
+     *
      * Gets proxy invoker.
      *
      * @return the proxy invoker

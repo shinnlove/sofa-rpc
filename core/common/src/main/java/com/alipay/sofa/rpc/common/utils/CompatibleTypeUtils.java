@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * 封装类型、类加载或反射访问细节，供配置、代理、参数与服务方法解析复用。 具体处理见{@link #convert}。
+ *
  * 兼容类型直接的转换
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

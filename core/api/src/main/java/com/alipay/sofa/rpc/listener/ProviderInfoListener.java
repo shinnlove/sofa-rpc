@@ -21,6 +21,9 @@ import com.alipay.sofa.rpc.client.ProviderGroup;
 import java.util.List;
 
 /**
+ * 向组件传递通道、消费者、提供方地址或配置的变化，具体回调由各实现定义。
+ * 具体处理见{@link #updateAllProviders}、{@link #updateProviders}。
+ *
  * Listener of provider info
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

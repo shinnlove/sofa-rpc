@@ -21,6 +21,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
+ * 集中处理本类负责的公共数据转换或资源操作，方法约定供多个框架模块共享。
+ * 具体处理见{@link #millisStrToDate}、{@link #strToLong}。
+ *
  * TODO 不要用 simpleDateFormat，有更快的
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.base;
 
 /**
+ * 定义组件的生命周期、引用计数或排序契约，具体操作由实现方提供。 具体处理见{@link #retain}、{@link #release}。
+ *
  * 可被引用计数的接口
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

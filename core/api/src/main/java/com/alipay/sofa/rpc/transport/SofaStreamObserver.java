@@ -17,17 +17,25 @@
 package com.alipay.sofa.rpc.transport;
 
 /**
+ * 为流式调用提供逐项接收、完成与失败回调。 实现入口见{@link #onError}、{@link #onNext}。
+ *
  * StreamHandler, works just like gRPC StreamObserver.
  */
 public interface SofaStreamObserver<T> {
 
     /**
+     * 接收流中下一项数据，交给当前观察者处理。
+     *
      * Sends a message, or defines the behavior when a message is received.
      * <p>This method should never be called after {@link SofaStreamObserver#onCompleted()} has been invoked.
+     *
+     * @param message {@code T} 类型的 {@code message}
      */
     void onNext(T message);
 
     /**
+     * 接收流已正常结束的通知。
+     *
      * Note: This method MUST be invoked after the transport is complete.
      * Failure to do so may result in unexpected errors.
      * <p>
@@ -36,6 +44,8 @@ public interface SofaStreamObserver<T> {
     void onCompleted();
 
     /**
+     * 接收流或异步调用的失败原因并交给当前的错误处理。
+     *
      * Signals an exception to terminate this stream, or defines the behavior when an error occurs.
      * <p></p>
      * Once this method is invoked by one side, it can't send more messages, and the corresponding method on the other side will be triggered.
@@ -43,6 +53,8 @@ public interface SofaStreamObserver<T> {
      * <p></p>
      * As a best practice, it is advised not to send any more information once this method is called.
      *
+     *
+     * @param throwable 导致操作失败的异常
      */
     void onError(Throwable throwable);
 }

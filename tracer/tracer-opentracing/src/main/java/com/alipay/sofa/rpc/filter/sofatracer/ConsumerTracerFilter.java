@@ -34,17 +34,35 @@ import com.alipay.sofa.rpc.module.SofaTracerModule;
 import com.alipay.sofa.rpc.tracer.sofatracer.log.tags.RpcSpanTags;
 
 /**
+ * 在模块初始化、事件订阅或过滤器阶段建立 RPC 调用与追踪系统的联系。
+ * 具体处理见{@link #invoke}、{@link #needToLoad}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">zhanggeng</a>
  */
 @Extension(value = "consumerTracer", order = -10000)
 @AutoActive(consumerSide = true)
 public class ConsumerTracerFilter extends Filter {
 
+    /**
+     * 根据当前服务配置判断本扩展是否应进入实际调用链。
+     *
+     * @param invoker 承接后续调用的执行入口
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.filter.Filter#needToLoad
+     */
     @Override
     public boolean needToLoad(FilterInvoker invoker) {
         return SofaTracerModule.isEnable();
     }
 
+    /**
+     * 通过{@code invoker.invoke} 转交后续调用。
+     *
+     * @param invoker 承接后续调用的执行入口
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.filter.Filter#invoke
+     */
     @Override
     public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) throws SofaRpcException {
 

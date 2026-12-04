@@ -19,6 +19,9 @@ package com.alipay.sofa.gen.triple;
 import com.alipay.sofa.gen.base.AbstractGenerator;
 import com.salesforce.jprotoc.ProtocPlugin;
 
+/**
+ * 根据 protobuf 服务和方法描述生成对应风格的 Triple 调用代码。
+ */
 public class SofaTripleGenerator extends AbstractGenerator {
 
     public static void main(String[] args) {
@@ -29,11 +32,22 @@ public class SofaTripleGenerator extends AbstractGenerator {
         }
     }
 
+    /**
+     * 返回生成类型名称使用的前缀或后缀。
+     *
+     * @return 文本值
+     * @see com.alipay.sofa.gen.base.AbstractGenerator#getClassPrefix
+     */
     @Override
     protected String getClassPrefix() {
         return "Sofa";
     }
 
+    /**
+     * 返回生成类型名称使用的前缀或后缀。
+     *
+     * @return 文本值
+     */
     protected String getClassSuffix() {
         return "Triple";
     }

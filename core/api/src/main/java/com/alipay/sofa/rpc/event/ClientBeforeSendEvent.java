@@ -19,18 +19,31 @@ package com.alipay.sofa.rpc.event;
 import com.alipay.sofa.rpc.core.request.SofaRequest;
 
 /**
+ * 携带客户端在类名所示调用阶段的现场，供事件订阅者提取链路与耗时信息。
+ *
  * ClientBeforeSendEvent
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class ClientBeforeSendEvent implements Event {
 
+    /** 待处理的请求。 */
     private final SofaRequest request;
 
+    /**
+     * 构造时保存待处理的请求。
+     *
+     * @param request 待处理的请求
+     */
     public ClientBeforeSendEvent(SofaRequest request) {
         this.request = request;
     }
 
+    /**
+     * 返回待处理的请求。
+     *
+     * @return RPC 请求
+     */
     public SofaRequest getRequest() {
         return request;
     }

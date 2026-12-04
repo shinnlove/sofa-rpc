@@ -20,6 +20,8 @@ import com.alipay.sofa.rpc.common.annotation.Unstable;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 约定服务端传输的配置和执行入口，供不同协议实现。 具体处理见{@link #start}、{@link #stop}。
+ *
  * ServerTransport SPI
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

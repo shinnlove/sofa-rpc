@@ -20,11 +20,13 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 
 /**
+ * 参与框架内的 JSON 对象映射，处理类型、字段选择、编码或解析错误。
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
  */
 public class TypeReference<T> {
 
+    /** 对象或消息的类型标识。 */
     private final Type type;
 
     protected TypeReference() {
@@ -32,6 +34,11 @@ public class TypeReference<T> {
         type = ((ParameterizedType) superClass).getActualTypeArguments()[0];
     }
 
+    /**
+     * 返回对象或消息的类型标识。
+     *
+     * @return {@code Type} 类型的返回结果
+     */
     public Type getType() {
         return type;
     }

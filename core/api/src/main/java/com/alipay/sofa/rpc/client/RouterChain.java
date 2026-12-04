@@ -40,6 +40,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
+ * 按实际配置的顺序执行路由器，将上一个路由器的候选列表交给下一个。
+ * 实现入口见{@link #buildConsumerChain}、{@link #buildLoader}。
+ *
  * Chain of routers
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -69,6 +72,11 @@ public class RouterChain {
      */
     private final static ExtensionLoader<Router>             EXTENSION_LOADER      = buildLoader();
 
+    /**
+     * 监听 Router 扩展元数据，预先识别可能对消费端自动生效的路由器。
+     *
+     * @return {@code ExtensionLoader<Router>} 类型的返回结果
+     */
     private static ExtensionLoader<Router> buildLoader() {
         ExtensionLoader<Router> extensionLoader = ExtensionLoaderFactory.getExtensionLoader(Router.class);
         extensionLoader.addListener(new ExtensionLoaderListener<Router>() {
@@ -100,6 +108,12 @@ public class RouterChain {
      */
     private final List<Router> routers;
 
+    /**
+     * 构造时以 {@code new LinkedList<Router>()} 初始化 {@code routers}。
+     *
+     * @param actualRouters 列表
+     * @param consumerBootstrap 持有本次服务引用及集群的启动器
+     */
     public RouterChain(List<Router> actualRouters, ConsumerBootstrap consumerBootstrap) {
         this.routers = new LinkedList<Router>();
         if (CommonUtils.isNotEmpty(actualRouters)) {
@@ -113,6 +127,8 @@ public class RouterChain {
     }
 
     /**
+     * 依次向各个路由器传递候选列表，一条路由的输出作为下一条路由的输入。
+     *
      * 筛选Provider
      *
      * @param request       本次调用（可以得到类名，方法名，方法参数，参数值等）
@@ -127,6 +143,8 @@ public class RouterChain {
     }
 
     /**
+     * 依据当前消费者配置组合自动路由和显式路由，形成一次请求按序执行的候选筛选链。
+     *
      * 构建Router链
      *
      * @param consumerBootstrap 服务端订阅者配置
@@ -209,6 +227,12 @@ public class RouterChain {
         return excludeKeys;
     }
 
+    /**
+     * 判断配置是否以前缀表达排除语义。
+     *
+     * @param excludeName 文本值
+     * @return 判断成立时返回 true
+     */
     private static boolean startsWithExcludePrefix(String excludeName) {
         char c = excludeName.charAt(0);
         return c == '-' || c == '!';

@@ -21,6 +21,9 @@ import com.alipay.sofa.rpc.dynamic.ConfigChangedEvent;
 import java.util.Map;
 
 /**
+ * 向组件传递通道、消费者、提供方地址或配置的变化，具体回调由各实现定义。
+ * 具体处理见{@link #process}、{@link #configChanged}。
+ *
  * Listener of config for registry.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

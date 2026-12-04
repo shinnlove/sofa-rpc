@@ -23,6 +23,8 @@ import io.grpc.Metadata.Key;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 维护 Triple 的元数据约定，并在进出站拦截阶段传递请求头、标记或上下文。
+ *
  * Created by zhanggeng on 2017/3/7.
  */
 public class TripleHeadKeys {
@@ -110,6 +112,12 @@ public class TripleHeadKeys {
                                                                                           .of("tri-traffic-type",
                                                                                               Metadata.ASCII_STRING_MARSHALLER);
 
+    /**
+     * 通过{@code keyMap.putIfAbsent} 仅在键尚未登记时写入。
+     *
+     * @param key 当前操作所用的键或值
+     * @return {@code Key<String>} 类型的返回结果
+     */
     public static Key<String> getKey(String key) {
         Key<String> headKey = keyMap.get(key);
         if (headKey == null) {

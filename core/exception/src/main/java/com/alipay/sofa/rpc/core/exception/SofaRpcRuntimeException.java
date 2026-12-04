@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.core.exception;
 
 /**
+ * 为调用路径提供可分类的错误表示，调用方据类型或错误码决定传播和重试。
+ *
  * SOFA RPC Runtime Exception, all rpc runtime exception will extends it
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -27,14 +29,30 @@ public class SofaRpcRuntimeException extends RuntimeException {
 
     }
 
+    /**
+     * 用传入的错误说明构造异常，供上层识别失败阶段。
+     *
+     * @param message 文本值
+     */
     public SofaRpcRuntimeException(String message) {
         super(message);
     }
 
+    /**
+     * 构造异常时保留底层失败原因，使上层可以回溯原调用。
+     *
+     * @param message 文本值
+     * @param cause 导致操作失败的异常
+     */
     public SofaRpcRuntimeException(String message, Throwable cause) {
         super(message, cause);
     }
 
+    /**
+     * 构造异常时保留底层失败原因，使上层可以回溯原调用。
+     *
+     * @param cause 导致操作失败的异常
+     */
     public SofaRpcRuntimeException(Throwable cause) {
         super(cause);
     }

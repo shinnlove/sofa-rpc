@@ -25,6 +25,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 
 /**
+ * 为 RPC 负载实现本类命名的压缩格式，发送端压缩与接收端解压必须配对。
+ * 具体处理见{@link #deCompress}、{@link #compress}。
+ *
  * bzip2 compressor, faster compression efficiency
  *
  * @author chengming
@@ -34,6 +37,13 @@ import java.io.ByteArrayOutputStream;
 @Extension(value = "bzip2", code = 3)
 public class Bzip2RpcCompressor implements Compressor {
 
+    /**
+     * 将输入负载按当前算法压缩，返回或写入编码后的数据。
+     *
+     * @param src 字节数组
+     * @return 字节数组
+     * @see com.alipay.sofa.rpc.codec.Compressor#compress
+     */
     @Override
     public byte[] compress(byte[] src) {
         if (null == src || 0 == src.length) {
@@ -53,6 +63,13 @@ public class Bzip2RpcCompressor implements Compressor {
         return out.toByteArray();
     }
 
+    /**
+     * 按当前格式还原压缩数据，供上层消息解码继续处理。
+     *
+     * @param src 字节数组
+     * @return 字节数组
+     * @see com.alipay.sofa.rpc.codec.Compressor#deCompress
+     */
     @Override
     public byte[] deCompress(byte[] src) {
         if (null == src || 0 == src.length) {

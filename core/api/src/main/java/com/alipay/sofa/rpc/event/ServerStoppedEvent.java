@@ -19,17 +19,29 @@ package com.alipay.sofa.rpc.event;
 import com.alipay.sofa.rpc.config.ServerConfig;
 
 /**
+ * 在对应的服务端处理阶段传递事件数据，供追踪和运行状态订阅者读取。
  *
  * @author <a href="mailto:lw111072@antfin.com">LiWei.Liangen</a>
  */
 public class ServerStoppedEvent implements Event {
 
+    /** 监听端点与执行器配置。 */
     private final ServerConfig serverConfig;
 
+    /**
+     * 构造时保存监听端点与执行器配置。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     */
     public ServerStoppedEvent(ServerConfig serverConfig) {
         this.serverConfig = serverConfig;
     }
 
+    /**
+     * 返回监听端点与执行器配置。
+     *
+     * @return {@code ServerConfig} 类型的返回结果
+     */
     public ServerConfig getServerConfig() {
         return serverConfig;
     }

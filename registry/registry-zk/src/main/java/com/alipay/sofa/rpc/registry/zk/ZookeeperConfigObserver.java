@@ -31,6 +31,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 将服务配置节点变化交给相应的配置监听器，使已运行的服务可响应新参数。
+ * 实现入口见{@link #updateConfigAll}、{@link #updateConfig}。
+ *
  * ZookeeperObserver for config node,subscribe interface level provider/consumer config.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -49,6 +52,8 @@ public class ZookeeperConfigObserver {
     private ConcurrentMap<AbstractInterfaceConfig, List<ConfigListener>> configListenerMap = new ConcurrentHashMap<AbstractInterfaceConfig, List<ConfigListener>>();
 
     /**
+     * 将配置监听器与所关注的服务或键关联。
+     *
      * Add config listener.
      *
      * @param config   the config
@@ -61,6 +66,8 @@ public class ZookeeperConfigObserver {
     }
 
     /**
+     * 委托 {@code configListenerMap.remove} 处理。
+     *
      * Remove config listener.
      *
      * @param config the config
@@ -168,6 +175,14 @@ public class ZookeeperConfigObserver {
         }
     }
 
+    /**
+     * 将最新变化交给对应配置下登记的监听器。
+     *
+     * @param config 当前对象使用的配置
+     * @param configPath 文本值
+     * @param data 待处理数据
+     * @param removeType 布尔值
+     */
     private void notifyListeners(AbstractInterfaceConfig config, String configPath, ChildData data, boolean removeType) {
         List<ConfigListener> configListeners = configListenerMap.get(config);
         if (CommonUtils.isNotEmpty(configListeners)) {

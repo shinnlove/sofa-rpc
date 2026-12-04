@@ -28,6 +28,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 按轮询顺序从候选实例中选取目标。
+ *
  * 负载均衡轮询算法，按方法级进行轮询，互不影响
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -46,6 +48,14 @@ public class RoundRobinLoadBalancer extends AbstractLoadBalancer {
         super(consumerBootstrap);
     }
 
+    /**
+     * 按服务调用所对应的轮询进度从候选列表取得实例。
+     *
+     * @param request 待处理的请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 本次选中的提供方信息
+     * @see com.alipay.sofa.rpc.client.AbstractLoadBalancer#doSelect
+     */
     @Override
     public ProviderInfo doSelect(SofaRequest request, List<ProviderInfo> providerInfos) {
         String key = getServiceKey(request); // 每个方法级自己轮询，互不影响

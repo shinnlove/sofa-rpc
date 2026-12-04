@@ -26,6 +26,8 @@ import com.alipay.sofa.rpc.core.response.SofaResponse;
 import com.alipay.sofa.rpc.ext.Extension;
 
 /**
+ * 适配消费者泛化调用的请求和返回值，衔接正常的过滤器链。
+ *
  * 客户端泛化调用处理filter
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -59,6 +61,15 @@ public class ConsumerGenericFilter extends Filter {
         return consumerConfig.isGeneric();
     }
 
+    /**
+     * 通过{@code invoker.invoke} 转交后续调用。
+     *
+     * @param invoker 承接后续调用的执行入口
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.filter.Filter#invoke
+     */
     @Override
     public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) throws SofaRpcException {
         try {

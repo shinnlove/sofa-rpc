@@ -20,10 +20,17 @@ import com.alipay.sofa.rpc.config.ProviderConfig;
 import com.alipay.sofa.rpc.config.ServerConfig;
 
 /**
+ * 把 HelloServiceImpl 交给 ProviderConfig，在一个 Bolt 端口上发布供示例客户端调用的接口。
+ *
  * Quick Start Server
  */
 public class QuickStartServer {
 
+    /**
+     * 将 HelloServiceImpl 及监听端口交给 ProviderConfig.export，建立直连示例的服务端。
+     *
+     * @param args 按声明顺序传入的参数
+     */
     public static void main(String[] args) {
         ServerConfig serverConfig = new ServerConfig()
             .setProtocol("bolt") // 设置一个协议，默认bolt

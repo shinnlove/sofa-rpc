@@ -25,6 +25,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 保存一次业务调用的服务标识、方法名、参数类型签名和参数值。两端各自持有本地 Method。
+ * 实现入口见{@link #addRequestProp}、{@link #addRequestProps}。
+ *
  * Based on RequestBase, add some extensional properties, such as requestProps
  * <p>
  * INFO: this object will create in every RPC request
@@ -36,17 +39,23 @@ public class SofaRequest extends RequestBase {
     private static final long   serialVersionUID = 7329530374415722876L;
 
     /**
+     * 调用的目标应用。
+     *
      * Target app name. If progress of 'AppA' want to call the progress which contains two apps('AppB1' and 'AppB2'),
      * You need specified the target app name here. such as 'AppB2'
      */
     private String              targetAppName;
 
     /**
+     * 请求携带的附加属性。
+     *
      * Extensional properties of request
      */
     private Map<String, Object> requestProps;
 
     /**
+     * 返回请求携带的附加属性。
+     *
      * Gets request prop.
      *
      * @param key the key
@@ -57,6 +66,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 通过{@code requestProps.put} 写入键值映射。
+     *
      * Add request prop.
      *
      * @param key   the key
@@ -73,6 +84,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 通过{@code requestProps.remove} 移除相应条目。
+     *
      * Remove request prop.
      *
      * @param key the key
@@ -102,6 +115,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 返回请求携带的附加属性。
+     *
      * Gets request props.
      *
      * @return the request props
@@ -111,6 +126,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 返回调用的目标应用。
+     *
      * Gets target app name.
      *
      * @return the target app name
@@ -120,6 +137,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 设置调用的目标应用。
+     *
      * Sets target app name.
      *
      * @param targetAppName the target app name
@@ -165,6 +184,8 @@ public class SofaRequest extends RequestBase {
     private transient Integer              timeout;
 
     /**
+     * 返回本进程持有的反射 Method；在 Bolt 接收端，该对象来自提供方发布时创建的方法索引。
+     *
      * Gets method.
      *
      * @return the method
@@ -174,6 +195,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 设置本地解析的反射方法。
+     *
      * Sets method.
      *
      * @param method the method
@@ -183,6 +206,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 返回序列化方式的标识。
+     *
      * Gets serialize type.
      *
      * @return the serialize type
@@ -192,6 +217,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 设置序列化方式的标识。
+     *
      * Sets serialize type.
      *
      * @param serializeType the serialize type
@@ -203,6 +230,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 返回同步、异步或单向等调用方式。
+     *
      * Gets invoke type.
      *
      * @return the invoke type
@@ -212,6 +241,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 设置同步、异步或单向等调用方式。
+     *
      * Sets invoke type.
      *
      * @param invokeType the invoke type
@@ -223,6 +254,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 返回业务接口名称。
+     *
      * Gets interface name.
      *
      * @return the interface name
@@ -232,6 +265,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 设置业务接口名称。
+     *
      * Sets interface name.
      *
      * @param interfaceName the interface name
@@ -241,6 +276,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 返回用户层服务回调类，调用级别（客户端使用）。
+     *
      * Gets sofa response callback.
      *
      * @return the sofa response callback
@@ -250,6 +287,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 设置用户层服务回调类，调用级别（客户端使用）。
+     *
      * Sets sofa response callback.
      *
      * @param sofaResponseCallback the sofa response callback
@@ -261,6 +300,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 返回此操作的超时设置。
+     *
      * Gets timeout.
      *
      * @return the timeout
@@ -270,6 +311,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 设置此操作的超时设置。
+     *
      * Sets timeout.
      *
      * @param timeout the timeout
@@ -281,6 +324,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 返回请求数据。
+     *
      * Gets data.
      *
      * @return the data
@@ -290,6 +335,8 @@ public class SofaRequest extends RequestBase {
     }
 
     /**
+     * 设置请求数据。
+     *
      * Sets data.
      *
      * @param data the data

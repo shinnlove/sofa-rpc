@@ -17,16 +17,29 @@
 package com.alipay.sofa.rpc.log.exception;
 
 /**
+ * 表示框架查找日志码或格式化消息失败。
+ *
  * 当日志格式化的时候抛出的异常
  *
  * @author <a href=mailto:hongwei.yhw@antfin.com>hongwei.yhw</a>
  */
 public class LogFormatException extends RuntimeException {
 
+    /**
+     * 用传入的错误说明构造异常，供上层识别失败阶段。
+     *
+     * @param code 文本值
+     */
     public LogFormatException(String code) {
         super("LogCode: " + code);
     }
 
+    /**
+     * 构造异常时保留底层失败原因，使上层可以回溯原调用。
+     *
+     * @param code 文本值
+     * @param t 调用或处理阶段的异常
+     */
     public LogFormatException(String code, Throwable t) {
         super("LogCode: " + code, t);
     }

@@ -25,6 +25,9 @@ import com.alipay.sofa.rpc.config.ProviderConfig;
 import com.alipay.sofa.rpc.config.ServerConfig;
 
 /**
+ * 通过 Mesh 适配器发布、订阅或选取地址，把控制面信息交给服务调用路径。
+ * 具体处理见{@link #convertProviderToProviderInfo}、{@link #buildMeshKey}。
+ *
  * Util method of mesh registry.
  *
  * @author <a href="mailto:zhiyuan.lzy@antfin.com">zhiyuan.lzy</a>

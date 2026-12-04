@@ -26,6 +26,8 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 为框架任务创建执行器，具体实现决定线程与任务的调度方式。
+ * 具体处理见{@link #buildNamePrefix}、{@link #createExecutor}。
  *
  * @author junyuan
  * @version VirtualThreadPoolFactory.java, v 0.1 2023年12月12日 11:11 junyuan Exp $
@@ -38,6 +40,14 @@ public class VirtualThreadPoolFactory implements SofaExecutorFactory {
      */
     private static final AtomicInteger POOL_COUNT = new AtomicInteger();
 
+    /**
+     * 根据当前服务或线程池配置构造任务执行器。
+     *
+     * @param namePrefix 文本值
+     * @param serverConfig 监听端点与执行器配置
+     * @return 执行器
+     * @see com.alipay.sofa.rpc.common.threadpool.SofaExecutorFactory#createExecutor
+     */
     @Override
     public Executor createExecutor(String namePrefix, ServerConfig serverConfig) {
         // virtual thread does not support any configs now
@@ -45,9 +55,11 @@ public class VirtualThreadPoolFactory implements SofaExecutorFactory {
     }
 
     /**
+     * 通过{@code POOL_COUNT.getAndIncrement} 领取原值后原子递增。
+     *
      * refine virtual thread name
      * SOFA-originInput-0-VT123
-     * @param namePrefix
+     * @param namePrefix 文本值
      * @return
      */
     private String buildNamePrefix(String namePrefix) {

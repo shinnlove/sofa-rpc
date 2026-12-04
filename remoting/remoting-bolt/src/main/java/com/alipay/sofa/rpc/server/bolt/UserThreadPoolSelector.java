@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.concurrent.Executor;
 
 /**
+ * 读取 Bolt 请求携带的服务信息，帮助服务端为已配置专用执行器的接口安排任务。
  * @author Even
  * @date 2025/7/22 20:16
  */
@@ -36,12 +37,25 @@ public class UserThreadPoolSelector implements UserProcessor.ExecutorSelector {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(UserThreadPoolSelector.class);
 
+    /** 执行本步骤任务的线程执行器。 */
     private final Executor      defaultExecutor;
 
+    /**
+     * 构造时保存执行本步骤任务的线程执行器。
+     *
+     * @param defaultExecutor 执行本步骤任务的线程执行器
+     */
     public UserThreadPoolSelector(Executor defaultExecutor) {
         this.defaultExecutor = defaultExecutor;
     }
 
+    /**
+     * 从请求类型及头部解析服务标识，寻找服务专用执行器，并按配置回落到共享业务执行器。
+     *
+     * @param requestClass 消息携带的业务类型名称
+     * @param requestHeader 协议头部元数据
+     * @return 执行器
+     */
     @Override
     public Executor select(String requestClass, Object requestHeader) {
         if (SofaRequest.class.getName().equals(requestClass) && requestHeader instanceof Map) {

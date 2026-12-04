@@ -38,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 在 Hessian 类型解析时管理类加载器选择，适配应用隔离或泛化调用场景。
  *
  * @author <a href="mailto:caojie.cj@antfin.com">CaoJie</a>
  */
@@ -47,6 +48,13 @@ public class GenericSingleClassLoaderSofaSerializerFactory extends SingleClassLo
 
     private static final ConcurrentMap<String, Deserializer> DESERIALIZER_MAP = new ConcurrentHashMap<String, Deserializer>();
 
+    /**
+     * 在单类加载器模式下选择泛化对象的专用序列化器，并保留普通类型的处理路径。
+     *
+     * @param cl 类型信息
+     * @return {@code Serializer} 类型的返回结果
+     * @throws HessianProtocolException 执行该操作时向调用方传播的异常
+     */
     @Override
     public Serializer getSerializer(Class cl) throws HessianProtocolException {
 
@@ -73,6 +81,14 @@ public class GenericSingleClassLoaderSofaSerializerFactory extends SingleClassLo
         return super.getSerializer(cl);
     }
 
+    /**
+     * 通过{@code DESERIALIZER_MAP.putIfAbsent} 仅在键尚未登记时写入。
+     *
+     * @param type 对象或消息的类型标识
+     * @return {@code Deserializer} 类型的返回结果
+     * @throws HessianProtocolException 执行该操作时向调用方传播的异常
+     * @see com.alipay.sofa.rpc.codec.sofahessian.SingleClassLoaderSofaSerializerFactory#getDeserializer
+     */
     @Override
     public Deserializer getDeserializer(String type) throws HessianProtocolException {
 

@@ -19,6 +19,9 @@ package com.alipay.sofa.rpc.transport;
 import com.alipay.sofa.rpc.base.Destroyable;
 
 /**
+ * 在消费者侧描述、持有或操作传输，使上层能用统一契约向所选实例发送请求。
+ * 具体处理见{@link #removeClientTransport}、{@link #size}。
+ *
  * Holder of client transport
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

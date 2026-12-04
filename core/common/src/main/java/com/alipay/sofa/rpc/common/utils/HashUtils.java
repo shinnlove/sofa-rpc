@@ -23,6 +23,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /**
+ * 集中处理本类负责的公共数据转换或资源操作，方法约定供多个框架模块共享。 具体处理见{@link #messageDigest}。
  * @author bystander
  * @version $Id: HashUtils.java, v 0.1 2018年12月10日 19:47 bystander Exp $
  */

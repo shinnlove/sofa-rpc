@@ -31,6 +31,8 @@ import javax.annotation.concurrent.ThreadSafe;
 import java.util.Map;
 
 /**
+ * 代表过滤器链中的一个执行位置，将配置和调用行为绑定在一起。
+ *
  * <p>过滤器包装的Invoker对象，主要是隔离了filter和service的关系，这样的话filter也可以是单例</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -89,6 +91,14 @@ public class FilterInvoker implements Invoker {
         }
     }
 
+    /**
+     * 通过{@code invoker.invoke} 转交后续调用，通过{@code nextFilter.invoke} 转交后续调用。
+     *
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.invoke.Invoker#invoke
+     */
     @Override
     public SofaResponse invoke(SofaRequest request) throws SofaRpcException {
         if (nextFilter == null && invoker == null) {
@@ -210,6 +220,8 @@ public class FilterInvoker implements Invoker {
     }
 
     /**
+     * 依据接口方法信息构造查找键，供配置、缓存或分发查询复用。
+     *
      * Buildmkey string.
      *
      * @param methodName the method name

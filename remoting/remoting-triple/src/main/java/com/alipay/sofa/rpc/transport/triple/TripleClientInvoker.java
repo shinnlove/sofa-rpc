@@ -68,6 +68,9 @@ import static com.alipay.sofa.rpc.utils.SofaProtoUtils.checkIfUseGeneric;
 import static io.grpc.MethodDescriptor.generateFullMethodName;
 
 /**
+ * 适配 Triple 客户端的调用或通道生命周期，在 RPC 请求与 gRPC 通道之间传递数据。
+ * 具体处理见{@link #asyncInvoke}、{@link #processSuccess}。
+ *
  * Invoker for Grpc
  *
  * @author LiangEn.LiWei; Yanqiang Oliver Luan (neokidd)
@@ -78,17 +81,23 @@ public class TripleClientInvoker implements TripleInvoker {
 
     private final static String DEFAULT_SERIALIZATION = SERIALIZE_HESSIAN2;
 
+    /** 承载数据读写的底层通道。 */
     protected Channel channel;
 
+    /** 当前服务引用的消费者配置。 */
     protected ConsumerConfig consumerConfig;
 
+    /** 候选或已经选中的提供方实例。 */
     protected ProviderInfo providerInfo;
 
     protected Method sofaStub;
 
     protected boolean useGeneric;
 
+    /** 对象与传输字节之间的序列化器或其标识。 */
     private Serializer serializer;
+
+    /** 编码请求与响应使用的序列化格式。 */
     private String     serialization;
 
     private final Map<String, Method> methodMap = new ConcurrentHashMap<>();
@@ -99,6 +108,13 @@ public class TripleClientInvoker implements TripleInvoker {
      */
     private Map<String, String> methodCallType;
 
+    /**
+     * 构造时保存承载数据读写的底层通道和当前服务引用的消费者配置。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @param channel 承载数据读写的底层通道
+     */
     public TripleClientInvoker(ConsumerConfig consumerConfig, ProviderInfo providerInfo, Channel channel) {
         this.channel = channel;
         this.consumerConfig = consumerConfig;
@@ -119,6 +135,11 @@ public class TripleClientInvoker implements TripleInvoker {
         }
     }
 
+    /**
+     * 预先保存这个服务引用在各次调用之间可以复用的请求信息。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     */
     private void cacheCommonData(ConsumerConfig consumerConfig) {
         String serialization = consumerConfig.getSerialization();
         if (StringUtils.isBlank(serialization)) {
@@ -128,10 +149,24 @@ public class TripleClientInvoker implements TripleInvoker {
         this.serializer = SerializerFactory.getSerializer(serialization);
     }
 
+    /**
+     * 返回缺省序列化格式或其实现。
+     *
+     * @return 文本值
+     */
     protected String getDefaultSerialization() {
         return DEFAULT_SERIALIZATION;
     }
 
+    /**
+     * 相关处理见{@link #stubCall}、{@link #genericUnaryCall}。
+     *
+     * @param sofaRequest RPC 请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws Exception 执行该操作时向调用方传播的异常
+     * @see com.alipay.sofa.rpc.transport.triple.TripleInvoker#invoke
+     */
     @Override
     public SofaResponse invoke(SofaRequest sofaRequest, int timeout)
             throws Exception {
@@ -155,6 +190,14 @@ public class TripleClientInvoker implements TripleInvoker {
         }
     }
 
+    /**
+     * 将处理交给{@link #buildCustomCallOptions}。
+     *
+     * @param sofaRequest RPC 请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     private SofaResponse stubCall(SofaRequest sofaRequest, int timeout) throws Exception {
         SofaResponse sofaResponse = new SofaResponse();
         Object stub = sofaStub.invoke(null, channel, buildCustomCallOptions(sofaRequest, timeout),
@@ -165,6 +208,13 @@ public class TripleClientInvoker implements TripleInvoker {
         return sofaResponse;
     }
 
+    /**
+     * 将处理交给{@link #buildCustomCallOptions}。
+     *
+     * @param sofaRequest RPC 请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     private SofaResponse genericUnaryCall(SofaRequest sofaRequest, int timeout) {
         MethodDescriptor methodDescriptor = getMethodDescriptor(sofaRequest);
         Request request = SofaProtoUtils.buildRequest(sofaRequest.getMethodArgSigs(), sofaRequest.getMethodArgs(), serialization, serializer, 0);
@@ -184,6 +234,13 @@ public class TripleClientInvoker implements TripleInvoker {
         return sofaResponse;
     }
 
+    /**
+     * 相关处理见{@link #buildCustomCallOptions}、{@link #rebuildTrueRequestArgSigs}。
+     *
+     * @param sofaRequest RPC 请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     private SofaResponse genericBinaryStreamCall(SofaRequest sofaRequest, int timeout) {
         SofaStreamObserver sofaStreamObserver = (SofaStreamObserver) sofaRequest.getMethodArgs()[0];
 
@@ -238,10 +295,24 @@ public class TripleClientInvoker implements TripleInvoker {
         return sofaResponse;
     }
 
+    /**
+     * 将处理交给{@link #genericBinaryStreamCall}。
+     *
+     * @param sofaRequest RPC 请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     private SofaResponse genericClientStreamCall(SofaRequest sofaRequest, int timeout) {
         return genericBinaryStreamCall(sofaRequest, timeout);
     }
 
+    /**
+     * 将处理交给{@link #buildCustomCallOptions}。
+     *
+     * @param sofaRequest RPC 请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     private SofaResponse genericServerStreamCall(SofaRequest sofaRequest, int timeout) {
         SofaStreamObserver sofaStreamObserver = (SofaStreamObserver) sofaRequest.getMethodArgs()[sofaRequest.getMethodArgs().length - 1];
 
@@ -275,6 +346,15 @@ public class TripleClientInvoker implements TripleInvoker {
         return classes;
     }
 
+    /**
+     * 相关处理见{@link #buildCustomCallOptions}、{@link #processSuccess}。
+     *
+     * @param sofaRequest RPC 请求
+     * @param timeout 此操作的超时设置
+     * @return {@code ResponseFuture} 类型的返回结果
+     * @throws Exception 执行该操作时向调用方传播的异常
+     * @see com.alipay.sofa.rpc.transport.triple.TripleInvoker#asyncInvoke
+     */
     @Override
     public ResponseFuture asyncInvoke(SofaRequest sofaRequest, int timeout) throws Exception {
         SofaResponseCallback sofaResponseCallback = sofaRequest.getSofaResponseCallback();
@@ -342,6 +422,17 @@ public class TripleClientInvoker implements TripleInvoker {
         return future;
     }
 
+    /**
+     * 相关处理见{@link #pickupBaggage}、{@link #recordClientElapseTime}。
+     *
+     * @param needDecode 布尔值
+     * @param context {@code RpcInternalContext} 类型的 {@code context}
+     * @param sofaRequest RPC 请求
+     * @param o {@code Object} 类型的 {@code o}
+     * @param sofaResponseCallback {@code SofaResponseCallback} 类型的 {@code sofaResponseCallback}
+     * @param future 等待本次异步操作结果的凭据
+     * @param classLoader 解析类型使用的类加载器
+     */
     private void processSuccess(boolean needDecode, RpcInternalContext context, SofaRequest sofaRequest, Object o, SofaResponseCallback sofaResponseCallback, TripleResponseFuture future, ClassLoader classLoader) {
         ClassLoader oldCl = Thread.currentThread().getContextClassLoader();
         try {
@@ -394,6 +485,16 @@ public class TripleClientInvoker implements TripleInvoker {
         }
     }
 
+    /**
+     * 将处理交给{@link #recordClientElapseTime}。
+     *
+     * @param context {@code RpcInternalContext} 类型的 {@code context}
+     * @param sofaRequest RPC 请求
+     * @param throwable 导致操作失败的异常
+     * @param sofaResponseCallback {@code SofaResponseCallback} 类型的 {@code sofaResponseCallback}
+     * @param future 等待本次异步操作结果的凭据
+     * @param classLoader 解析类型使用的类加载器
+     */
     private void processError(RpcInternalContext context, SofaRequest sofaRequest, Throwable throwable, SofaResponseCallback sofaResponseCallback, TripleResponseFuture future, ClassLoader classLoader) {
         ClassLoader oldCl = Thread.currentThread().getContextClassLoader();
         try {
@@ -434,6 +535,11 @@ public class TripleClientInvoker implements TripleInvoker {
         }
     }
 
+    /**
+     * 记录客户端调用阶段消耗的时间，供后续诊断或追踪读取。
+     *
+     * @param context {@code RpcInternalContext} 类型的 {@code context}
+     */
     protected void recordClientElapseTime(RpcInternalContext context) {
         if (context != null) {
             Long startTime = (Long) context.removeAttachment(RpcConstants.INTERNAL_KEY_CLIENT_SEND_TIME);
@@ -443,6 +549,12 @@ public class TripleClientInvoker implements TripleInvoker {
         }
     }
 
+    /**
+     * 从调用上下文提取随请求传播的数据。
+     *
+     * @param context {@code RpcInternalContext} 类型的 {@code context}
+     * @param response 本次调用的响应
+     */
     protected void pickupBaggage(RpcInternalContext context, SofaResponse response) {
         if (RpcInvokeContext.isBaggageEnable()) {
             RpcInvokeContext old = null;

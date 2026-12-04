@@ -31,6 +31,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 按复用策略从底层 Bolt 客户端管理的连接中取得传输通道。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 class ReuseBoltClientConnectionManager extends BoltClientConnectionManager {
@@ -53,6 +54,11 @@ class ReuseBoltClientConnectionManager extends BoltClientConnectionManager {
     @VisibleForTesting
     final ConcurrentMap<Connection, AtomicInteger>         connectionRefCounter = new ConcurrentHashMap<Connection, AtomicInteger>();
 
+    /**
+     * 将{@code addHook} 传给父类，沿用父类的初始化流程。
+     *
+     * @param addHook 布尔值
+     */
     public ReuseBoltClientConnectionManager(boolean addHook) {
         super(addHook);
     }

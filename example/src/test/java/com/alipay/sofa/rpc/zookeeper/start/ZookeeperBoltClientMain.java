@@ -26,6 +26,7 @@ import com.alipay.sofa.rpc.test.EchoService;
 import com.alipay.sofa.rpc.test.HelloService;
 
 /**
+ * 按接口订阅 ZooKeeper，分别拿到 HelloService 和 EchoService 的代理，适合与直连示例对读。
  * <p></p>
  * <p>
  *
@@ -39,6 +40,12 @@ public class ZookeeperBoltClientMain {
      */
     private final static Logger LOGGER = LoggerFactory.getLogger(ZookeeperBoltClientMain.class);
 
+    /**
+     * 以 ZooKeeper 作为发现来源分别引用两个接口，再通过获得的代理发出请求。
+     *
+     * @param args 按声明顺序传入的参数
+     * @throws InterruptedException 等待过程中线程被中断
+     */
     public static void main(String[] args) throws InterruptedException {
 
         /**

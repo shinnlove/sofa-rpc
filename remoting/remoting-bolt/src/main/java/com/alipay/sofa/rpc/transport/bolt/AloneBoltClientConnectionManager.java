@@ -25,14 +25,25 @@ import com.alipay.sofa.rpc.log.LogCodes;
 import com.alipay.sofa.rpc.transport.ClientTransportConfig;
 
 /**
+ * 按独立连接策略管理当前传输的 Bolt 通道，控制其创建和释放。
  * @author <a href="mailto:zhiyuan.lzy@antfin.com">zhiyuan.lzy</a>
  */
 class AloneBoltClientConnectionManager extends BoltClientConnectionManager {
 
+    /**
+     * 将{@code addHook} 传给父类，沿用父类的初始化流程。
+     *
+     * @param addHook 布尔值
+     */
     public AloneBoltClientConnectionManager(boolean addHook) {
         super(addHook);
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @see com.alipay.sofa.rpc.transport.bolt.BoltClientConnectionManager#checkLeak
+     */
     @Override
     protected void checkLeak() {
         //do not check

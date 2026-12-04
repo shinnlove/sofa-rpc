@@ -43,6 +43,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 集中处理注册中心路径、URL 与框架配置之间的映射，使服务端写入和消费端读取使用相同格式。
+ * 实现入口见{@link #convertOverrideToAttribute}、{@link #convertOverrideToAttributes}。
+ *
  * Helper for ZookeeperRegistry
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -50,9 +53,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ZookeeperRegistryHelper extends RegistryUtils {
 
     /**
+     * 将处理交给{@link #convertUrlToProvider}。
+     *
      * Convert url to provider list.
      *
-     * @param providerPath
+     * @param providerPath 文本值
      * @param currentData  the current data
      * @return the list
      * @throws UnsupportedEncodingException decode exception
@@ -82,6 +87,8 @@ public class ZookeeperRegistryHelper extends RegistryUtils {
     }
 
     /**
+     * 将处理交给{@link #convertConfigToAttribute}。
+     *
      * Convert child data to attribute list.
      *
      * @param configPath  the config path
@@ -118,6 +125,8 @@ public class ZookeeperRegistryHelper extends RegistryUtils {
     }
 
     /**
+     * 将处理交给{@link #convertConfigToAttribute}。
+     *
      * Convert child data to attribute list.
      *
      * @param config       the interface config
@@ -150,6 +159,8 @@ public class ZookeeperRegistryHelper extends RegistryUtils {
     }
 
     /**
+     * 通过{@code attribute.put} 写入键值映射。
+     *
      * Convert child data to attribute.
      *
      * @param overridePath    the override path

@@ -47,6 +47,8 @@ import static com.alipay.sofa.rpc.registry.consul.ConsulConstants.WATCH_TIMEOUT_
 import static com.alipay.sofa.rpc.registry.consul.ConsulConstants.TOKEN_KEY;
 
 /**
+ * 服务于 Consul 注册适配，组织客户端参数、实例表示或健康实例监听。
+ *
  * All configurations of the consul registry
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>
@@ -74,10 +76,20 @@ public class ConsulRegistryProperties {
         return getInt(LOOKUP_INTERVAL_KEY, DEFAULT_LOOKUP_INTERVAL);
     }
 
+    /**
+     * 返回监听操作的超时设置。
+     *
+     * @return 整型值
+     */
     public int getWatchTimeout() {
         return getInt(WATCH_TIMEOUT_KEY, DEFAULT_WATCH_TIMEOUT);
     }
 
+    /**
+     * 将处理交给{@link #get}。
+     *
+     * @return {@code HealthCheckType} 类型的返回结果
+     */
     public HealthCheckType getHealthCheckType() {
         return get(HEALTH_CHECK_TYPE_KEY, s -> HealthCheckType.valueOf(s.toUpperCase()), DEFAULT_HEALTH_CHECK_TYPE);
     }
@@ -122,6 +134,13 @@ public class ConsulRegistryProperties {
         return get(key, Integer::parseInt, defaultValue);
     }
 
+    /**
+     * 将处理交给{@link #get}。
+     *
+     * @param key 当前操作所用的键或值
+     * @param defaultValue 文本值
+     * @return 文本值
+     */
     private String getString(String key, String defaultValue) {
         return get(key, Function.identity(), defaultValue);
     }

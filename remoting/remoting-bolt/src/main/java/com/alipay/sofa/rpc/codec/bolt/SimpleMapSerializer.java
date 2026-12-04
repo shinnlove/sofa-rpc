@@ -30,6 +30,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 对 Bolt 头部使用的键值对做字节编码和还原。 实现入口见{@link #encode}、{@link #decode}。
+ *
  * Common serializer of map (this generally refers to header).
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

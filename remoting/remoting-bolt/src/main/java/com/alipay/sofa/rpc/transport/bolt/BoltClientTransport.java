@@ -66,6 +66,9 @@ import java.net.InetSocketAddress;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * SOFARPC 到 SOFABolt 的客户端边界，把 SofaRequest、调用上下文和超时交给共享的 RpcClient。
+ * 实现入口见{@link #convertToRpcException}、{@link #doInvokeAsync}。
+ *
  * 注意，bolt的实现只支持长连接共享模式。
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -78,6 +81,8 @@ public class BoltClientTransport extends ClientTransport {
      */
     private static final Logger                  LOGGER            = LoggerFactory.getLogger(BoltClientTransport.class);
     /**
+     * SOFARPC 的多个 Bolt 传输实例共用的底层 RpcClient。
+     *
      * Bolt rpc client
      */
     protected static final RpcClient             RPC_CLIENT        = new RpcClient();
@@ -86,6 +91,8 @@ public class BoltClientTransport extends ClientTransport {
                                                                        RpcOptions.TRANSPORT_CONNECTION_REUSE, true);
 
     /**
+     * 负责取得和维护通道的连接管理器。
+     *
      * Connection manager for reuse connection
      *
      * @since 5.4.0
@@ -124,6 +131,8 @@ public class BoltClientTransport extends ClientTransport {
     }
 
     /**
+     * 向 {@code boltUrl} 写入连接或调用的超时设置，单位为毫秒、目标连接池期望的连接数、是否预热目标连接池。
+     *
      * For convert provider to bolt url.
      *
      * @param transportConfig ClientTransportConfig
@@ -151,11 +160,21 @@ public class BoltClientTransport extends ClientTransport {
         return boltUrl;
     }
 
+    /**
+     * 委托当前连接管理策略为目标 Url 建立或取得可用连接。
+     *
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#connect
+     */
     @Override
     public void connect() {
         fetchConnection();
     }
 
+    /**
+     * 通过当前管理策略释放目标连接关联的资源。
+     *
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#disconnect
+     */
     @Override
     public void disconnect() {
         try {
@@ -172,26 +191,59 @@ public class BoltClientTransport extends ClientTransport {
         disconnect();
     }
 
+    /**
+     * 检查本组件当前是否有能力受理或发送调用。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return connectionManager.isConnectionFine(RPC_CLIENT, transportConfig, url);
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param channel 承载数据读写的底层通道
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#setChannel
+     */
     @Override
     public void setChannel(AbstractChannel channel) {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @return {@code AbstractChannel} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#getChannel
+     */
     @Override
     public AbstractChannel getChannel() {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 返回当前传输正在处理的请求数量。
+     *
+     * @return 整型值
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#currentRequests
+     */
     @Override
     public int currentRequests() {
         return currentRequests.get();
     }
 
+    /**
+     * 启动发送后交出异步结果，等待与完成由后续的 Future 或回调承担。
+     *
+     * @param request 待处理的请求
+     * @param timeout 此操作的超时设置
+     * @return {@code ResponseFuture} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#asyncSend
+     */
     @Override
     public ResponseFuture asyncSend(SofaRequest request, int timeout) throws SofaRpcException {
         checkConnection();
@@ -209,6 +261,8 @@ public class BoltClientTransport extends ClientTransport {
     }
 
     /**
+     * 根据本次请求的异步方式适配 Bolt 回调及上层 Future。
+     *
      * 异步调用
      *
      * @param request       请求对象
@@ -218,6 +272,7 @@ public class BoltClientTransport extends ClientTransport {
      * @throws RemotingException    远程调用异常
      * @throws InterruptedException 中断异常
      * @since 5.2.0
+     * @return {@code ResponseFuture} 类型的返回结果
      */
     protected ResponseFuture doInvokeAsync(SofaRequest request, RpcInternalContext rpcContext,
                                            InvokeContext invokeContext, int timeoutMillis)
@@ -244,6 +299,15 @@ public class BoltClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 建立 Bolt 的 InvokeContext，维护在途计数与发送事件，通过同步入口取得 SofaResponse 并转换底层异常。
+     *
+     * @param request 待处理的请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#syncSend
+     */
     @Override
     public SofaResponse syncSend(SofaRequest request, int timeout) throws SofaRpcException {
         checkConnection();
@@ -268,6 +332,8 @@ public class BoltClientTransport extends ClientTransport {
     }
 
     /**
+     * 把目标 Url、SofaRequest、调用上下文与毫秒超时交给 Bolt RpcClient，这是两个仓库之间的同步调用接点。
+     *
      * 同步调用
      *
      * @param request       请求对象
@@ -277,12 +343,21 @@ public class BoltClientTransport extends ClientTransport {
      * @throws RemotingException    远程调用异常
      * @throws InterruptedException 中断异常
      * @since 5.2.0
+     * @see com.alipay.remoting.rpc.RpcClient#invokeSync(com.alipay.remoting.Url,Object,com.alipay.remoting.InvokeContext,int)
      */
     protected SofaResponse doInvokeSync(SofaRequest request, InvokeContext invokeContext, int timeoutMillis)
         throws RemotingException, InterruptedException {
         return (SofaResponse) RPC_CLIENT.invokeSync(url, request, invokeContext, timeoutMillis);
     }
 
+    /**
+     * 以单向模式提交请求，调用端无需等待业务响应。
+     *
+     * @param request 待处理的请求
+     * @param timeout 此操作的超时设置
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#oneWaySend
+     */
     @Override
     public void oneWaySend(SofaRequest request, int timeout) throws SofaRpcException {
         checkConnection();
@@ -320,6 +395,8 @@ public class BoltClientTransport extends ClientTransport {
     }
 
     /**
+     * 把 Bolt 报告的超时、过载或通信错误映射为 SOFARPC 错误类型，供集群决定传播还是重试。
+     *
      * 转换调用出现的异常为RPC异常
      *
      * @param e 异常
@@ -369,6 +446,12 @@ public class BoltClientTransport extends ClientTransport {
         return exception;
     }
 
+    /**
+     * 将本次请求的序列化等选项写进 Bolt 本地上下文，以便后续编码和发送读取。
+     *
+     * @param request 待处理的请求
+     * @return 调用上下文
+     */
     protected InvokeContext createInvokeContext(SofaRequest request) {
         InvokeContext invokeContext = new InvokeContext();
         invokeContext.put(InvokeContext.BOLT_CUSTOM_SERIALIZER, request.getSerializeType());
@@ -414,28 +497,57 @@ public class BoltClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param response 本次调用的响应
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#receiveRpcResponse
+     */
     @Override
     public void receiveRpcResponse(SofaResponse response) {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#handleRpcRequest
+     */
     @Override
     public void handleRpcRequest(SofaRequest request) {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 将处理交给{@link #fetchConnection}。
+     *
+     * @return {@code InetSocketAddress} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#remoteAddress
+     */
     @Override
     public InetSocketAddress remoteAddress() {
         Connection connection = fetchConnection();
         return connection == null ? null : connection.getRemoteAddress();
     }
 
+    /**
+     * 将处理交给{@link #fetchConnection}。
+     *
+     * @return {@code InetSocketAddress} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#localAddress
+     */
     @Override
     public InetSocketAddress localAddress() {
         Connection connection = fetchConnection();
         return connection == null ? null : connection.getLocalAddress();
     }
 
+    /**
+     * 在执行传输操作前检查 Bolt 到目标的连接状态，无法使用时报告 RPC 异常。
+     *
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     */
     protected void checkConnection() throws SofaRpcException {
 
         Connection connection = fetchConnection();
@@ -447,6 +559,14 @@ public class BoltClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 只在来源上下文含有对应值时，才将信息复制到目的上下文。
+     *
+     * @param invokeContext 随本次调用传递的本地参数及阶段信息
+     * @param oldKey 文本值
+     * @param context {@code RpcInternalContext} 类型的 {@code context}
+     * @param key 当前操作所用的键或值
+     */
     protected void putToContextIfNotNull(InvokeContext invokeContext, String oldKey,
                                          RpcInternalContext context, String key) {
         Object value = invokeContext.get(oldKey);
@@ -455,6 +575,11 @@ public class BoltClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 将当前传输阶段取得的信息带入 RPC 调用上下文。
+     *
+     * @param invokeContext 随本次调用传递的本地参数及阶段信息
+     */
     private void putToContext(InvokeContext invokeContext) {
         // R2: Connection time
         Long connStartTime = invokeContext.get(InvokeContext.CLIENT_CONN_CREATE_START_IN_NANO);
@@ -465,6 +590,11 @@ public class BoltClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 按目标或上下文定位连接，后续发送使用返回的通道。 具体操作委托给 {@code connectionManager}。
+     *
+     * @return 所取得的传输连接
+     */
     public Connection fetchConnection() {
         return connectionManager.getConnection(RPC_CLIENT, transportConfig, url);
     }

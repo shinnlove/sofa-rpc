@@ -49,6 +49,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
 /**
+ * 将 RPC 的运行数据转为指标记录，供监控系统采集。 具体处理见{@link #bindTo}、{@link #close}。
  * @author hujia
  * @date 2020/3/2
  */
@@ -68,10 +69,12 @@ public class SofaRpcMetrics extends Subscriber implements MeterBinder, AutoClose
     private final Function<Tags, Timer> serverFail = tags -> Timer.builder("sofa.server.fail")
         .tags(tags)
         .register(initialed.get());
+    /** 对应消息的数据大小。 */
     private final Function<Tags, DistributionSummary> requestSize = tags -> DistributionSummary.builder("sofa.request.size")
         .tags(tags)
         .baseUnit(BaseUnits.BYTES)
         .register(initialed.get());
+    /** 对应消息的数据大小。 */
     private final Function<Tags, DistributionSummary> responseSize = tags -> DistributionSummary.builder("sofa.response.size")
         .tags(tags)
         .baseUnit(BaseUnits.BYTES)
@@ -81,18 +84,33 @@ public class SofaRpcMetrics extends Subscriber implements MeterBinder, AutoClose
 
     private final Tags common;
 
+    /** 监听端点与执行器配置。 */
     private final AtomicReference<ServerConfig> serverConfig = new AtomicReference<>();
+    /** 执行本步骤任务的线程执行器。 */
     private final AtomicReference<ThreadPoolExecutor> executor = new AtomicReference<>();
 
+    /**
+     * 使用{@code Collections.emptyList()} 调用本类的另一构造入口，沿用相同的初始化流程。
+     */
     public SofaRpcMetrics() {
         this(Collections.emptyList());
     }
 
+    /**
+     * 构造时以 {@code Tags.of(common)} 初始化 {@code common}。
+     *
+     * @param common {@code Iterable} 类型的 {@code common}
+     */
     public SofaRpcMetrics(Iterable<Tag> common) {
         this.common = Tags.of(common);
         register();
     }
 
+    /**
+     * 把客户端和服务端 RPC 指标注册到传入的 MeterRegistry，使采集端可以按指标名和标签读取。
+     *
+     * @param registry {@code MeterRegistry} 类型的 {@code registry}
+     */
     @Override
     public void bindTo(MeterRegistry registry) {
         Gauge.builder("sofa.threadpool.config.core", () -> Optional.of(serverConfig)
@@ -148,6 +166,9 @@ public class SofaRpcMetrics extends Subscriber implements MeterBinder, AutoClose
         initialed.set(registry);
     }
 
+    /**
+     * 通过{@code EventBus.register} 登记对象。
+     */
     private void register() {
         EventBus.register(ClientEndInvokeEvent.class, this);
         EventBus.register(ServerSendEvent.class, this);
@@ -222,10 +243,20 @@ public class SofaRpcMetrics extends Subscriber implements MeterBinder, AutoClose
         executor.set(null);
     }
 
+    /**
+     * 委托 {@code provider.increment} 处理。
+     *
+     * @param event 当前通知事件
+     */
     private void onEvent(ProviderPubEvent event) {
         provider.increment();
     }
 
+    /**
+     * 委托 {@code consumer.increment} 处理。
+     *
+     * @param event 当前通知事件
+     */
     private void onEvent(ConsumerSubEvent event) {
         consumer.increment();
     }
@@ -263,10 +294,19 @@ public class SofaRpcMetrics extends Subscriber implements MeterBinder, AutoClose
 
     private static class InvokeMeta {
 
+        /** 待处理的请求。 */
         private final SofaRequest request;
+        /** 本次调用的响应。 */
         private final SofaResponse response;
         private final Duration elapsed;
 
+        /**
+         * 构造时保存待处理的请求和本次调用的响应。
+         *
+         * @param request 待处理的请求
+         * @param response 本次调用的响应
+         * @param elapsed 长整型值
+         */
         private InvokeMeta(SofaRequest request, SofaResponse response, long elapsed) {
             this.request = request;
             this.response = response;
@@ -310,6 +350,12 @@ public class SofaRpcMetrics extends Subscriber implements MeterBinder, AutoClose
                 && (!(response.getAppResponse() instanceof Throwable));
         }
 
+        /**
+         * 相关处理见{@link #app}、{@link #service}。
+         *
+         * @param common {@code Iterable} 类型的 {@code common}
+         * @return {@code Tags} 类型的返回结果
+         */
         public Tags tags(Iterable<Tag> common) {
             return Tags.of(common).and(
                 Tag.of("app", app()),

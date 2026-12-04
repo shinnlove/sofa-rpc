@@ -22,11 +22,19 @@ import com.alipay.sofa.rpc.tracer.sofatracer.log.tags.RpcSpanTags;
 import java.io.IOException;
 
 /**
+ * 从客户端或服务端的追踪记录提取字段，按跟踪日志格式编码。 具体处理见{@link #encode}。
  * @author Even
  * @date 2025/3/19 19:33
  */
 public class RpcServerEventJsonEncoder extends AbstractRpcEventJsonEncoder {
 
+    /**
+     * 按当前实现的输出格式写入编码数据。
+     *
+     * @param span {@code SofaTracerSpan} 类型的 {@code span}
+     * @return 文本值
+     * @throws IOException 读写底层资源失败
+     */
     @Override
     public String encode(SofaTracerSpan span) throws IOException {
         buffer.reset();

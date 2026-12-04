@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.common.json;
 
 /**
+ * 参与框架内的 JSON 对象映射，处理类型、字段选择、编码或解析错误。
+ *
  * Exception when parse json
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -27,6 +29,8 @@ public class ParseException extends RuntimeException {
     private String            jsonString       = "";
 
     /**
+     * 用传入的错误说明构造异常，供上层识别失败阶段。
+     *
      * Constructs a new json exception with the specified detail message.
      *
      * @param json     the json text which cause JSONParseException

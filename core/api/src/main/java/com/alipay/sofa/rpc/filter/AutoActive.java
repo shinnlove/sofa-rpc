@@ -23,6 +23,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 参与过滤器或其他扩展的启用与排除配置，组装调用链时读取。
+ * 具体处理见{@link #providerSide}、{@link #consumerSide}。
+ *
  * Means this extension will active automatically
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

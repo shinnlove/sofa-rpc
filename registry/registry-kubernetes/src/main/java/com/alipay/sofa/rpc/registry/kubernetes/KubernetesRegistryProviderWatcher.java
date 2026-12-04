@@ -29,6 +29,10 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+/**
+ * 接收 Kubernetes 资源变化，把可用端点更新传递给 RPC 监听器。
+ * 实现入口见{@link #updateProviders}、{@link #addProviderListener}。
+ */
 public class KubernetesRegistryProviderWatcher {
 
     /**
@@ -37,6 +41,8 @@ public class KubernetesRegistryProviderWatcher {
     private final ConcurrentMap<ConsumerConfig, List<ProviderInfoListener>> providerListenerMap = new ConcurrentHashMap<>();
 
     /**
+     * 调整当前订阅对应的地址监听器，使后续变更通知发送到正确的消费者。
+     *
      * Add provider listener.
      *
      * @param consumerConfig the consumer config
@@ -49,6 +55,8 @@ public class KubernetesRegistryProviderWatcher {
     }
 
     /**
+     * 调整当前订阅对应的地址监听器，使后续变更通知发送到正确的消费者。
+     *
      * Remove provider listener.
      *
      * @param consumerConfig the consumer config
@@ -58,6 +66,8 @@ public class KubernetesRegistryProviderWatcher {
     }
 
     /**
+     * 用新的地址分组协调当前持有的实例信息。
+     *
      * Update providers.
      *
      * @param config  the config

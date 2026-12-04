@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.hystrix;
 
 /**
+ * 连接 Hystrix 的命令配置、失败现场或异步结果与 SOFARPC 调用链。
  *
  */
 public enum SofaAsyncHystrixEvent {

@@ -16,18 +16,71 @@
  */
 package com.alipay.sofa.rpc.codec.snappy;
 
+/**
+ * 为 Snappy 编解码提供对底层字节存储的访问和复制操作。 具体处理见{@link #copyMemory}、{@link #copyLong}。
+ */
 interface Memory {
+    /**
+     * 判断当前内存访问实现能否采用快速访问路径。
+     *
+     * @return 判断成立时返回 true
+     */
     boolean fastAccessSupported();
 
+    /**
+     * 从给定位置读取当前压缩算法所需的数据。
+     *
+     * @param data 待处理数据
+     * @param index 整型值
+     * @return 整型值
+     */
     int lookupShort(short[] data, int index);
 
+    /**
+     * 从给定位置读取当前压缩算法所需的数据。
+     *
+     * @param data 待处理数据
+     * @param index 整型值
+     * @return 整型值
+     */
     int loadByte(byte[] data, int index);
 
+    /**
+     * 从给定位置读取当前压缩算法所需的数据。
+     *
+     * @param data 待处理数据
+     * @param index 整型值
+     * @return 整型值
+     */
     int loadInt(byte[] data, int index);
 
+    /**
+     * 从指定起点复制当前算法需要的字节段。
+     *
+     * @param src 字节数组
+     * @param srcIndex 整型值
+     * @param dest 字节数组
+     * @param destIndex 整型值
+     */
     void copyLong(byte[] src, int srcIndex, byte[] dest, int destIndex);
 
+    /**
+     * 从给定位置读取当前压缩算法所需的数据。
+     *
+     * @param data 待处理数据
+     * @param index 整型值
+     * @return 长整型值
+     */
     long loadLong(byte[] data, int index);
 
+    /**
+     * 从指定起点复制当前算法需要的字节段。
+     *
+     * @param input 字节数组
+     * @param inputIndex 整型值
+     * @param output 字节数组
+     * @param outputIndex 整型值
+     * @param length 整型值
+     */
     void copyMemory(byte[] input, int inputIndex, byte[] output, int outputIndex, int length);
 }

@@ -24,6 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 维护服务与专用执行器之间的登记关系，供服务端请求分派时查找。
+ *
  * 用户自定义线程管理器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -117,6 +119,11 @@ public class UserThreadPoolManager {
         return userThreadMap == null ? null : userThreadMap.get(service + SEPARATOR + methodName);
     }
 
+    /**
+     * 通过{@code userThreadPoolSet.addAll} 合并一组元素。
+     *
+     * @return {@code Set<UserThreadPool>} 类型的返回结果
+     */
     public static Set<UserThreadPool> getUserThreadPoolSet() {
         Set<UserThreadPool> userThreadPoolSet = new HashSet<>();
         if (hasUserThread()) {

@@ -24,6 +24,9 @@ import com.alipay.sofa.rpc.ext.Extensible;
 import java.util.List;
 
 /**
+ * 持有单个消费者配置，连接服务订阅、客户端代理和集群实例的生命周期。
+ * 实现入口见{@link #subscribe}、{@link #unRefer}。
+ *
  * 引用服务的包装类，包括具体的启动后的对象
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

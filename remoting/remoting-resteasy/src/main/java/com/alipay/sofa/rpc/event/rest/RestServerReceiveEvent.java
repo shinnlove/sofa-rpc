@@ -20,17 +20,30 @@ import com.alipay.sofa.rpc.event.Event;
 import org.jboss.resteasy.plugins.server.netty.NettyHttpRequest;
 
 /**
+ * 将 REST 收发阶段的信息交给度量或追踪机制。
+ *
  * RestServerReceiveEvent
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class RestServerReceiveEvent implements Event {
+    /** 待处理的请求。 */
     private final NettyHttpRequest request;
 
+    /**
+     * 构造时保存待处理的请求。
+     *
+     * @param request 待处理的请求
+     */
     public RestServerReceiveEvent(NettyHttpRequest request) {
         this.request = request;
     }
 
+    /**
+     * 返回待处理的请求。
+     *
+     * @return {@code NettyHttpRequest} 类型的返回结果
+     */
     public NettyHttpRequest getRequest() {
         return request;
     }

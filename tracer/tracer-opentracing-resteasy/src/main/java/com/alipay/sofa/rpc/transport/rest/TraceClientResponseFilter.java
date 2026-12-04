@@ -28,6 +28,7 @@ import javax.ws.rs.ext.Provider;
 import java.io.IOException;
 
 /**
+ * 在 REST 请求或响应过滤阶段提取、传递或记录追踪信息。 具体处理见{@link #filter}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">zhanggeng</a>
  * @author <a href="mailto:lw111072@alibaba-inc.com">liangen</a>
  */

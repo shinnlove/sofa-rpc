@@ -50,6 +50,8 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 把一个服务发布到配置的 Server，并按配置向注册中心登记。{@link #doExport()} 将本地服务分发关系和外部地址发布串在一起。
+ *
  * Default provider bootstrap.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -82,6 +84,8 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
     protected transient Invoker                                 providerProxyInvoker;
 
     /**
+     * 按服务键和协议统计发布次数，供重复发布检查与撤销时减计数。
+     *
      * 发布的服务配置
      */
     protected final static ConcurrentMap<String, AtomicInteger> EXPORTED_KEYS = new ConcurrentHashMap<String, AtomicInteger>();
@@ -93,6 +97,11 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
                                                                                   "DELAY-EXPORT",
                                                                                   true);
 
+    /**
+     * 检查延迟发布配置，立即执行或由延迟线程执行同一发布步骤。
+     *
+     * @see com.alipay.sofa.rpc.bootstrap.ProviderBootstrap#export
+     */
     @Override
     public void export() {
         if (providerConfig.getDelay() > 0) { // 延迟加载,单位毫秒
@@ -112,6 +121,12 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
         }
     }
 
+    /**
+     * 为接口建立 ProviderProxyInvoker，登记到配置中的各个 Server，按 autoStart 决定监听，再进入注册中心发布。
+     * 最后记录启动状态。
+     *
+     * @see #register()
+     */
     private void doExport() {
         if (exported) {
             return;
@@ -160,6 +175,7 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
 
         try {
             // 构造请求调用器
+            // 这条服务调用链绑定本次的 ref；同端口还可以登记其他服务的调用器。
             providerProxyInvoker = new ProviderProxyInvoker(providerConfig);
 
             preProcessProviderTarget(providerConfig, (ProviderProxyInvoker) providerProxyInvoker);
@@ -177,6 +193,7 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
                 try {
                     Server server = serverConfig.buildIfAbsent();
                     // 注册请求调用器
+                    // 建立进程内的服务与方法索引，使监听端口接到消息时能够分派。
                     server.registerProcessor(providerConfig, providerProxyInvoker);
                     if (EventBus.isEnable(ProviderProcessorRegisterEvent.class)) {
                         EventBus.post(new ProviderProcessorRegisterEvent(providerConfig, serverConfig));
@@ -200,6 +217,7 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
             }
 
             // 注册到注册中心
+            // 本地入口准备后再发布地址，注册中心的消费者从这里开始可能发现本实例。
             providerConfig.setConfigListener(new ProviderAttributeListener());
             register();
         } catch (Exception e) {
@@ -216,9 +234,11 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
     }
 
     /**
+     * 通过{@code cnt.decrementAndGet} 原子递减计数。
+     *
      * decrease counter
      *
-     * @param hasExportedInCurrent
+     * @param hasExportedInCurrent 键值映射
      */
     private void decrementCounter(Map<String, Boolean> hasExportedInCurrent) {
         //once error, we decrementAndGet the counter
@@ -233,6 +253,8 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
     }
 
     /**
+     * 验证 ref 确实实现所声明接口，检查服务端配置，并从接口方法建立发布限制。
+     *
      * for check fields and parameters of consumer config
      */
     protected void checkParameters() {
@@ -253,6 +275,8 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
     }
 
     /**
+     * 遍历接口可见方法，检查重名方法并计算方法名对应的黑白名单结果。
+     *
      * 检查方法，例如方法名、多态（重载）方法
      *
      * @param itfClass 接口类
@@ -279,6 +303,11 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
         providerConfig.setMethodsLimit(methodsLimit);
     }
 
+    /**
+     * 撤销外部注册并移除本地服务处理器，再释放发布计数及运行时配置引用。
+     *
+     * @see com.alipay.sofa.rpc.bootstrap.ProviderBootstrap#unExport
+     */
     @Override
     public void unExport() {
         if (!exported) {
@@ -345,6 +374,8 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
     }
 
     /**
+     * 在注册开关打开时逐个初始化并启动 Registry，再发布当前 ProviderConfig。
+     *
      * 注册服务
      */
     protected void register() {
@@ -401,10 +432,22 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
      */
     private class ProviderAttributeListener implements ConfigListener {
 
+        /**
+         * 该实现保留此回调入口，调用后直接返回。
+         *
+         * @param newValue 键值映射
+         * @see com.alipay.sofa.rpc.listener.ConfigListener#configChanged
+         */
         @Override
         public void configChanged(Map newValue) {
         }
 
+        /**
+         * 通过{@code oldValues.put} 写入键值映射。
+         *
+         * @param newValueMap 键值映射
+         * @see com.alipay.sofa.rpc.listener.ConfigListener#attrUpdated
+         */
         @Override
         public synchronized void attrUpdated(Map newValueMap) {
             String appName = providerConfig.getAppName();
@@ -456,6 +499,8 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
     }
 
     /**
+     * 依据显式包含和排除配置判断接口方法是否应当暴露。
+     *
      * 接口可以按方法发布,不在黑名单里且在白名单里,*算在白名单
      *
      * @param includeMethods 包含的方法列表
@@ -498,8 +543,11 @@ public class DefaultProviderBootstrap<T> extends ProviderBootstrap<T> {
     }
 
     /**
+     * 发布流程在完成调用器构造后调用的协议扩展点；默认实现留空。
+     *
      * make other provider bootstrap can do extra work
-     * @param providerConfig
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param providerProxyInvoker 承接后续调用的执行入口
      */
     protected void preProcessProviderTarget(ProviderConfig providerConfig, ProviderProxyInvoker providerProxyInvoker) {
     }

@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 /**
+ * 将 Triple 的单次或流式响应交还上层 Future 或观察者。
+ * 具体处理见{@link #addListener}、{@link #addListeners}。
  * @author gujin
  * Created on 2022/9/27 5:00 下午
  */
@@ -51,21 +53,46 @@ public class TripleResponseFuture<V> extends AbstractResponseFuture<V> {
         }
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param result {@code Object} 类型的 {@code result}
+     * @see com.alipay.sofa.rpc.message.AbstractResponseFuture#releaseIfNeed
+     */
     @Override
     protected void releaseIfNeed(Object result) {
 
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param list 列表
+     * @return {@code TripleResponseFuture} 类型的返回结果
+     * @see com.alipay.sofa.rpc.message.ResponseFuture#addListeners
+     */
     @Override
     public TripleResponseFuture addListeners(List<SofaResponseCallback> list) {
         throw new UnsupportedOperationException("Not supported, Please use callback function");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param sofaResponseCallback {@code SofaResponseCallback} 类型的 {@code sofaResponseCallback}
+     * @return {@code TripleResponseFuture} 类型的返回结果
+     * @see com.alipay.sofa.rpc.message.ResponseFuture#addListener
+     */
     @Override
     public TripleResponseFuture addListener(SofaResponseCallback sofaResponseCallback) {
         throw new UnsupportedOperationException("Not supported, Please use callback function");
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @see com.alipay.sofa.rpc.message.AbstractResponseFuture#notifyListeners
+     */
     @Override
     public void notifyListeners() {
     }

@@ -68,6 +68,9 @@ import static com.alipay.sofa.rpc.common.RemotingConstants.HEAD_INVOKE_TYPE;
 import static com.alipay.sofa.rpc.common.RemotingConstants.HEAD_PROTOCOL;
 
 /**
+ * 在 RPC 追踪实现中组织调用轨迹的状态、上报与输出。
+ * 具体处理见{@link #clientReceived}、{@link #serverSend}。
+ *
  * SofaTracer
  *
  * @author <a href=mailto:guanchao.ygc@antfin.com>GuanChao Yang</a>
@@ -109,18 +112,38 @@ public class RpcSofaTracer extends Tracer {
             .build();
     }
 
+    /**
+     * 返回将调用 span 转换为日志表示的编码器。
+     *
+     * @return {@code SpanEncoder<SofaTracerSpan>} 类型的返回结果
+     */
     protected SpanEncoder<SofaTracerSpan> getClientSpanEncoder() {
         return new RpcClientDigestSpanJsonEncoder();
     }
 
+    /**
+     * 返回将调用 span 转换为日志表示的编码器。
+     *
+     * @return {@code SpanEncoder<SofaTracerSpan>} 类型的返回结果
+     */
     protected SpanEncoder<SofaTracerSpan> getServerSpanEncoder() {
         return new RpcServerDigestSpanJsonEncoder();
     }
 
+    /**
+     * 返回将 RPC 事件转换为日志表示的编码器。
+     *
+     * @return {@code SpanEncoder<SofaTracerSpan>} 类型的返回结果
+     */
     protected SpanEncoder<SofaTracerSpan> getClientEventEncoder() {
         return new RpcClientEventJsonEncoder();
     }
 
+    /**
+     * 返回将 RPC 事件转换为日志表示的编码器。
+     *
+     * @return {@code SpanEncoder<SofaTracerSpan>} 类型的返回结果
+     */
     protected SpanEncoder<SofaTracerSpan> getServerEventEncoder() {
         return new RpcServerEventJsonEncoder();
     }
@@ -167,6 +190,12 @@ public class RpcSofaTracer extends Tracer {
         return ReporterFactory.buildEventReport(evenLogType, digestRollingPolicy, digestLogReserveConfig, spanEncoder);
     }
 
+    /**
+     * 建立跟踪当前 RPC 的 span，并让后续阶段从跟踪上下文接续记录。
+     *
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.tracer.Tracer#startRpc
+     */
     @Override
     public void startRpc(SofaRequest request) {
         //客户端的启动
@@ -201,6 +230,12 @@ public class RpcSofaTracer extends Tracer {
         sofaTraceContext.push(clientSpan);
     }
 
+    /**
+     * 通过{@code oldTracerContext.put} 写入键值映射。
+     *
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.tracer.Tracer#clientBeforeSend
+     */
     @Override
     public void clientBeforeSend(SofaRequest request) {
         //客户端的启动
@@ -271,6 +306,14 @@ public class RpcSofaTracer extends Tracer {
         return StringUtils.isBlank(valueStr) ? StringUtils.EMPTY : valueStr;
     }
 
+    /**
+     * 相关处理见{@link #generateClientPhaseTimeCostSpan}、{@link #generateClientSpecialTimeMarkSpan}。
+     *
+     * @param request 待处理的请求
+     * @param response 本次调用的响应
+     * @param exceptionThrow 异常原因
+     * @see com.alipay.sofa.rpc.tracer.Tracer#clientReceived
+     */
     @Override
     public void clientReceived(SofaRequest request, SofaResponse response, Throwable exceptionThrow) {
         //客户端的启动
@@ -407,6 +450,12 @@ public class RpcSofaTracer extends Tracer {
         }
     }
 
+    /**
+     * 将处理交给{@link #checkTime}。
+     *
+     * @param context {@code RpcInvokeContext} 类型的 {@code context}
+     * @return 文本值
+     */
     private String generateClientSpecialTimeMarkSpan(RpcInvokeContext context) {
         Long sendTime = (Long) context.get(RpcConstants.INTERNAL_KEY_CLIENT_SEND_TIME_MICRO);
         Long receiverTime = (Long) context.get(RpcConstants.INTERNAL_KEY_CLIENT_RECEIVE_TIME_MICRO);
@@ -414,6 +463,12 @@ public class RpcSofaTracer extends Tracer {
         return sb.append("&").append(checkTime(receiverTime).toString()).toString();
     }
 
+    /**
+     * 相关处理见{@link #calculateNanoTime}、{@link #appendResult}。
+     *
+     * @param context {@code RpcInvokeContext} 类型的 {@code context}
+     * @return 文本值
+     */
     private String generateClientPhaseTimeCostSpan(RpcInvokeContext context){
 
         TreeMap<String, String> resultMap = new TreeMap<>();
@@ -456,6 +511,12 @@ public class RpcSofaTracer extends Tracer {
         return time;
     }
 
+    /**
+     * 通过{@code stringJoiner.add} 追加元素。
+     *
+     * @param strings 字符串数组
+     * @return 文本值
+     */
     private String appendResult(String... strings) {
         StringJoiner stringJoiner = new StringJoiner("/");
         for (String string : strings) {
@@ -465,6 +526,13 @@ public class RpcSofaTracer extends Tracer {
 
     }
 
+    /**
+     * 通过{@code context.put} 写入键值映射。
+     *
+     * @param context 键值映射
+     * @param request 待处理的请求
+     * @param clientSpan {@code SofaTracerSpan} 类型的 {@code clientSpan}
+     */
     private void generateClientErrorContext(Map<String, String> context, SofaRequest request, SofaTracerSpan clientSpan) {
         Map<String, String> tagsWithStr = clientSpan.getTagsWithStr();
         //记录的上下文信息// do not change this key
@@ -482,6 +550,12 @@ public class RpcSofaTracer extends Tracer {
         context.put("uid", tagsWithStr.get(RpcSpanTags.USER_ID));
     }
 
+    /**
+     * 将处理交给{@link #saveSpanContextAndTags}。
+     *
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.tracer.Tracer#serverReceived
+     */
     @Override
     public void serverReceived(SofaRequest request) {
 
@@ -537,6 +611,13 @@ public class RpcSofaTracer extends Tracer {
         }
     }
 
+    /**
+     * 将处理交给{@link #parseSampled}。
+     *
+     * @param tags 键值映射
+     * @param oldInstanceMap {@code Object} 类型的 {@code oldInstanceMap}
+     * @return {@code SofaTracerSpanContext} 类型的返回结果
+     */
     private SofaTracerSpanContext saveSpanContextAndTags(Map<String, String> tags, Object oldInstanceMap) {
         if (oldInstanceMap instanceof Map) {
             try {
@@ -589,6 +670,14 @@ public class RpcSofaTracer extends Tracer {
         return true;
     }
 
+    /**
+     * 相关处理见{@link #generateServerPhaseTimeCostSpan}、{@link #generateServerSpecialTimeMark}。
+     *
+     * @param request 待处理的请求
+     * @param response 本次调用的响应
+     * @param exception 本次执行捕获的异常
+     * @see com.alipay.sofa.rpc.tracer.Tracer#serverSend
+     */
     @Override
     public void serverSend(SofaRequest request, SofaResponse response, Throwable exception) {
         SofaTraceContext sofaTraceContext = SofaTraceContextHolder.getSofaTraceContext();
@@ -664,6 +753,12 @@ public class RpcSofaTracer extends Tracer {
         serverSpan.finish();
     }
 
+    /**
+     * 将处理交给{@link #checkTime}。
+     *
+     * @param context {@code RpcInvokeContext} 类型的 {@code context}
+     * @return 文本值
+     */
     private String generateServerSpecialTimeMark(RpcInvokeContext context) {
         Long boltReceiveTime = (Long) context.get(RpcConstants.INTERNAL_KEY_SERVER_RECEIVE_TIME_MICRO);
         Long serverSendTime = (Long) context.get(RpcConstants.INTERNAL_KEY_SERVER_SEND_TIME_MICRO);
@@ -671,6 +766,12 @@ public class RpcSofaTracer extends Tracer {
         return sb.append("&").append(checkTime(serverSendTime).toString()).toString();
     }
 
+    /**
+     * 相关处理见{@link #appendResult}、{@link #calculateNanoTime}。
+     *
+     * @param context {@code RpcInvokeContext} 类型的 {@code context}
+     * @return 文本值
+     */
     private String generateServerPhaseTimeCostSpan(RpcInvokeContext context) {
         TreeMap<String, String> resultMap = new TreeMap<>();
         Long reqDeSerializeTime = (Long) context.get(RpcConstants.INTERNAL_KEY_REQ_DESERIALIZE_TIME_NANO);
@@ -698,6 +799,13 @@ public class RpcSofaTracer extends Tracer {
         return sb.toString();
     }
 
+    /**
+     * 通过{@code context.put} 写入键值映射。
+     *
+     * @param context 键值映射
+     * @param request 待处理的请求
+     * @param serverSpan {@code SofaTracerSpan} 类型的 {@code serverSpan}
+     */
     private void generateServerErrorContext(Map<String, String> context, SofaRequest request,
                                             SofaTracerSpan serverSpan) {
         //tags

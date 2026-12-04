@@ -19,6 +19,9 @@ package com.alipay.sofa.rpc.common.utils;
 import com.alipay.sofa.rpc.common.cache.ReflectCache;
 
 /**
+ * 封装类型、类加载或反射访问细节，供配置、代理、参数与服务方法解析复用。
+ * 具体处理见{@link #jvmNameToCanonicalName}、{@link #canonicalNameToJvmName}。
+ *
  * <p>类型转换工具类</p>
  * <p>调用端时将类描述转换为字符串传输。服务端将字符串转换为具体的类</p>
  * <pre>

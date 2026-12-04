@@ -41,6 +41,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 将 Future 类型的下游调用接入 Hystrix 的异步执行和备用结果处理。
+ * 实现入口见{@link #invoke}、{@link #run}。
+ *
  * {@link HystrixCommand} for async requests
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>
@@ -52,8 +55,10 @@ public class SofaAsyncHystrixCommand extends HystrixCommand implements SofaHystr
 
     private static final long                 DEFAULT_LOCK_TIMEOUT = 1000;
 
+    /** 承接后续调用的执行入口。 */
     private final FilterInvoker               invoker;
 
+    /** 待处理的请求。 */
     private final SofaRequest                 request;
 
     private final RpcInternalContext          rpcInternalContext;
@@ -66,6 +71,12 @@ public class SofaAsyncHystrixCommand extends HystrixCommand implements SofaHystr
 
     private SofaResponse                      sofaResponse;
 
+    /**
+     * 构造时保存承接后续调用的执行入口和待处理的请求。
+     *
+     * @param invoker 承接后续调用的执行入口
+     * @param request 待处理的请求
+     */
     public SofaAsyncHystrixCommand(FilterInvoker invoker, SofaRequest request) {
         super(SofaHystrixConfig.loadSetterFactory((ConsumerConfig) invoker.getConfig()).createSetter(invoker,
             request));
@@ -75,6 +86,12 @@ public class SofaAsyncHystrixCommand extends HystrixCommand implements SofaHystr
         this.request = request;
     }
 
+    /**
+     * 将处理交给{@link #buildEmptyResponse}。
+     *
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @see com.alipay.sofa.rpc.hystrix.SofaHystrixInvokable#invoke
+     */
     @Override
     public SofaResponse invoke() {
         if (isCircuitBreakerOpen() && LOGGER.isWarnEnabled(invoker.getConfig().getAppName())) {
@@ -99,6 +116,12 @@ public class SofaAsyncHystrixCommand extends HystrixCommand implements SofaHystr
         return this.sofaResponse;
     }
 
+    /**
+     * 通过{@code events.add} 追加元素，通过{@code invoker.invoke} 转交后续调用。
+     *
+     * @return {@code Object} 类型的返回结果
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     protected Object run() throws Exception {
         events.add(SofaAsyncHystrixEvent.EMIT);
@@ -116,6 +139,11 @@ public class SofaAsyncHystrixCommand extends HystrixCommand implements SofaHystr
         }
     }
 
+    /**
+     * 将处理交给{@link #buildEmptyResponse}。
+     *
+     * @return {@code Object} 类型的返回结果
+     */
     @Override
     protected Object getFallback() {
         events.add(SofaAsyncHystrixEvent.FALLBACK_EMIT);
@@ -147,6 +175,12 @@ public class SofaAsyncHystrixCommand extends HystrixCommand implements SofaHystr
     }
 
     // Copy from AbstractCluster#buildEmptyResponse
+    /**
+     * 组装不含普通业务返回值的响应，以满足当前调用方式的返回约定。
+     *
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     private SofaResponse buildEmptyResponse(SofaRequest request) {
         SofaResponse response = new SofaResponse();
         Method method = request.getMethod();

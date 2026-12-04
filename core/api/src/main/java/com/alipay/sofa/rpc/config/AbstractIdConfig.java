@@ -22,6 +22,8 @@ import java.io.Serializable;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 给不同层次的配置对象提供共同的标识和属性处理入口。
+ *
  * 默认配置带ID
  *
  * @param <S> the subclass of AbstractIdConfig
@@ -41,11 +43,15 @@ public abstract class AbstractIdConfig<S extends AbstractIdConfig<S>> implements
     }
 
     /**
+     * 当前对象或协议请求的标识。
+     *
      * config id 
      */
     private volatile String            id;
 
     /**
+     * 通过{@code ID_GENERATOR.getAndIncrement} 领取原值后原子递增。
+     *
      * Gets id.
      *
      * @return the id
@@ -62,9 +68,12 @@ public abstract class AbstractIdConfig<S extends AbstractIdConfig<S>> implements
     }
 
     /**
+     * 设置当前对象或协议请求的标识。
+     *
      * Sets id.
      *
      * @param id the id
+     * @return {@code S} 类型的返回结果
      */
     public S setId(String id) {
         this.id = id;

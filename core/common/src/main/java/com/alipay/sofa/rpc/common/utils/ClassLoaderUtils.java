@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.common.utils;
 
 /**
+ * 封装类型、类加载或反射访问细节，供配置、代理、参数与服务方法解析复用。
+ *
  * 缓存了一些ClassLoader的对应关系，让应用和服务可以找到对应的ClassLoader。
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -37,6 +39,8 @@ public class ClassLoaderUtils {
     }
 
     /**
+     * 选择解析框架或业务类型使用的 ClassLoader，供扩展加载和类型查找复用。
+     *
      * 得到当前ClassLoader
      *
      * @param clazz 某个类

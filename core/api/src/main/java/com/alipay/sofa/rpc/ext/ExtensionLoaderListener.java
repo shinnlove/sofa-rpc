@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.ext;
 
 /**
+ * 监听具体扩展被加载的时机，供过滤器链和路由链发现自动启用的实现。
+ *
  * <p>当扩展点加载时，可以做一些事情，例如解析code，初始化等动作</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

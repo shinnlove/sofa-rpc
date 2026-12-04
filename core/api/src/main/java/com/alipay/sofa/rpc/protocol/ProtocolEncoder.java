@@ -21,6 +21,9 @@ import com.alipay.sofa.rpc.ext.Extensible;
 import com.alipay.sofa.rpc.transport.AbstractByteBuf;
 
 /**
+ * 定义通信协议及其识别或编码边界，使传输层可以按协议选择对应处理。
+ * 具体处理见{@link #encodeHeader}、{@link #encodeBody}。
+ *
  * <p>协议编码器（注意，编码器应该不进行调用ByteBuf参数的释放，除非是编码过程中自己生产的Bytebuf）</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

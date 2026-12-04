@@ -36,23 +36,54 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+/**
+ * 根据 protobuf 服务和方法描述生成对应风格的 Triple 调用代码。
+ * 具体处理见{@link #buildMethodContext}、{@link #buildServiceContext}。
+ */
 public abstract class AbstractGenerator extends Generator {
 
     private static final int SERVICE_NUMBER_OF_PATHS = 2;
     private static final int METHOD_NUMBER_OF_PATHS  = 4;
 
+    /**
+     * 返回生成类型名称使用的前缀或后缀。
+     *
+     * @return 文本值
+     */
     protected abstract String getClassPrefix();
 
+    /**
+     * 返回生成类型名称使用的前缀或后缀。
+     *
+     * @return 文本值
+     */
     protected abstract String getClassSuffix();
 
+    /**
+     * 返回源代码生成时使用的文档前缀。
+     *
+     * @return 文本值
+     */
     private String getServiceJavaDocPrefix() {
         return "    ";
     }
 
+    /**
+     * 返回源代码生成时使用的文档前缀。
+     *
+     * @return 文本值
+     */
     private String getMethodJavaDocPrefix() {
         return "        ";
     }
 
+    /**
+     * 将处理交给{@link #findServices}。
+     *
+     * @param request 待处理的请求
+     * @return 列表
+     * @throws GeneratorException 执行该操作时向调用方传播的异常
+     */
     @Override
     public List<PluginProtos.CodeGeneratorResponse.File> generateFiles(PluginProtos.CodeGeneratorRequest request)
             throws GeneratorException {
@@ -69,6 +100,13 @@ public abstract class AbstractGenerator extends Generator {
         return generateFiles(services);
     }
 
+    /**
+     * 相关处理见{@link #buildServiceContext}、{@link #extractPackageName}。
+     *
+     * @param protos 列表
+     * @param typeMap {@code ProtoTypeMap} 类型的 {@code typeMap}
+     * @return 列表
+     */
     private List<ServiceContext> findServices(List<FileDescriptorProto> protos, ProtoTypeMap typeMap) {
         List<ServiceContext> contexts = new ArrayList<>();
         for (FileDescriptorProto fileProto : protos) {
@@ -89,9 +127,11 @@ public abstract class AbstractGenerator extends Generator {
     }
 
     /**
+     * 优先取 protobuf 文件的 Java 包配置，供生成的 Triple 类型使用。
+     *
      * fetch the package name
      *
-     * @param proto
+     * @param proto {@code FileDescriptorProto} 类型的 {@code proto}
      * @return
      */
     private String extractPackageName(FileDescriptorProto proto) {
@@ -107,12 +147,14 @@ public abstract class AbstractGenerator extends Generator {
     }
 
     /**
+     * 将处理交给{@link #buildMethodContext}。
+     *
      * construct the context
      *
-     * @param serviceProto
-     * @param typeMap
-     * @param locations
-     * @param serviceNumber
+     * @param serviceProto {@code ServiceDescriptorProto} 类型的 {@code serviceProto}
+     * @param typeMap {@code ProtoTypeMap} 类型的 {@code typeMap}
+     * @param locations 列表
+     * @param serviceNumber 整型值
      * @return
      */
     private ServiceContext buildServiceContext(ServiceDescriptorProto serviceProto, ProtoTypeMap typeMap, List<Location> locations,
@@ -159,6 +201,15 @@ public abstract class AbstractGenerator extends Generator {
         return serviceContext;
     }
 
+    /**
+     * 将处理交给{@link #lowerCaseFirst}。
+     *
+     * @param methodProto {@code MethodDescriptorProto} 类型的 {@code methodProto}
+     * @param typeMap {@code ProtoTypeMap} 类型的 {@code typeMap}
+     * @param locations 列表
+     * @param methodNumber 整型值
+     * @return {@code MethodContext} 类型的返回结果
+     */
     private MethodContext buildMethodContext(MethodDescriptorProto methodProto, ProtoTypeMap typeMap, List<Location> locations,
                                              int methodNumber) {
         MethodContext methodContext = new MethodContext();
@@ -206,9 +257,11 @@ public abstract class AbstractGenerator extends Generator {
     }
 
     /**
+     * 将处理交给{@link #buildFile}。
+     *
      * generate file
      *
-     * @param services
+     * @param services 列表
      * @return
      */
     private List<PluginProtos.CodeGeneratorResponse.File> generateFiles(List<ServiceContext> services) {

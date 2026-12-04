@@ -21,12 +21,19 @@ import com.alipay.sofa.rpc.log.Logger;
 import com.alipay.sofa.rpc.log.LoggerFactory;
 
 /**
+ * 先为 HelloService 建立直连引用，再通过同一个代理反复调用 sayHello。第一次跟读可从 refer 进入框架。
+ *
  * Quick Start client
  */
 public class QuickStartClient {
 
     private final static Logger LOGGER = LoggerFactory.getLogger(QuickStartClient.class);
 
+    /**
+     * 先取得直连 HelloService 的代理，再在循环中发出同步 sayHello 请求。
+     *
+     * @param args 按声明顺序传入的参数
+     */
     public static void main(String[] args) {
 
         ConsumerConfig<HelloService> consumerConfig = new ConsumerConfig<HelloService>()

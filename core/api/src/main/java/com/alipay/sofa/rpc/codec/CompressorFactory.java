@@ -27,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 按压缩算法标识取得压缩器，在通信双方选择一致的压缩格式。
+ *
  * Factory of Compressor
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -49,6 +51,12 @@ public final class CompressorFactory {
      */
     private final static ExtensionLoader<Compressor>     EXTENSION_LOADER    = buildLoader();
 
+    /**
+     * 通过{@code ExtensionLoaderFactory.getExtensionLoader} 取得扩展加载器，
+     * 通过{@code extensionLoader.addListener} 登记后续通知的监听器。
+     *
+     * @return {@code ExtensionLoader<Compressor>} 类型的返回结果
+     */
     private static ExtensionLoader<Compressor> buildLoader() {
         ExtensionLoader<Compressor> extensionLoader = ExtensionLoaderFactory.getExtensionLoader(Compressor.class);
         extensionLoader.addListener(new ExtensionLoaderListener<Compressor>() {

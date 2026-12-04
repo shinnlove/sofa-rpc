@@ -37,6 +37,8 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
+ * 为服务地址发布、建连和日志定位提供网络地址处理。 实现入口见{@link #canTelnet}、{@link #channelToString}。
+ *
  * 网络操作工具类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

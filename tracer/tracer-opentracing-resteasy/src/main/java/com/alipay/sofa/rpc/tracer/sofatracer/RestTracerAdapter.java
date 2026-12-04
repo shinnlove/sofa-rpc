@@ -52,6 +52,9 @@ import java.util.Map;
 import static com.alipay.sofa.rpc.common.RpcConstants.INTERNAL_KEY_APP_NAME;
 
 /**
+ * 将 REST 收发阶段的信息交给度量或追踪机制。
+ * 具体处理见{@link #serverFilter}、{@link #serverReceived}。
+ *
  * 客户端：startRpc ——&gt; filter --&gt; beforeSend --&gt; 存入tracer信息 --&gt; clientReceived
  * 服务端：serverReceived --&gt; filter --&gt; serverSend
  *
@@ -272,6 +275,8 @@ public class RestTracerAdapter {
         }
 
         /**
+         * 通过{@code baggageItems.put} 写入键值映射。
+         *
          * Decode baggage items from netty request to sofa request context
          *
          * @param request       netty http request
@@ -328,6 +333,8 @@ public class RestTracerAdapter {
         }
 
         /**
+         * 通过{@code baggageItems.put} 写入键值映射。
+         *
          * Decode baggage items from response headers to invoke context
          *
          * @param headers response headers

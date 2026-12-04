@@ -20,24 +20,45 @@ import com.alipay.sofa.rpc.client.ProviderGroup;
 import com.alipay.sofa.rpc.config.ConsumerConfig;
 
 /**
+ * 携带提供方地址集合变化的内容，订阅方可据事件类型区分增删与快照替换。
+ *
  * ProviderInfoAddEvent
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class ProviderInfoAddEvent implements Event {
 
+    /** 当前服务引用的消费者配置。 */
     private final ConsumerConfig consumerConfig;
+
+    /** 同一分组的提供方集合。 */
     private final ProviderGroup  providerGroup;
 
+    /**
+     * 构造时保存当前服务引用的消费者配置和同一分组的提供方集合。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param providerGroup 同一分组的提供方集合
+     */
     public ProviderInfoAddEvent(ConsumerConfig consumerConfig, ProviderGroup providerGroup) {
         this.consumerConfig = consumerConfig;
         this.providerGroup = providerGroup;
     }
 
+    /**
+     * 返回当前服务引用的消费者配置。
+     *
+     * @return {@code ConsumerConfig} 类型的返回结果
+     */
     public ConsumerConfig getConsumerConfig() {
         return consumerConfig;
     }
 
+    /**
+     * 返回同一分组的提供方集合。
+     *
+     * @return {@code ProviderGroup} 类型的返回结果
+     */
     public ProviderGroup getProviderGroup() {
         return providerGroup;
     }

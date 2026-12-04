@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.common.struct;
 import javax.annotation.concurrent.NotThreadSafe;
 
 /**
+ * 记录分段执行或总耗时，用于运行时诊断。 实现入口见{@link #tick}、{@link #reset}。
+ *
  * 简单的计时器，单位毫秒
  * <p>
  *

@@ -27,6 +27,9 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 参与服务端受理、调度或拒绝请求的流程，区分接口执行和传输线程的职责。
+ * 具体处理见{@link #buildExecutor}、{@link #destroy}。
+ *
  * 给用户配置的自定义业务线程池
  * <p>
  * 
@@ -40,6 +43,11 @@ public class UserThreadPool {
         this.threadPoolName = DEFAUT_POOL_NAME + "-" + POOL_NAME_COUNTER.getAndIncrement();
     }
 
+    /**
+     * 构造时保存线程名字。
+     *
+     * @param uniqueThreadPoolName 文本值
+     */
     public UserThreadPool(String uniqueThreadPoolName) {
         this.threadPoolName = uniqueThreadPoolName;
     }
@@ -127,6 +135,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 返回核心线程池。
+     *
      * Gets core pool size.
      *
      * @return the core pool size
@@ -136,6 +146,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 设置核心线程池。
+     *
      * Sets core pool size.
      *
      * @param corePoolSize the core pool size
@@ -147,6 +159,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 返回最大线程池。
+     *
      * Gets maximum pool size.
      *
      * @return the maximum pool size
@@ -156,6 +170,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 设置最大线程池。
+     *
      * Sets maximum pool size.
      *
      * @param maximumPoolSize the maximum pool size
@@ -167,6 +183,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 返回队列大小。
+     *
      * Gets queue size.
      *
      * @return the queue size
@@ -176,6 +194,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 设置队列大小。
+     *
      * Sets queue size.
      *
      * @param queueSize the queue size
@@ -187,6 +207,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 返回线程名字。
+     *
      * Gets thread pool name.
      *
      * @return the thread pool name
@@ -196,6 +218,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 设置线程名字。
+     *
      * Sets thread pool name.
      *
      * @param threadPoolName the thread pool name
@@ -207,6 +231,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 判断是否关闭核心线程池。
+     *
      * Is allow core thread time out boolean.
      *
      * @return the boolean
@@ -216,6 +242,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 设置是否关闭核心线程池。
+     *
      * Sets allow core thread time out.
      *
      * @param allowCoreThreadTimeOut the allow core thread time out
@@ -227,6 +255,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 判断是否初始化核心线程池。
+     *
      * Is prestart all core threads boolean.
      *
      * @return the boolean
@@ -236,6 +266,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 设置是否初始化核心线程池。
+     *
      * Sets prestart all core threads.
      *
      * @param prestartAllCoreThreads the prestart all core threads
@@ -247,6 +279,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 返回线程回收时间（毫秒）。
+     *
      * Gets keep alive time.
      *
      * @return the keep alive time
@@ -256,6 +290,8 @@ public class UserThreadPool {
     }
 
     /**
+     * 设置线程回收时间（毫秒）。
+     *
      * Sets keep alive time.
      *
      * @param keepAliveTime the keep alive time
@@ -282,6 +318,11 @@ public class UserThreadPool {
         return executor;
     }
 
+    /**
+     * 将处理交给{@link #init}。
+     *
+     * @return 执行器
+     */
     public Executor getUserExecutor() {
         if (userExecutor == null) {
             lock.lock();

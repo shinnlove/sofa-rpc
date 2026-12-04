@@ -45,6 +45,9 @@ import io.netty.handler.ssl.ApplicationProtocolNegotiationHandler;
 import io.netty.handler.ssl.SslContext;
 
 /**
+ * 安装或配置 HTTP/2 pipeline，处理建连、升级或协议配置阶段。
+ * 具体处理见{@link #initChannel}、{@link #configureSsl}。
+ *
  * Configures the client pipeline to support HTTP/2 frames.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -66,6 +69,12 @@ public class Http2ClientInitializer extends ChannelInitializer<SocketChannel> {
         this.transportConfig = transportConfig;
     }
 
+    /**
+     * 为新建立的通道安装本协议所需的处理器。
+     *
+     * @param ch {@code SocketChannel} 类型的 {@code ch}
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     public void initChannel(SocketChannel ch) throws Exception {
         final Http2Connection connection = new DefaultHttp2Connection(false);
@@ -96,12 +105,21 @@ public class Http2ClientInitializer extends ChannelInitializer<SocketChannel> {
         return settingsHandler;
     }
 
+    /**
+     * 委托 {@code pipeline.addLast} 处理。
+     *
+     * @param pipeline {@code ChannelPipeline} 类型的 {@code pipeline}
+     */
     protected void configureEndOfPipeline(ChannelPipeline pipeline) {
         pipeline.addLast(settingsHandler, responseHandler);
     }
 
     /**
+     * 将处理交给{@link #configureEndOfPipeline}。
+     *
      * Configure the pipeline for TLS NPN negotiation to HTTP/2.
+     *
+     * @param ch {@code SocketChannel} 类型的 {@code ch}
      */
     private void configureSsl(SocketChannel ch) {
         SslContext sslCtx = SslContextBuilder.buildForClient();
@@ -141,6 +159,12 @@ public class Http2ClientInitializer extends ChannelInitializer<SocketChannel> {
      * HTTP request.
      */
     private final class UpgradeRequestHandler extends ChannelInboundHandlerAdapter {
+        /**
+         * 接收通道活动状态变化，并执行该阶段的通知或资源处理。
+         *
+         * @param ctx 当前处理器的 Netty 通道上下文
+         * @throws Exception 执行该操作时向调用方传播的异常
+         */
         @Override
         public void channelActive(ChannelHandlerContext ctx) throws Exception {
             DefaultFullHttpRequest upgradeRequest = new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET,
@@ -160,6 +184,13 @@ public class Http2ClientInitializer extends ChannelInitializer<SocketChannel> {
      * Class that logs any User Events triggered on this channel.
      */
     private static class UserEventLogger extends ChannelInboundHandlerAdapter {
+        /**
+         * 委托 {@code ctx.fireUserEventTriggered} 处理。
+         *
+         * @param ctx 当前处理器的 Netty 通道上下文
+         * @param evt {@code Object} 类型的 {@code evt}
+         * @throws Exception 执行该操作时向调用方传播的异常
+         */
         @Override
         public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
             ctx.fireUserEventTriggered(evt);
@@ -167,8 +198,12 @@ public class Http2ClientInitializer extends ChannelInitializer<SocketChannel> {
     }
 
     /**
+     * 将处理交给{@link #configureEndOfPipeline}。
+     *
      * Configure the pipeline for a cleartext useing Prior-Knowledge method to start
      * http2.
+     *
+     * @param ch {@code SocketChannel} 类型的 {@code ch}
      */
     private void configureClearTextWithPriorKnowledge(SocketChannel ch) {
         ch.pipeline().addLast(connectionHandler, new PrefaceFrameWrittenEventHandler(), new UserEventLogger());

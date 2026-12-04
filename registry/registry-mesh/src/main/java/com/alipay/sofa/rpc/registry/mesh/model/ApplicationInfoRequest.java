@@ -22,28 +22,52 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 描述 Mesh 控制接口交换的数据，字段与发布、撤销或订阅 API 的请求和响应对应。 具体处理见{@link #addParamter}。
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
  */
 public class ApplicationInfoRequest {
 
     private static final String APP_NAME_KEY = "appName";
 
+    /** 应用名称。 */
     private String              appName;
 
+    /** 附加配置参数的映射。 */
     private Map<String, Object> parameters   = new HashMap<String, Object>();
 
+    /**
+     * 返回应用名称。
+     *
+     * @return 文本值
+     */
     public String getAppName() {
         return appName;
     }
 
+    /**
+     * 设置应用名称。
+     *
+     * @param appName 应用名称
+     */
     public void setAppName(String appName) {
         this.appName = appName;
     }
 
+    /**
+     * 委托 {@code parameters.put} 处理。
+     *
+     * @param key 当前操作所用的键或值
+     * @param value 当前操作所用的键或值
+     */
     public void addParamter(String key, Object value) {
         parameters.put(key, value);
     }
 
+    /**
+     * 通过{@code parameters.put} 写入键值映射。
+     *
+     * @return 文本值
+     */
     public String toJson() {
         parameters.put(APP_NAME_KEY, this.appName);
         String result = JSON.toJSONString(parameters);

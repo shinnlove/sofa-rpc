@@ -20,6 +20,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 以扩展接口为键复用加载器。注册中心、代理和负载均衡工厂都从这里进入同一套扩展发现机制。
+ *
  * Factory of ExtensionLoader
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -34,6 +36,8 @@ public class ExtensionLoaderFactory {
     private static final ConcurrentMap<Class, ExtensionLoader> LOADER_MAP = new ConcurrentHashMap<Class, ExtensionLoader>();
 
     /**
+     * 按扩展接口复用加载器，使同一接口的多个调用方看到相同的别名与实现映射。
+     *
      * Get extension loader by extensible class with listener
      *
      * This method is deprecated, use com.alipay.sofa.rpc.ext.ExtensionLoaderFactory#getExtensionLoader(java.lang.Class) instead.
@@ -60,6 +64,8 @@ public class ExtensionLoaderFactory {
     }
 
     /**
+     * 按扩展接口复用加载器，使同一接口的多个调用方看到相同的别名与实现映射。
+     *
      * Get extension loader by extensible class without listener
      *
      * @param clazz Extensible class

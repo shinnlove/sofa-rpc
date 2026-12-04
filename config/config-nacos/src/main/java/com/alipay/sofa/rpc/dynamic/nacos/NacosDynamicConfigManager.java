@@ -41,6 +41,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 /**
+ * 从相应的动态配置源接入服务级及请求级配置，并将变化交给框架。
+ * 具体处理见{@link #addListener}、{@link #createTargetListener}。
  * @author Narziss
  * @version NaocsDynamicConfigManager.java, v 0.1 2024年07月26日 09:37 Narziss
  */
@@ -52,12 +54,18 @@ public class NacosDynamicConfigManager extends DynamicConfigManager {
 
     private static final long DEFAULT_TIMEOUT = 5000;
 
+    /** 实例所属分组。 */
     private final String group;
 
     private final ConcurrentMap<String, NacosConfigListener> watchListenerMap = new ConcurrentHashMap<>();
 
     private ConfigService configService;
 
+    /**
+     * 构造时建立 {@code Properties} 实例，作为本组件的初始化步骤。
+     *
+     * @param appName 应用名称
+     */
     protected NacosDynamicConfigManager(String appName) {
         super(appName, SofaConfigs.getOrCustomDefault(DynamicConfigKeys.CONFIG_CENTER_ADDRESS, "nacos://127.0.0.1:8848"));
         group = appName;
@@ -71,11 +79,24 @@ public class NacosDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param service 当前服务标识或服务对象
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#initServiceConfiguration(String)
+     */
     @Override
     public void initServiceConfiguration(String service) {
         // TODO 暂不支持
     }
 
+    /**
+     * 初始化接口级动态配置，使后续调用可按服务取到对应配置值。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param listener 接收变化的监听器
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#initServiceConfiguration(String, com.alipay.sofa.rpc.listener.ConfigListener)
+     */
     @Override
     public void initServiceConfiguration(String service, ConfigListener listener) {
         try {
@@ -88,6 +109,14 @@ public class NacosDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 按服务名称和配置键查询指定一侧的接口级动态参数。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param key 当前操作所用的键或值
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getProviderServiceProperty
+     */
     @Override
     public String getProviderServiceProperty(String service, String key) {
         try {
@@ -100,6 +129,14 @@ public class NacosDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 按服务名称和配置键查询指定一侧的接口级动态参数。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param key 当前操作所用的键或值
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getConsumerServiceProperty
+     */
     @Override
     public String getConsumerServiceProperty(String service, String key) {
         try {
@@ -112,6 +149,15 @@ public class NacosDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 按服务与方法定位动态参数，使方法配置可以细于接口配置。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param method 业务方法名
+     * @param key 当前操作所用的键或值
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getProviderMethodProperty
+     */
     @Override
     public String getProviderMethodProperty(String service, String method, String key) {
         try {
@@ -124,6 +170,15 @@ public class NacosDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 按服务与方法定位动态参数，使方法配置可以细于接口配置。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param method 业务方法名
+     * @param key 当前操作所用的键或值
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getConsumerMethodProperty
+     */
     @Override
     public String getConsumerMethodProperty(String service, String method, String key) {
         try {
@@ -136,12 +191,26 @@ public class NacosDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 取得该服务的授权规则供后续判断。
+     *
+     * @param service 当前服务标识或服务对象
+     * @return {@code AuthRuleGroup} 类型的返回结果
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getServiceAuthRule
+     */
     @Override
     public AuthRuleGroup getServiceAuthRule(String service) {
         //TODO 暂不支持
         return null;
     }
 
+    /**
+     * 维护当前组件的监听关系，供对应变化发生时通知。
+     *
+     * @param key 当前操作所用的键或值
+     * @param listener 接收变化的监听器
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#addListener
+     */
     @Override
     public void addListener(String key, ConfigListener listener) {
         NacosConfigListener nacosConfigListener = watchListenerMap.computeIfAbsent(
@@ -170,6 +239,8 @@ public class NacosDynamicConfigManager extends DynamicConfigManager {
         private final Map<String, String> cacheData = new ConcurrentHashMap<>();
 
         /**
+         * 通过{@code cacheData.remove} 移除相应条目，通过{@code cacheData.put} 写入键值映射。
+         *
          * receive config change event
          *
          * @param dataId     data ID
@@ -189,6 +260,11 @@ public class NacosDynamicConfigManager extends DynamicConfigManager {
             listeners.forEach(listener -> listener.process(event));
         }
 
+        /**
+         * 维护当前组件的监听关系，供对应变化发生时通知。
+         *
+         * @param configListener {@code ConfigListener} 类型的 {@code configListener}
+         */
         void addListener(ConfigListener configListener) {
 
             this.listeners.add(configListener);

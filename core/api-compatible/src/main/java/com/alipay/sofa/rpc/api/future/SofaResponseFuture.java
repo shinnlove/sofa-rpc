@@ -28,6 +28,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
+ * 兼容旧有 RPC API 的调用状态或结果表示，供旧接口与当前框架衔接。
+ *
  * This class can get the response through Future mechanism
  *
  * @author <a href=mailto:hongwei.yhw@antfin.com>hongwei.yhw</a>
@@ -35,7 +37,12 @@ import java.util.concurrent.TimeoutException;
 public class SofaResponseFuture {
 
     /**
+     * 返回异步操作是否已完成。
+     *
      * Returns <tt>true</tt> if this task completed.
+     *
+     * @return 判断成立时返回 true
+     * @throws SofaRpcException RPC 调用或框架处理失败
      */
     public static boolean isDone() throws SofaRpcException {
         return getFuture().isDone();
@@ -85,6 +92,7 @@ public class SofaResponseFuture {
     }
 
     /**
+     * 返回等待本次异步操作结果的凭据。
      * @return 原生 Java Future 对象
      * @throws SofaRpcException 当前线程上下文没有值的时候
      */

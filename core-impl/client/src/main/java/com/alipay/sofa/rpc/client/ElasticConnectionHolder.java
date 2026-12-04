@@ -39,6 +39,8 @@ import static com.alipay.sofa.rpc.common.RpcOptions.CONCUMER_CONNECT_ELASTIC_SIZ
 import static com.alipay.sofa.rpc.common.RpcOptions.CONSUMER_CONNECT_ELASTIC_PERCENT;
 
 /**
+ * 按弹性连接策略维护客户端传输，控制实际连接的节点范围。
+ *
  * 弹性长连接，可按百分比配置以及按个数配置
  *
  * @author <a href=mailto:liangyuanpengem@163.com>LiangYuanPeng</a>
@@ -73,6 +75,13 @@ public class ElasticConnectionHolder extends AllConnectConnectionHolder {
         this.consumerConfig = consumerBootstrap.getConsumerConfig();
     }
 
+    /**
+     * 通过{@code latch.await} 等待完成信号，
+     * 通过{@code uninitializedConnections.put} 写入键值映射。
+     *
+     * @param providerInfoList 当前步骤使用的提供方列表
+     * @see com.alipay.sofa.rpc.client.AllConnectConnectionHolder#addNode
+     */
     @Override
     protected void addNode(List<ProviderInfo> providerInfoList) {
         final String interfaceId = consumerConfig.getInterfaceId();

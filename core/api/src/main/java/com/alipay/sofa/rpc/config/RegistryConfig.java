@@ -35,6 +35,8 @@ import static com.alipay.sofa.rpc.common.RpcOptions.SERVICE_REGISTER;
 import static com.alipay.sofa.rpc.common.RpcOptions.SERVICE_SUBSCRIBE;
 
 /**
+ * 描述注册中心协议、地址和连接选项，供发布端和订阅端构造相应的 Registry。
+ *
  * 注册中心配置
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -111,6 +113,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     protected Map<String, String> parameters;
 
     /**
+     * 返回当前使用的通信协议。
+     *
      * Gets protocol.
      *
      * @return the protocol
@@ -120,6 +124,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置当前使用的通信协议。
+     *
      * Sets protocol.
      *
      * @param protocol the protocol
@@ -131,6 +137,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回服务或连接使用的地址。
+     *
      * Gets address.
      *
      * @return the address
@@ -140,6 +148,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置服务或连接使用的地址。
+     *
      * Sets address.
      *
      * @param address the address
@@ -151,6 +161,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回指定注册中心寻址服务的地址, 和address必须填一个。
+     *
      * Gets index.
      *
      * @return the index
@@ -160,6 +172,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置指定注册中心寻址服务的地址, 和address必须填一个。
+     *
      * Sets index.
      *
      * @param index the index
@@ -171,6 +185,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 判断是否注册，如果是false只订阅不注册。
+     *
      * Is register boolean.
      *
      * @return the boolean
@@ -180,6 +196,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置是否注册，如果是false只订阅不注册。
+     *
      * Sets register.
      *
      * @param register the register
@@ -191,6 +209,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 判断是否订阅服务。
+     *
      * Is subscribe boolean.
      *
      * @return the boolean
@@ -200,6 +220,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置是否订阅服务。
+     *
      * Sets subscribe.
      *
      * @param subscribe the subscribe
@@ -211,6 +233,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回此操作的超时设置。
+     *
      * Gets timeout.
      *
      * @return the timeout
@@ -220,6 +244,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置此操作的超时设置。
+     *
      * Sets timeout.
      *
      * @param timeout the timeout
@@ -231,6 +257,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回连接或调用的超时设置，单位为毫秒。
+     *
      * Gets connect timeout.
      *
      * @return the connect timeout
@@ -240,6 +268,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置连接或调用的超时设置，单位为毫秒。
+     *
      * Sets connect timeout.
      *
      * @param connectTimeout the connect timeout
@@ -251,6 +281,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回保存到本地文件的位置，默认$HOME下。
+     *
      * Gets file.
      *
      * @return the file
@@ -260,6 +292,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置保存到本地文件的位置，默认$HOME下。
+     *
      * Sets file.
      *
      * @param file the file
@@ -271,6 +305,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 判断是否批量操作。
+     *
      * Is batch boolean.
      *
      * @return the boolean
@@ -280,6 +316,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置是否批量操作。
+     *
      * Sets batch.
      *
      * @param batch the batch
@@ -291,6 +329,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回定时批量检查时的条目数。
+     *
      * Gets batch check.
      *
      * @return the batch check
@@ -300,6 +340,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置定时批量检查时的条目数。
+     *
      * Sets batch check.
      *
      * @param batchSize the batch check
@@ -311,6 +353,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回Consumer给Provider发心跳的间隔。
+     *
      * Gets heartbeatPeriod.
      *
      * @return the heartbeatPeriod
@@ -320,6 +364,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置Consumer给Provider发心跳的间隔。
+     *
      * Sets heartbeatPeriod.
      *
      * @param heartbeatPeriod the heartbeatPeriod
@@ -331,6 +377,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回Consumer给Provider重连的间隔。
+     *
      * Gets reconnectPeriod.
      *
      * @return the reconnectPeriod
@@ -340,6 +388,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 设置Consumer给Provider重连的间隔。
+     *
      * Sets reconnectPeriod.
      *
      * @param reconnectPeriod the reconnectPeriod
@@ -351,6 +401,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 返回附加配置参数的映射。
+     *
      * Gets parameters.
      *
      * @return the parameters
@@ -374,6 +426,8 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
     }
 
     /**
+     * 通过{@code parameters.put} 写入键值映射。
+     *
      * Sets parameter.
      *
      * @param key   the key
@@ -428,6 +482,11 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
         return getParameter(key) == null ? defaultValue : Boolean.parseBoolean(parameters.get(key));
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         return "RegistryConfig{" +
@@ -447,6 +506,12 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
             '}';
     }
 
+    /**
+     * 比较参与注册中心配置标识的字段，供按配置复用注册实例时判定相等。
+     *
+     * @param o {@code Object} 类型的 {@code o}
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -498,6 +563,11 @@ public class RegistryConfig extends AbstractIdConfig implements Serializable {
 
     }
 
+    /**
+     * 为当前对象的相等性约定计算散列值，供基于散列的容器使用。
+     *
+     * @return 整型值
+     */
     @Override
     public int hashCode() {
         int result = protocol.hashCode();

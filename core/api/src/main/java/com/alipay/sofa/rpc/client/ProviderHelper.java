@@ -26,12 +26,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 在地址字符串、配置和 ProviderInfo 之间做转换，供注册与路由两端共享。
+ * 实现入口见{@link #compareGroups}、{@link #compareProviders}。
+ *
  * Utils method of ProviderInfo or ProviderGroup
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class ProviderHelper {
     /**
+     * 将处理交给{@link #compareProviders}。
+     *
      * Compare two provider group, return add list and remove list
      *
      * @param oldGroup old provider group
@@ -47,6 +52,8 @@ public class ProviderHelper {
     }
 
     /**
+     * 通过{@code add.addAll} 合并一组元素，通过{@code remove.addAll} 合并一组元素。
+     *
      * Compare two provider list, return add list and remove list
      *
      * @param oldList old Provider list
@@ -87,6 +94,8 @@ public class ProviderHelper {
     }
 
     /**
+     * 相关处理见{@link #convertToMap}、{@link #compareProviders}。
+     *
      * Compare two provider group list, return add list and remove list
      *
      * @param oldGroups old provider group list
@@ -140,6 +149,12 @@ public class ProviderHelper {
         }
     }
 
+    /**
+     * 通过{@code map.put} 写入键值映射，通过{@code ps.addAll} 合并一组元素。
+     *
+     * @param providerGroups 按来源或名称组织的提供方分组
+     * @return 键值映射
+     */
     private static Map<String, List<ProviderInfo>> convertToMap(List<ProviderGroup> providerGroups) {
         Map<String, List<ProviderInfo>> map = new HashMap<String, List<ProviderInfo>>(providerGroups.size());
         for (ProviderGroup providerGroup : providerGroups) {
@@ -154,6 +169,8 @@ public class ProviderHelper {
     }
 
     /**
+     * 返回容器或文本是否为空的判断结果。
+     *
      * Is empty boolean.
      *
      * @param group the group
@@ -190,6 +207,8 @@ public class ProviderHelper {
     }
 
     /**
+     * 将地址描述还原为 ProviderInfo，使协议、主机、端口和附带参数进入消费者可使用的实例视图。
+     *
      * Parse url string to ProviderInfo.
      *
      * @param url the url

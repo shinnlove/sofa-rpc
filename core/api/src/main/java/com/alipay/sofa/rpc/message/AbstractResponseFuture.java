@@ -24,6 +24,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
+ * 向消费侧提供异步结果的等待与取得契约，具体实现将传输结果还原为调用结果。
+ * 具体处理见{@link #await0}、{@link #cancle0}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -65,6 +67,13 @@ public abstract class AbstractResponseFuture<V> implements ResponseFuture<V> {
         this.timeout = timeout;
     }
 
+    /**
+     * 等待该 Future 可提供结果，遵循对应重载的超时与异常约定。
+     *
+     * @return {@code V} 类型的返回结果
+     * @throws InterruptedException 等待过程中线程被中断
+     * @throws ExecutionException 执行该操作时向调用方传播的异常
+     */
     @Override
     public V get() throws InterruptedException, ExecutionException {
         try {
@@ -74,6 +83,16 @@ public abstract class AbstractResponseFuture<V> implements ResponseFuture<V> {
         }
     }
 
+    /**
+     * 相关处理见{@link #await}、{@link #clientTimeoutException}。
+     *
+     * @param timeout 此操作的超时设置
+     * @param unit {@code TimeUnit} 类型的 {@code unit}
+     * @return {@code V} 类型的返回结果
+     * @throws InterruptedException 等待过程中线程被中断
+     * @throws ExecutionException 执行该操作时向调用方传播的异常
+     * @throws TimeoutException 执行该操作时向调用方传播的异常
+     */
     @Override
     public V get(long timeout, TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
         long realTimeOut = unit.toMillis(timeout);
@@ -91,6 +110,11 @@ public abstract class AbstractResponseFuture<V> implements ResponseFuture<V> {
         throw clientTimeoutException();
     }
 
+    /**
+     * 将客户端超时及相应上下文转换成框架的超时异常。
+     *
+     * @return {@code TimeoutException} 类型的返回结果
+     */
     protected TimeoutException clientTimeoutException() {
         return new TimeoutException();
     }
@@ -115,6 +139,14 @@ public abstract class AbstractResponseFuture<V> implements ResponseFuture<V> {
         return await0(unit.toNanos(timeout), true);
     }
 
+    /**
+     * 相关处理见{@link #incWaiters}、{@link #decWaiters}。
+     *
+     * @param timeoutNanos 长整型值
+     * @param interruptable 布尔值
+     * @return 判断成立时返回 true
+     * @throws InterruptedException 等待过程中线程被中断
+     */
     private boolean await0(long timeoutNanos, boolean interruptable) throws InterruptedException {
         if (isDone()) {
             return true;
@@ -168,6 +200,11 @@ public abstract class AbstractResponseFuture<V> implements ResponseFuture<V> {
 
     private short waiters;
 
+    /**
+     * 判断 {@code waiters > 0} 是否成立。
+     *
+     * @return 判断成立时返回 true
+     */
     private boolean hasWaiters() {
         return waiters > 0;
     }
@@ -183,6 +220,12 @@ public abstract class AbstractResponseFuture<V> implements ResponseFuture<V> {
         waiters--;
     }
 
+    /**
+     * 相关处理见{@link #cancle0}、{@link #notifyListeners}。
+     *
+     * @param mayInterruptIfRunning 布尔值
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean cancel(boolean mayInterruptIfRunning) {
         boolean res = this.cancle0(mayInterruptIfRunning);
@@ -277,17 +320,29 @@ public abstract class AbstractResponseFuture<V> implements ResponseFuture<V> {
         return true;
     }
 
+    /**
+     * 返回任务是否已被取消。
+     *
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean isCancelled() {
         return cause == CANCELLATION_CAUSE;
     }
 
+    /**
+     * 返回异步操作是否已完成。
+     *
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean isDone() {
         return result != null || cause != null;
     }
 
     /**
+     * 将最新变化交给对应配置下登记的监听器。
+     *
      * notify all listener.
      */
     public abstract void notifyListeners();

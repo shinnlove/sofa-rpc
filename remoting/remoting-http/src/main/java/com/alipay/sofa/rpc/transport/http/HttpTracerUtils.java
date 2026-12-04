@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 为 HTTP 传输提供请求上下文、端点处理或 TLS 配置。 具体处理见{@link #parseTraceKey}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -42,6 +43,8 @@ public class HttpTracerUtils {
     }
 
     /**
+     * 委托 {@code key.startsWith} 处理并返回其结果。
+     *
      * Is a tracer key
      *
      * @param key tracer key
@@ -52,6 +55,8 @@ public class HttpTracerUtils {
     }
 
     /**
+     * 通过{@code tracerMap.put} 写入键值映射。
+     *
      * Parse tracer key
      *
      * @param tracerMap tracer map

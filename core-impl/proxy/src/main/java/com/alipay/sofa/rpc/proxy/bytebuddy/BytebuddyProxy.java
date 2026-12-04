@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 通过 Byte Buddy 为服务接口生成代理，并把业务方法转入代理调用处理器。
  * @author bystander
  * @version $Id: BytebuddyProxy.java, v 0.1 2019年01月29日 20:18 bystander Exp $
  */
@@ -51,6 +52,15 @@ public class BytebuddyProxy implements Proxy {
      */
     private static final Map<Class, Class> PROXY_CLASS_MAP = new ConcurrentHashMap<Class, Class>();
 
+    /**
+     * 为业务接口取得代理实例，将方法调用交给传入的执行入口。
+     *
+     * @param <T> 类型参数
+     * @param interfaceClass 对外暴露的接口类型
+     * @param proxyInvoker 承接后续调用的执行入口
+     * @return 接口或声明类型对应的结果
+     * @see com.alipay.sofa.rpc.proxy.Proxy#getProxy
+     */
     @Override
     public <T> T getProxy(Class<T> interfaceClass, Invoker proxyInvoker) {
 
@@ -79,11 +89,24 @@ public class BytebuddyProxy implements Proxy {
 
     }
 
+    /**
+     * 从当前实现或代理中取得相应的调用器。
+     *
+     * @param proxyObject {@code Object} 类型的 {@code proxyObject}
+     * @return 承接调用的执行入口
+     * @see com.alipay.sofa.rpc.proxy.Proxy#getInvoker
+     */
     @Override
     public Invoker getInvoker(Object proxyObject) {
         return parseInvoker(proxyObject);
     }
 
+    /**
+     * 从代理暴露的结构中还原其绑定的调用器。
+     *
+     * @param proxyObject {@code Object} 类型的 {@code proxyObject}
+     * @return 承接调用的执行入口
+     */
     public static Invoker parseInvoker(Object proxyObject) {
         try {
             Field field = proxyObject.getClass().getField("handler");

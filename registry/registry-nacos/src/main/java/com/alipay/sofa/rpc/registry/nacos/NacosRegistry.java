@@ -52,6 +52,9 @@ import java.util.concurrent.ConcurrentMap;
 import static com.alipay.sofa.rpc.common.utils.StringUtils.CONTEXT_SEP;
 
 /**
+ * 将服务实例注册到 Nacos 并订阅服务变化，向 RPC 层交付提供方分组。
+ * 实现入口见{@link #subscribe}、{@link #register}。
+ *
  * <p>Simple Nacos registry. Features: <br/>
  * 1. register publisher as instance to nacos server.
  * 2. subscribe instances change event
@@ -103,6 +106,8 @@ public class NacosRegistry extends Registry {
     private Properties                                    nacosConfig       = new Properties();
 
     /**
+     * 将{@code registryConfig} 传给父类，沿用父类的初始化流程。
+     *
      * Instantiates a new Nacos registry.
      *
      * @param registryConfig the registry config
@@ -111,6 +116,11 @@ public class NacosRegistry extends Registry {
         super(registryConfig);
     }
 
+    /**
+     * 通过{@code nacosConfig.put} 写入键值映射。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public synchronized void init() {
         if (namingService != null) {
@@ -168,6 +178,12 @@ public class NacosRegistry extends Registry {
         return true;
     }
 
+    /**
+     * 按当前注册实现登记提供方，使订阅同一服务的消费者能够取得地址。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#register
+     */
     @Override
     public void register(ProviderConfig config) {
         String appName = config.getAppName();
@@ -206,6 +222,12 @@ public class NacosRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unRegister
+     */
     @Override
     public void unRegister(ProviderConfig config) {
         String appName = config.getAppName();
@@ -245,6 +267,12 @@ public class NacosRegistry extends Registry {
 
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnRegister
+     */
     @Override
     public void batchUnRegister(List<ProviderConfig> configs) {
         for (ProviderConfig config : configs) {
@@ -257,6 +285,13 @@ public class NacosRegistry extends Registry {
         }
     }
 
+    /**
+     * 为消费者建立订阅，接收当前提供方或后续地址变化。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe(final ConsumerConfig config) {
         String appName = config.getAppName();
@@ -310,6 +345,12 @@ public class NacosRegistry extends Registry {
         return null;
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unSubscribe
+     */
     @Override
     public void unSubscribe(ConsumerConfig config) {
         if (config.isSubscribe()) {
@@ -334,6 +375,12 @@ public class NacosRegistry extends Registry {
         }
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnSubscribe
+     */
     @Override
     public void batchUnSubscribe(List<ConsumerConfig> configs) {
         for (ConsumerConfig config : configs) {
@@ -341,6 +388,11 @@ public class NacosRegistry extends Registry {
         }
     }
 
+    /**
+     * 相关处理见{@link #unRegister}、{@link #unSubscribe}。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         for (ProviderConfig providerConfig : providerInstances.keySet()) {

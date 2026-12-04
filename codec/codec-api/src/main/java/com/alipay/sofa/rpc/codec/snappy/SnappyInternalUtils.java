@@ -16,6 +16,10 @@
  */
 package com.alipay.sofa.rpc.codec.snappy;
 
+/**
+ * 为 Snappy 编解码提供对底层字节存储的访问和复制操作。
+ * 具体处理见{@link #badPositionIndex}、{@link #badPositionIndexes}。
+ */
 final class SnappyInternalUtils {
     private SnappyInternalUtils() {
     }
@@ -53,6 +57,16 @@ final class SnappyInternalUtils {
 
     static final boolean        HAS_UNSAFE = memory.fastAccessSupported();
 
+    /**
+     * 将处理交给{@link #checkPositionIndexes}。
+     *
+     * @param left 字节数组
+     * @param leftIndex 整型值
+     * @param right 字节数组
+     * @param rightIndex 整型值
+     * @param length 整型值
+     * @return 判断成立时返回 true
+     */
     static boolean equals(byte[] left, int leftIndex, byte[] right, int rightIndex, int length) {
         checkPositionIndexes(leftIndex, leftIndex + length, left.length);
         checkPositionIndexes(rightIndex, rightIndex + length, right.length);
@@ -65,26 +79,71 @@ final class SnappyInternalUtils {
         return true;
     }
 
+    /**
+     * 从给定位置读取当前压缩算法所需的数据。
+     *
+     * @param data 待处理数据
+     * @param index 整型值
+     * @return 整型值
+     */
     public static int lookupShort(short[] data, int index) {
         return memory.lookupShort(data, index);
     }
 
+    /**
+     * 从给定位置读取当前压缩算法所需的数据。
+     *
+     * @param data 待处理数据
+     * @param index 整型值
+     * @return 整型值
+     */
     public static int loadByte(byte[] data, int index) {
         return memory.loadByte(data, index);
     }
 
+    /**
+     * 从给定位置读取当前压缩算法所需的数据。
+     *
+     * @param data 待处理数据
+     * @param index 整型值
+     * @return 整型值
+     */
     static int loadInt(byte[] data, int index) {
         return memory.loadInt(data, index);
     }
 
+    /**
+     * 从指定起点复制当前算法需要的字节段。
+     *
+     * @param src 字节数组
+     * @param srcIndex 整型值
+     * @param dest 字节数组
+     * @param destIndex 整型值
+     */
     static void copyLong(byte[] src, int srcIndex, byte[] dest, int destIndex) {
         memory.copyLong(src, srcIndex, dest, destIndex);
     }
 
+    /**
+     * 从给定位置读取当前压缩算法所需的数据。
+     *
+     * @param data 待处理数据
+     * @param index 整型值
+     * @return 长整型值
+     */
     static long loadLong(byte[] data, int index) {
         return memory.loadLong(data, index);
     }
 
+    /**
+     * 从指定起点复制当前算法需要的字节段。
+     *
+     * @param input 字节数组
+     * @param inputIndex 整型值
+     * @param output 字节数组
+     * @param outputIndex 整型值
+     * @param length 整型值
+     */
     static void copyMemory(byte[] input, int inputIndex, byte[] output, int outputIndex, int length) {
         memory.copyMemory(input, inputIndex, output, outputIndex, length);
     }
@@ -105,6 +164,13 @@ final class SnappyInternalUtils {
         }
     }
 
+    /**
+     * 将处理交给{@link #badPositionIndexes}。
+     *
+     * @param start 整型值
+     * @param end 整型值
+     * @param size 整型值
+     */
     static void checkPositionIndexes(int start, int end, int size) {
         // Carefully optimized for execution by hotspot (explanatory comment above)
         if (start < 0 || end < start || end > size) {
@@ -112,6 +178,14 @@ final class SnappyInternalUtils {
         }
     }
 
+    /**
+     * 将处理交给{@link #badPositionIndex}。
+     *
+     * @param start 整型值
+     * @param end 整型值
+     * @param size 整型值
+     * @return 文本值
+     */
     static String badPositionIndexes(int start, int end, int size) {
         if (start < 0 || start > size) {
             return badPositionIndex(start, size, "start index");

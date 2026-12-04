@@ -29,6 +29,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 按客户端传输配置选择协议实现，使集群可以用统一的 ClientTransport 发送。
+ * 实现入口见{@link #releaseTransport}、{@link #closeAll}。
+ *
  * Factory of ClientTransport
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -92,6 +95,8 @@ public class ClientTransportFactory {
     }
 
     /**
+     * 根据目标传输配置选择协议扩展，为消费者建立相应 transport。
+     *
      * 通过配置获取长连接
      *
      * @param config 传输层配置
@@ -115,6 +120,11 @@ public class ClientTransportFactory {
         }
     }
 
+    /**
+     * 返回不可复用长连接管理器。
+     *
+     * @return {@code ClientTransportHolder} 类型的返回结果
+     */
     @VisibleForTesting
     static ClientTransportHolder getClientTransportHolder() {
         return CLIENT_TRANSPORT_HOLDER;
@@ -177,6 +187,8 @@ public class ClientTransportFactory {
     }
 
     /**
+     * 通过{@code REVERSE_CLIENT_TRANSPORT_MAP.remove} 移除相应条目。
+     *
      * Remove client transport from reverse map by channel key
      *
      * @param channelKey channel key

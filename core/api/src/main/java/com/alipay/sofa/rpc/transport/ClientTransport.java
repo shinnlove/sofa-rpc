@@ -25,6 +25,9 @@ import com.alipay.sofa.rpc.message.ResponseFuture;
 import java.net.InetSocketAddress;
 
 /**
+ * 在消费者侧描述、持有或操作传输，使上层能用统一契约向所选实例发送请求。
+ * 具体处理见{@link #asyncSend}、{@link #syncSend}。
+ *
  * ClientTransport
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

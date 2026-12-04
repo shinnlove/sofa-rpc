@@ -25,6 +25,9 @@ import com.alipay.sofa.rpc.core.response.SofaResponse;
 import com.alipay.sofa.rpc.message.http.HttpResponseFuture;
 
 /**
+ * 将 HTTP 响应交给客户端对应的调用方式，处理通道事件和结果交付。
+ * 具体处理见{@link #doOnResponse}、{@link #doOnException}。
+ *
  * 同步调用的响应处理器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -38,6 +41,8 @@ public class SyncInvokeClientHandler extends AbstractHttpClientHandler {
     public HttpResponseFuture rpcFuture;
 
     /**
+     * 构造时保存请求结果Future。
+     *
      * Instantiates a new SyncInvokeClientHandler.
      *
      * @param consumerConfig the consumer config

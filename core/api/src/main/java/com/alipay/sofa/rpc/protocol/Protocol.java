@@ -20,6 +20,9 @@ import com.alipay.sofa.rpc.common.annotation.Unstable;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 定义通信协议及其识别或编码边界，使传输层可以按协议选择对应处理。
+ * 具体处理见{@link #negotiator}、{@link #protocolInfo}。
+ *
  * 协议：包括基本信息，协商接口，编码器，解码器
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

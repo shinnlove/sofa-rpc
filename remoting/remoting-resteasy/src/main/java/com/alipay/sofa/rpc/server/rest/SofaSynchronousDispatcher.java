@@ -28,11 +28,18 @@ import org.jboss.resteasy.spi.ResteasyProviderFactory;
 import javax.ws.rs.ext.Providers;
 
 /**
+ * 适配 JAX-RS 和 RESTEasy 的资源注册、方法定位、分发或客户端构建。 具体处理见{@link #invoke}。
+ *
  * SofaSynchronousDispatcher base on SynchronousDispatcher
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class SofaSynchronousDispatcher extends SynchronousDispatcher {
+    /**
+     * 将 {@code providerFactory}、{@code registry} 保存在本实例中，供后续操作复用。
+     *
+     * @param providerFactory {@code ResteasyProviderFactory} 类型的 {@code providerFactory}
+     */
     public SofaSynchronousDispatcher(ResteasyProviderFactory providerFactory) {
         super(providerFactory);
         this.providerFactory = providerFactory;

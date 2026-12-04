@@ -19,16 +19,28 @@ package com.alipay.sofa.rpc.event;
 import com.alipay.sofa.rpc.config.ProviderConfig;
 
 /**
+ * 记录服务订阅或发布发生时的配置，供进程内事件订阅者观察。
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
  */
 public class ProviderPubEvent implements Event {
 
+    /** 待发布服务的接口、实现与发布配置。 */
     private ProviderConfig providerConfig;
 
+    /**
+     * 构造时保存待发布服务的接口、实现与发布配置。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     */
     public ProviderPubEvent(ProviderConfig providerConfig) {
         this.providerConfig = providerConfig;
     }
 
+    /**
+     * 返回待发布服务的接口、实现与发布配置。
+     *
+     * @return {@code ProviderConfig} 类型的返回结果
+     */
     public ProviderConfig getProviderConfig() {
         return providerConfig;
     }

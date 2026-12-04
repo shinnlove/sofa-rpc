@@ -20,14 +20,35 @@ import static com.alipay.sofa.rpc.codec.snappy.SnappyInternalUtils.copyLong;
 import static com.alipay.sofa.rpc.codec.snappy.SnappyInternalUtils.loadByte;
 import static com.alipay.sofa.rpc.codec.snappy.SnappyInternalUtils.lookupShort;
 
+/**
+ * 将 Snappy 压缩块还原到调用方提供的目标区域。
+ * 实现入口见{@link #decompressAllTags}、{@link #decompressTagSlow}。
+ */
 final class SnappyDecompressor {
     private static final int MAX_INCREMENT_COPY_OVERFLOW = 20;
 
+    /**
+     * 将处理交给{@link #readUncompressedLength}。
+     *
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @return 整型值
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
+     */
     public static int getUncompressedLength(byte[] compressed, int compressedOffset)
         throws CorruptionException {
         return readUncompressedLength(compressed, compressedOffset)[0];
     }
 
+    /**
+     * 按当前格式还原压缩数据，供上层消息解码继续处理。
+     *
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @param compressedSize 整型值
+     * @return 字节数组
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
+     */
     public static byte[] uncompress(byte[] compressed, int compressedOffset, int compressedSize)
         throws CorruptionException {
         // Read the uncompressed length from the front of the compressed input
@@ -57,6 +78,17 @@ final class SnappyDecompressor {
         return uncompressed;
     }
 
+    /**
+     * 按当前格式还原压缩数据，供上层消息解码继续处理。
+     *
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @param compressedSize 整型值
+     * @param uncompressed 字节数组
+     * @param uncompressedOffset 整型值
+     * @return 整型值
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
+     */
     public static int uncompress(byte[] compressed, int compressedOffset, int compressedSize, byte[] uncompressed,
                                  int uncompressedOffset)
         throws CorruptionException {
@@ -87,6 +119,17 @@ final class SnappyDecompressor {
         return expectedLength;
     }
 
+    /**
+     * 相关处理见{@link #readTrailer}、{@link #copyLiteral}。
+     *
+     * @param input 字节数组
+     * @param inputOffset 整型值
+     * @param inputSize 整型值
+     * @param output 字节数组
+     * @param outputOffset 整型值
+     * @return 整型值
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
+     */
     private static int decompressAllTags(
                                          final byte[] input,
                                          final int inputOffset,
@@ -186,6 +229,8 @@ final class SnappyDecompressor {
     }
 
     /**
+     * 相关处理见{@link #copyLiteral}、{@link #incrementalCopyFastPath}。
+     *
      * This is a second copy of the inner loop of decompressTags used when near the end
      * of the input. The key difference is the reading of the trailer bytes.  The fast
      * code does a blind read of the next 4 bytes as an int, and this code assembles
@@ -194,6 +239,15 @@ final class SnappyDecompressor {
      * small differences costs like 10-20% of the throughput.  I'm hoping in future
      * versions of hot-spot this code can be integrated into the main loop but for now
      * it is worth the extra maintenance pain to get the extra 10-20%.
+     *
+     * @param input 字节数组
+     * @param ipIndex 整型值
+     * @param output 字节数组
+     * @param outputLimit 整型值
+     * @param outputOffset 整型值
+     * @param opIndex 整型值
+     * @return {@code int[]} 类型的返回结果
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
      */
     private static int[] decompressTagSlow(byte[] input, int ipIndex, byte[] output, int outputLimit, int outputOffset,
                                            int opIndex)
@@ -262,6 +316,16 @@ final class SnappyDecompressor {
         return SnappyInternalUtils.loadInt(data, index) & wordmask[bytes];
     }
 
+    /**
+     * 将一个 literal 段复制到解压输出位置，并检查输入及输出边界。
+     *
+     * @param input 字节数组
+     * @param ipIndex 整型值
+     * @param output 字节数组
+     * @param opIndex 整型值
+     * @param length 整型值
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
+     */
     private static void copyLiteral(byte[] input, int ipIndex, byte[] output, int opIndex, int length)
         throws CorruptionException {
         assert length > 0;
@@ -384,8 +448,15 @@ final class SnappyDecompressor {
                                                };
 
     /**
+     * 从压缩块开头读取变长长度字段，得到目标输出大小。
+     *
      * Reads the variable length integer encoded a the specified offset, and
      * returns this length with the number of bytes read.
+     *
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @return {@code int[]} 类型的返回结果
+     * @throws CorruptionException 执行该操作时向调用方传播的异常
      */
     private static int[] readUncompressedLength(byte[] compressed, int compressedOffset)
         throws CorruptionException {

@@ -36,6 +36,8 @@ import java.util.Set;
 import org.msgpack.MessagePack;
 
 /**
+ * 为 Serializer 扩展提供相应格式的对象编码和还原；请求方和提供方通过格式编号对齐处理方式。
+ * 具体处理见{@link #decodeSofaRequest}、{@link #decodeSofaResponse}。
  * @author leyou240
  * @create 2019/10/12 18:04
  */
@@ -45,6 +47,15 @@ public class MsgPackSerializer extends AbstractSerializer {
     private final MsgPackHelper helper = new MsgPackHelper();
     private final Set<Class<?>> registerSet = new ConcurrentHashSet<>();
 
+    /**
+     * 按当前实现的输出格式写入编码数据。
+     *
+     * @param object {@code Object} 类型的 {@code object}
+     * @param context 键值映射
+     * @return {@code AbstractByteBuf} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.Serializer#encode
+     */
     @Override
     public AbstractByteBuf encode(Object object, Map<String, String> context) throws SofaRpcException {
         if (object == null) {
@@ -83,6 +94,16 @@ public class MsgPackSerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 按照本解码器负责的格式读取输入，交付解码后的结果。
+     *
+     * @param data 待处理数据
+     * @param clazz 消息类型或其表示
+     * @param context 键值映射
+     * @return {@code Object} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.Serializer#decode(com.alipay.sofa.rpc.transport.AbstractByteBuf, Class, java.util.Map)
+     */
     @Override
     public Object decode(AbstractByteBuf data, Class clazz, Map<String, String> context) throws SofaRpcException {
 
@@ -114,6 +135,15 @@ public class MsgPackSerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 按照本解码器负责的格式读取输入，交付解码后的结果。
+     *
+     * @param data 待处理数据
+     * @param template {@code Object} 类型的 {@code template}
+     * @param context 键值映射
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.Serializer#decode(com.alipay.sofa.rpc.transport.AbstractByteBuf, Object, java.util.Map)
+     */
     @Override
     public void decode(AbstractByteBuf data, Object template, Map<String, String> context) throws SofaRpcException {
         if (template == null) {
@@ -127,6 +157,14 @@ public class MsgPackSerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 将处理交给{@link #encode}。
+     *
+     * @param sofaRequest RPC 请求
+     * @param context 键值映射
+     * @return {@code AbstractByteBuf} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     */
     protected AbstractByteBuf encodeSofaRequest(SofaRequest sofaRequest, Map<String, String> context)
             throws SofaRpcException {
         Object[] args = sofaRequest.getMethodArgs();
@@ -136,6 +174,14 @@ public class MsgPackSerializer extends AbstractSerializer {
         return encode(args[0], context);
     }
 
+    /**
+     * 将处理交给{@link #encode}。
+     *
+     * @param sofaResponse RPC 响应
+     * @param context 键值映射
+     * @return {@code AbstractByteBuf} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     */
     protected AbstractByteBuf encodeSofaResponse(SofaResponse sofaResponse, Map<String, String> context)
             throws SofaRpcException {
         AbstractByteBuf byteBuf;
@@ -155,6 +201,13 @@ public class MsgPackSerializer extends AbstractSerializer {
         return byteBuf;
     }
 
+    /**
+     * 相关处理见{@link #parseRequestHeader}、{@code decode}。
+     *
+     * @param data 待处理数据
+     * @param sofaRequest RPC 请求
+     * @param head 键值映射
+     */
     private void decodeSofaRequest(AbstractByteBuf data, SofaRequest sofaRequest, Map<String, String> head) {
         if (head == null) {
             throw buildDeserializeError("head is null!");
@@ -197,6 +250,13 @@ public class MsgPackSerializer extends AbstractSerializer {
         sofaRequest.setMethodArgSigs(new String[]{requestClass.getName()});
     }
 
+    /**
+     * 提取消息头中的字段，供请求或响应处理阶段读取。
+     *
+     * @param key 当前操作所用的键或值
+     * @param headerMap 键值映射
+     * @param sofaRequest RPC 请求
+     */
     private void parseRequestHeader(String key, Map<String, String> headerMap,
                                     SofaRequest sofaRequest) {
         Map<String, String> traceMap = new HashMap<>(8);
@@ -206,6 +266,13 @@ public class MsgPackSerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 将处理交给{@code decode}。
+     *
+     * @param data 待处理数据
+     * @param sofaResponse RPC 响应
+     * @param head 键值映射
+     */
     private void decodeSofaResponse(AbstractByteBuf data, SofaResponse sofaResponse, Map<String, String> head) {
         if (head == null) {
             throw buildDeserializeError("head is null!");

@@ -20,24 +20,43 @@ import com.alipay.sofa.rpc.config.ProviderConfig;
 import com.alipay.sofa.rpc.config.ServerConfig;
 
 /**
+ * 表示服务处理器在本地 Server 的登记或撤销，订阅方可追踪发布边界。
  * @author Even
  * @date 2024/4/28 17:19
  */
 public class ProviderProcessorUnRegistryEvent implements Event {
 
+    /** 待发布服务的接口、实现与发布配置。 */
     private final ProviderConfig providerConfig;
 
+    /** 监听端点与执行器配置。 */
     private final ServerConfig   serverConfig;
 
+    /**
+     * 构造时保存待发布服务的接口、实现与发布配置和监听端点与执行器配置。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param serverConfig 监听端点与执行器配置
+     */
     public ProviderProcessorUnRegistryEvent(ProviderConfig providerConfig, ServerConfig serverConfig) {
         this.providerConfig = providerConfig;
         this.serverConfig = serverConfig;
     }
 
+    /**
+     * 返回待发布服务的接口、实现与发布配置。
+     *
+     * @return {@code ProviderConfig} 类型的返回结果
+     */
     public ProviderConfig getProviderConfig() {
         return providerConfig;
     }
 
+    /**
+     * 返回监听端点与执行器配置。
+     *
+     * @return {@code ServerConfig} 类型的返回结果
+     */
     public ServerConfig getServerConfig() {
         return serverConfig;
     }

@@ -23,6 +23,8 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
+ * 将待执行工作放入队列，按批交给执行器处理。 实现入口见{@link #run}、{@link #scheduleFlush}。
+ *
  * 批量执行队列
  *
  * @author chengming
@@ -38,27 +40,51 @@ public class BatchExecutorQueue<T> {
 
     private final int           chunkSize;
 
+    /**
+     * 使用{@code DEFAULT_QUEUE_SIZE} 调用本类的另一构造入口，沿用相同的初始化流程。
+     */
     public BatchExecutorQueue() {
         this(DEFAULT_QUEUE_SIZE);
     }
 
+    /**
+     * 构造时以 {@code new ConcurrentLinkedQueue<>()} 初始化 {@code queue}。
+     *
+     * @param chunkSize 整型值
+     */
     public BatchExecutorQueue(int chunkSize) {
         this.queue = new ConcurrentLinkedQueue<>();
         this.scheduled = new AtomicBoolean(false);
         this.chunkSize = chunkSize;
     }
 
+    /**
+     * 将处理交给{@link #scheduleFlush}。
+     *
+     * @param message {@code T} 类型的 {@code message}
+     * @param executor 执行本步骤任务的线程执行器
+     */
     public void enqueue(T message, Executor executor) {
         queue.add(message);
         scheduleFlush(executor);
     }
 
+    /**
+     * 将处理交给{@link #run}。
+     *
+     * @param executor 执行本步骤任务的线程执行器
+     */
     protected void scheduleFlush(Executor executor) {
         if (scheduled.compareAndSet(false, true)) {
             executor.execute(() -> this.run(executor));
         }
     }
 
+    /**
+     * 相关处理见{@link #flush}、{@link #prepare}。
+     *
+     * @param executor 执行本步骤任务的线程执行器
+     */
     void run(Executor executor) {
         try {
             Queue<T> snapshot = new LinkedList<>();
@@ -96,6 +122,11 @@ public class BatchExecutorQueue<T> {
     protected void prepare(T item) {
     }
 
+    /**
+     * 把仍在缓冲区或写队列中的内容交给下游输出。
+     *
+     * @param item {@code T} 类型的 {@code item}
+     */
     protected void flush(T item) {
     }
 

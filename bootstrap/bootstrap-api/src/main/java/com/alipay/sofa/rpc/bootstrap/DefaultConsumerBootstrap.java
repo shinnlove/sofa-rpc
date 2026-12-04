@@ -63,6 +63,9 @@ import static com.alipay.sofa.rpc.common.RpcConstants.REGISTRY_PROTOCOL_DOMAIN;
 import static com.alipay.sofa.common.config.SofaConfigs.getOrDefault;
 
 /**
+ * 先为订阅回调准备监听器，再初始化集群和构造代理。代理只创建一次，地址变化由监听器交给集群。
+ * 实现入口见{@link #refer}、{@link #subscribeFromRegistries}。
+ *
  * Default consumer bootstrap.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -85,6 +88,8 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
     }
 
     /**
+     * 绑定本次服务引用的接口代理，下一次 refer 可以直接复用。
+     *
      * 代理实现类
      */
     protected transient volatile T                              proxyIns;
@@ -100,15 +105,26 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
     protected transient volatile Cluster                        cluster;
 
     /**
+     * 协调多个注册中心首批地址到达的计数门闩。
+     *
      * 计数器
      */
     protected transient volatile CountDownLatch                 respondRegistries;
 
     /**
+     * 按引用配置的键统计引用数，供重复引用检查。
+     *
      * 发布的调用者配置（含计数器）
      */
     protected final static ConcurrentMap<String, AtomicInteger> REFERRED_KEYS = new ConcurrentHashMap<String, AtomicInteger>();
 
+    /**
+     * 建立地址监听器后初始化 Cluster，随后把协议调用器绑定到新代理。同一配置的后续引用复用已建立的代理。
+     *
+     * @return 接口或声明类型对应的结果
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#refer
+     * @see #subscribe()
+     */
     @Override
     public T refer() {
         if (proxyIns != null) {
@@ -157,10 +173,12 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
                 consumerConfig.setConfigListener(configListener);
                 consumerConfig.setProviderInfoListener(buildProviderInfoListener(this));
                 // init cluster
+                // 地址通知可能在订阅期间到达，此时前面的两个监听器必须已经安装。
                 cluster.init();
                 // 构造Invoker对象（执行链）
                 proxyInvoker = buildClientProxyInvoker(this);
                 // 创建代理类
+                // 后续业务线程持有这个接口代理；地址列表仍由集群随订阅事件更新。
                 proxyIns = (T) ProxyFactory.buildProxy(consumerConfig.getProxy(), consumerConfig.getProxyClass(),
                     proxyInvoker);
 
@@ -206,6 +224,8 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
     }
 
     /**
+     * 通用消费者启动器预留的参数校验钩子，此实现直接返回，协议子类可以补充检查。
+     *
      * for check fields and parameters of consumer config
      */
     protected void checkParameters() {
@@ -213,6 +233,8 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
     }
 
     /**
+     * 建立修改本次引用属性时使用的监听器，超时或集群变更由其处理。
+     *
      * Build ConfigListener for consumer bootstrap.
      *
      * @param bootstrap ConsumerBootstrap
@@ -223,6 +245,8 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
     }
 
     /**
+     * 把订阅通知连接到当前集群的地址更新入口。
+     *
      * Build ProviderInfoListener for consumer bootstrap.
      *
      * @param bootstrap ConsumerBootstrap
@@ -233,6 +257,8 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
     }
 
     /**
+     * 创建本协议专用的代理调用器，供业务接口代理绑定。
+     *
      * Build ClientProxyInvoker for consumer bootstrap.
      *
      * @param bootstrap ConsumerBootstrap
@@ -242,6 +268,11 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         return new DefaultClientProxyInvoker(bootstrap);
     }
 
+    /**
+     * 反向释放代理引用所持有的集群与订阅资源，清理运行时对本次引用的记录。
+     *
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#unRefer
+     */
     @Override
     public void unRefer() {
         if (proxyIns == null) {
@@ -274,6 +305,12 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         unSubscribe();
     }
 
+    /**
+     * 按直连配置或注册中心集合选择订阅来源，向集群返回初次建立连接所需的地址分组。
+     *
+     * @return 列表
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe() {
         List<ProviderGroup> result = null;
@@ -292,12 +329,20 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         return result;
     }
 
+    /**
+     * 检查多个注册中心首批通知的门闩；未创建门闩或计数已清零时返回已就绪。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#isSubscribed
+     */
     @Override
     public boolean isSubscribed() {
         return respondRegistries == null || respondRegistries.getCount() <= 0;
     }
 
     /**
+     * 逐个启动注册中心并订阅；同时处理直接返回的列表和监听器反馈，协调多个来源的首批响应。
+     *
      * Subscribe provider list from all registries, the providers will be merged.
      *
      * @return Provider group list
@@ -408,6 +453,8 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
          */
         private ProviderInfoListener providerInfoListener;
         /**
+         * 协调多个注册中心首次响应的门闩。
+         *
          * CountDownLatch of respond registries.
          */
         private CountDownLatch       respondRegistries;
@@ -416,12 +463,22 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
          */
         private AtomicBoolean        hasRespond = new AtomicBoolean(false);
 
+        /**
+         * 构造时保存协调多个注册中心首次响应的门闩。
+         *
+         * @param providerInfoListener {@code ProviderInfoListener} 类型的 {@code providerInfoListener}
+         * @param respondRegistries 协调多个注册中心首次响应的门闩
+         */
         public WrapperClusterProviderInfoListener(ProviderInfoListener providerInfoListener,
                                                   CountDownLatch respondRegistries) {
             this.providerInfoListener = providerInfoListener;
             this.respondRegistries = respondRegistries;
         }
 
+        /**
+         * 通过{@code hasRespond.compareAndSet} 以原子比较更新状态，
+         * 通过{@code respondRegistries.countDown} 释放等待信号。
+         */
         private void doCountDown() {
             if (respondRegistries != null && hasRespond.compareAndSet(false, true)) {
                 respondRegistries.countDown();
@@ -429,23 +486,47 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
             }
         }
 
+        /**
+         * 把新出现的提供方接入当前地址或连接视图。
+         *
+         * @param group 实例所属分组
+         * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#addProvider
+         */
         @Override
         public void addProvider(ProviderGroup group) {
             providerInfoListener.addProvider(group);
             doCountDown();
         }
 
+        /**
+         * 从当前视图移除已退出的提供方。
+         *
+         * @param group 实例所属分组
+         * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#removeProvider
+         */
         @Override
         public void removeProvider(ProviderGroup group) {
             providerInfoListener.removeProvider(group);
         }
 
+        /**
+         * 用新的地址分组协调当前持有的实例信息。
+         *
+         * @param group 实例所属分组
+         * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateProviders
+         */
         @Override
         public void updateProviders(ProviderGroup group) {
             providerInfoListener.updateProviders(group);
             doCountDown();
         }
 
+        /**
+         * 用完整的提供方分组快照更新消费侧视图。
+         *
+         * @param groups 列表
+         * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateAllProviders
+         */
         @Override
         public void updateAllProviders(List<ProviderGroup> groups) {
             providerInfoListener.updateAllProviders(groups);
@@ -468,6 +549,12 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
             supportDynamicConfigKeys.add(RpcConstants.CONFIG_KEY_LOADBALANCER);
         }
 
+        /**
+         * 将处理交给{@link #attrUpdated}。
+         *
+         * @param event 当前通知事件
+         * @see com.alipay.sofa.rpc.listener.ConfigListener#process
+         */
         @Override
         public void process(ConfigChangedEvent event) {
             // 清除上次的动态配置值缓存
@@ -497,11 +584,23 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
             attrUpdated(newValueMap);
         }
 
+        /**
+         * 该实现保留此回调入口，调用后直接返回。
+         *
+         * @param newValueMap 键值映射
+         * @see com.alipay.sofa.rpc.listener.ConfigListener#configChanged
+         */
         @Override
         public void configChanged(Map newValueMap) {
 
         }
 
+        /**
+         * 将处理交给{@link #switchCluster}。
+         *
+         * @param newValueMap 键值映射
+         * @see com.alipay.sofa.rpc.listener.ConfigListener#attrUpdated
+         */
         @Override
         public synchronized void attrUpdated(Map newValueMap) {
             String appName = consumerConfig.getAppName();
@@ -557,6 +656,8 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         }
 
         /**
+         * 在消费者配置发生切换时建立并初始化新集群，更换代理使用的集群引用并处理旧集群。
+         *
          * Switch cluster.
          *
          * @throws Exception the exception
@@ -592,11 +693,23 @@ public class DefaultConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         }
     }
 
+    /**
+     * 返回当前服务引用的集群实例。
+     *
+     * @return {@code Cluster} 类型的返回结果
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#getCluster
+     */
     @Override
     public Cluster getCluster() {
         return cluster;
     }
 
+    /**
+     * 返回业务侧持有的服务接口代理。
+     *
+     * @return 接口或声明类型对应的结果
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#getProxyIns
+     */
     @Override
     public T getProxyIns() {
         return proxyIns;

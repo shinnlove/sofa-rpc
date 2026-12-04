@@ -60,6 +60,9 @@ import static com.alipay.sofa.rpc.registry.utils.RegistryUtils.convertProviderTo
 import static com.alipay.sofa.rpc.registry.utils.RegistryUtils.getServerHost;
 
 /**
+ * 在北极星的实例发现或配置模型与 RPC 注册订阅接口之间做适配。
+ * 具体处理见{@link #register}、{@link #buildPolarisRegister}。
+ *
  * the main logic of polaris registry, similar to consul
  *
  * @author <a href=mailto:bner666@gmail.com>ZhangLibin</a>
@@ -71,6 +74,7 @@ public class PolarisRegistry extends Registry {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PolarisRegistry.class);
 
+    /** 配置或调用附带的键值参数。 */
     private final PolarisRegistryProperties properties;
 
     public ProviderAPI providerAPI;
@@ -84,15 +88,31 @@ public class PolarisRegistry extends Registry {
     private Map<String, PolarisWatcher> polarisWatchers = new ConcurrentHashMap<>();
 
 
+    /**
+     * 构造时以 {@code new PolarisRegistryProperties(registryConfig.getParameters())} 初始化 {@code properties}。
+     *
+     * @param registryConfig 注册中心协议、地址和连接配置
+     */
     protected PolarisRegistry(RegistryConfig registryConfig) {
         super(registryConfig);
         this.properties = new PolarisRegistryProperties(registryConfig.getParameters());
     }
 
+    /**
+     * 按照本协议或注册实现的命名规则生成服务名称。
+     *
+     * @param config 当前对象使用的配置
+     * @return 文本值
+     */
     public static String buildServiceName(AbstractInterfaceConfig config) {
         return ConfigUniqueNameGenerator.getUniqueName(config);
     }
 
+    /**
+     * 向 {@code serverConnector} 写入{@code addresses}、连接或调用的超时设置，单位为毫秒、当前使用的通信协议。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public void init() {
         if (providerAPI != null) {
@@ -120,6 +140,12 @@ public class PolarisRegistry extends Registry {
         return true;
     }
 
+    /**
+     * 按当前注册实现登记提供方，使订阅同一服务的消费者能够取得地址。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#register
+     */
     @Override
     public void register(ProviderConfig config) {
         String appName = config.getAppName();
@@ -163,6 +189,12 @@ public class PolarisRegistry extends Registry {
     }
 
     //convert ProviderConfig to polaris registerRequest
+    /**
+     * 相关处理见{@link #buildNameSpace}、{@link #buildServiceName}。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     */
     public List<InstanceRegisterRequest> buildPolarisRegister(ProviderConfig config) {
 
         List<ServerConfig> serverConfigs = config.getServer();
@@ -195,10 +227,21 @@ public class PolarisRegistry extends Registry {
         return null == appName ? "sofa-default" : appName;
     }
 
+    /**
+     * 委托 {@code metaData.entrySet} 处理。
+     *
+     * @param metaData 键值映射
+     */
     private void checkAndDelNull(Map<String, String> metaData) {
         metaData.entrySet().removeIf((e) -> e.getValue() == null);
     }
 
+    /**
+     * 将处理交给{@link #heartbeatPolaris}。
+     *
+     * @param config 当前对象使用的配置
+     * @param service 当前服务标识或服务对象
+     */
     private void registerPolarisService(ProviderConfig config, InstanceRegisterRequest service) {
         providerAPI.register(service);
         if (service.getTtl() != null) {
@@ -210,6 +253,11 @@ public class PolarisRegistry extends Registry {
         }
     }
 
+    /**
+     * 向 {@code instanceHeartbeatRequest} 写入{@code namespace}、当前服务标识或服务对象、主机名或 IP 地址。
+     *
+     * @param service 当前服务标识或服务对象
+     */
     private void heartbeatPolaris(InstanceRegisterRequest service) {
         try {
             InstanceHeartbeatRequest instanceHeartbeatRequest = new InstanceHeartbeatRequest();
@@ -223,6 +271,12 @@ public class PolarisRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unRegister
+     */
     @Override
     public void unRegister(ProviderConfig config) {
 
@@ -256,6 +310,12 @@ public class PolarisRegistry extends Registry {
         }
     }
 
+    /**
+     * 通过{@code heartbeatFutures.remove} 移除相应条目。
+     *
+     * @param config 当前对象使用的配置
+     * @param request 待处理的请求
+     */
     private void deregisterPolarisService(ProviderConfig config, InstanceRegisterRequest request) {
 
         InstanceDeregisterRequest instanceDeregisterRequest = new InstanceDeregisterRequest();
@@ -271,6 +331,12 @@ public class PolarisRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnRegister
+     */
     @Override
     public void batchUnRegister(List<ProviderConfig> configs) {
         for (ProviderConfig config : configs) {
@@ -278,6 +344,13 @@ public class PolarisRegistry extends Registry {
         }
     }
 
+    /**
+     * 为消费者建立订阅，接收当前提供方或后续地址变化。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe(ConsumerConfig config) {
         String appName = config.getAppName();
@@ -307,6 +380,12 @@ public class PolarisRegistry extends Registry {
 
     }
 
+    /**
+     * 相关处理见{@link #buildNameSpace}、{@link #buildServiceName}。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     */
     private List<ProviderInfo> findService(ConsumerConfig config) {
 
         String uniqueName = buildUniqueName(config, config.getProtocol());
@@ -320,6 +399,12 @@ public class PolarisRegistry extends Registry {
         return polarisWatcher.currentProviders();
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unSubscribe
+     */
     @Override
     public void unSubscribe(ConsumerConfig config) {
         String appName = config.getAppName();
@@ -344,6 +429,12 @@ public class PolarisRegistry extends Registry {
         }
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnSubscribe
+     */
     @Override
     public void batchUnSubscribe(List<ConsumerConfig> configs) {
         for (ConsumerConfig config : configs) {
@@ -351,6 +442,11 @@ public class PolarisRegistry extends Registry {
         }
     }
 
+    /**
+     * 按组件生命周期调用 {@code heartbeatExecutor.shutdown}、{@code watcher.shutdown}、{@code providerAPI.destroy}。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         if (heartbeatExecutor != null) {

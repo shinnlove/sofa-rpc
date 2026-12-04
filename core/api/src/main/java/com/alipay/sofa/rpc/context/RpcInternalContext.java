@@ -33,6 +33,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 保存框架在本次调用内部交换的状态，如目标实例和阶段耗时。
+ * 实现入口见{@link #pushContext}、{@link #popContext}。
+ *
  * 基于ThreadLocal的内部使用的上下文传递。一般存在于：客户端请求线程、服务端业务线程池、客户端异步线程<br>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -148,16 +151,22 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 等待本次异步操作结果的凭据。
+     *
      * The Future.
      */
     private ResponseFuture<?>   future;
 
     /**
+     * 本端使用的网络地址。
+     *
      * The Local address.
      */
     private InetSocketAddress   localAddress;
 
     /**
+     * 对端网络地址。
+     *
      * The Remote address.
      */
     private InetSocketAddress   remoteAddress;
@@ -215,6 +224,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 返回等待本次异步操作结果的凭据。
+     *
      * get future.
      *
      * @param <T> the type parameter
@@ -226,6 +237,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 设置等待本次异步操作结果的凭据。
+     *
      * set future.
      *
      * @param future the future
@@ -237,6 +250,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 设置本端使用的网络地址。
+     *
      * set local address.
      *
      * @param address the address
@@ -277,6 +292,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 设置对端网络地址。
+     *
      * set remote address.
      *
      * @param address the address
@@ -325,6 +342,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 返回随本次调用传递的附加信息。
+     *
      * get attachment.
      *
      * @param key the key
@@ -335,6 +354,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 通过{@code attachments.remove} 移除相应条目，通过{@code attachments.put} 写入键值映射。
+     *
      * set attachment.
      *
      * @param key   the key
@@ -365,6 +386,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 委托 {@code attachments.remove} 处理并返回其结果。
+     *
      * remove attachment.
      *
      * @param key the key
@@ -375,6 +398,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 返回附带属性功能，遵循谁使用谁清理的原则。Key必须为 "_" 和 "."开头。
+     *
      * get attachments.
      *
      * @return attachments attachments
@@ -399,6 +424,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 通过{@code attachments.clear} 清空已有内容。
+     *
      * Clear attachments.
      *
      * @return the rpc internal context
@@ -430,6 +457,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 设置候选或已经选中的提供方实例。
+     *
      * Sets provider info.
      *
      * @param providerInfo the provider info
@@ -441,6 +470,8 @@ public class RpcInternalContext implements Cloneable {
     }
 
     /**
+     * 返回候选或已经选中的提供方实例。
+     *
      * Gets provider info.
      *
      * @return the provider info
@@ -449,6 +480,11 @@ public class RpcInternalContext implements Cloneable {
         return providerInfo;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         return super.toString() + "{" +

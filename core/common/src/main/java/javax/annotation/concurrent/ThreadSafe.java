@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 通过注解向使用者说明 API 的使用范围、稳定性或并发访问约束。
+ *
  * ThreadSafe
  * <p>
  * The class to which this annotation is applied is thread-safe. This means that

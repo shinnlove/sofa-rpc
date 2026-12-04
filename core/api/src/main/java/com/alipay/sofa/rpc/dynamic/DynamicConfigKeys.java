@@ -19,6 +19,7 @@ package com.alipay.sofa.rpc.dynamic;
 import com.alipay.sofa.common.config.ConfigKey;
 
 /**
+ * 表示或解析运行期间的配置变更，使监听方能识别变更目标和取值。
  * @author bystander
  * @version : DynamicConfigKeys.java, v 0.1 2019年04月17日 21:51 bystander Exp $
  */

@@ -19,6 +19,9 @@ package com.alipay.sofa.rpc.transport;
 import java.util.concurrent.Executor;
 
 /**
+ * 在消费者侧描述、持有或操作传输，使上层能用统一契约向所选实例发送请求。
+ * 具体处理见{@link #onResponse}、{@link #onException}。
+ *
  * 客户端处理器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -41,6 +44,8 @@ public interface ClientHandler {
     void onException(final Throwable e);
 
     /**
+     * 返回执行本步骤任务的线程执行器。
+     *
      * User defined executor.
      *
      * @return executor

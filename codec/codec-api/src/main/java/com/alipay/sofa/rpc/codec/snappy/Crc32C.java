@@ -24,13 +24,30 @@ import java.util.zip.Checksum;
  * and implemented on many Intel chipsets supporting SSE4.2.
  */
 // this code was taken from Apache Hadoop
+/**
+ * 计算压缩数据使用的 CRC32C 校验值。 实现入口见{@link #mask}、{@link #unmask}。
+ */
 class Crc32C implements Checksum {
     private static final int MASK_DELTA = 0xa282ead8;
 
+    /**
+     * 计算指定数据的 CRC32C 并应用掩码；只传数组时按完整范围处理。
+     *
+     * @param data 待处理数据
+     * @return 整型值
+     */
     public static int maskedCrc32c(byte[] data) {
         return maskedCrc32c(data, 0, data.length);
     }
 
+    /**
+     * 计算指定数据的 CRC32C 并应用掩码；只传数组时按完整范围处理。
+     *
+     * @param data 待处理数据
+     * @param offset 整型值
+     * @param length 整型值
+     * @return 整型值
+     */
     public static int maskedCrc32c(byte[] data, int offset, int length) {
         Crc32C crc32c = new Crc32C();
         crc32c.update(data, offset, length);
@@ -73,10 +90,20 @@ class Crc32C implements Checksum {
         return mask(getIntValue());
     }
 
+    /**
+     * 按要求的目标类型读取配置值。
+     *
+     * @return 整型值
+     */
     public int getIntValue() {
         return ~crc;
     }
 
+    /**
+     * 返回当前操作所用的键或值。
+     *
+     * @return 长整型值
+     */
     @Override
     public long getValue() {
         long ret = crc;

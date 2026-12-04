@@ -30,6 +30,8 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 
 /**
+ * 用组播消息交换服务地址，为参与者维护可见的提供方。
+ * 具体处理见{@link #convertProviderToProviderInfo}、{@link #checkMulticastAddress}。
  * @author zhaowang
  * @version : MultiCastRegistryHelper.java, v 0.1 2020年03月04日 2:51 下午 zhaowang Exp $
  */

@@ -50,8 +50,18 @@ import static com.alipay.sofa.rpc.registry.kubernetes.constant.KubernetesClientC
 import static com.alipay.sofa.rpc.registry.kubernetes.constant.KubernetesClientConstants.WATCH_RECONNECT_INTERVAL;
 import static com.alipay.sofa.rpc.registry.kubernetes.constant.KubernetesClientConstants.WATCH_RECONNECT_LIMIT;
 
+/**
+ * 处理 Kubernetes 注册适配器使用的客户端配置与端点数据。
+ * 具体处理见{@link #buildKubernetesConfig}、{@link #buildMasterUrl}。
+ */
 public class KubernetesConfigUtils {
 
+    /**
+     * 相关处理见{@link #buildMasterUrl}、{@link #decodeBase64}。
+     *
+     * @param registryConfig 注册中心协议、地址和连接配置
+     * @return {@code Config} 类型的返回结果
+     */
     public static Config buildKubernetesConfig(RegistryConfig registryConfig) {
 
         // Init default config

@@ -28,6 +28,8 @@ import com.alipay.sofa.rpc.core.request.SofaRequest;
 import com.alipay.sofa.rpc.core.response.SofaResponse;
 
 /**
+ * 消费者过滤器链的末端，从当前集群和选中的节点进入发送流程。
+ *
  * <p>执行真正的调用过程，使用client发送数据给server</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -35,11 +37,15 @@ import com.alipay.sofa.rpc.core.response.SofaResponse;
 public class ConsumerInvoker extends FilterInvoker {
 
     /**
+     * 持有本次服务引用及集群的启动器。
+     *
      * The Client.
      */
     private ConsumerBootstrap consumerBootstrap;
 
     /**
+     * 构造时保存持有本次服务引用及集群的启动器。
+     *
      * Instantiates a new Consumer invoke filter.
      *
      * @param consumerBootstrap 服务器启动着配置
@@ -49,6 +55,14 @@ public class ConsumerInvoker extends FilterInvoker {
         this.consumerBootstrap = consumerBootstrap;
     }
 
+    /**
+     * 从本次调用的上下文取得目标提供方，转交集群发送，完成从过滤器到协议传输的切换。
+     *
+     * @param sofaRequest RPC 请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.filter.FilterInvoker#invoke
+     */
     @Override
     public SofaResponse invoke(SofaRequest sofaRequest) throws SofaRpcException {
         RpcInvokeContext.getContext().put(RpcConstants.INTERNAL_KEY_CONSUMER_INVOKE_START_TIME_NANO, System.nanoTime());

@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 维护 Triple 的元数据约定，并在进出站拦截阶段传递请求头、标记或上下文。 具体处理见{@link #clear}。
  * @author zhaowang
  * @version : MetadataHolder.java, v 0.1 2020年09月09日 4:09 下午 zhaowang Exp $
  */
@@ -38,6 +39,9 @@ public class MetadataHolder {
         return stringStringMap;
     }
 
+    /**
+     * 委托 {@code localContext.remove} 处理。
+     */
     public static void clear(){
         localContext.remove();
     }

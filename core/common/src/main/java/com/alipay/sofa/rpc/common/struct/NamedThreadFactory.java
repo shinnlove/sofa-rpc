@@ -20,6 +20,8 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 为框架执行器创建带名称的线程，便于从日志与线程栈追踪任务。
+ *
  * Common NamedThreadFactory
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -74,6 +76,12 @@ public class NamedThreadFactory implements ThreadFactory {
         isDaemon = daemon;
     }
 
+    /**
+     * 按线程工厂规定的名称与属性创建执行任务的线程。
+     *
+     * @param r {@code Runnable} 类型的 {@code r}
+     * @return {@code Thread} 类型的返回结果
+     */
     @Override
     public Thread newThread(Runnable r) {
         Thread t = new Thread(group, r, namePrefix + threadCount.getAndIncrement(), 0);

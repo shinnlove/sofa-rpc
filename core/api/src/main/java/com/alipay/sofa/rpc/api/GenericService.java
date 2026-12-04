@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.api;
 
 /**
+ * 为只知道服务名、方法名和参数描述的调用提供泛化请求入口或上下文。 具体处理见{@link #$invoke}。
+ *
  * 泛化调用的接口<br>
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

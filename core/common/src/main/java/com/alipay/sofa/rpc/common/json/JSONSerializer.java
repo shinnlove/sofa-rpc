@@ -24,6 +24,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
+ * 参与框架内的 JSON 对象映射，处理类型、字段选择、编码或解析错误。
+ * 具体处理见{@link #nextValue}、{@link #nextToken}。
+ *
  * <p>只关心JSON格式的解析，不关心java的具体类型</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -109,8 +112,15 @@ public class JSONSerializer {
     }
 
     private int          position;
+
+    /** 当前读写操作使用的缓冲区。 */
     private final char[] buffer;
 
+    /**
+     * 构造时以 {@code string.toCharArray()} 初始化 {@code buffer}。
+     *
+     * @param string 文本值
+     */
     protected JSONSerializer(String string) {
         this.buffer = string.toCharArray();
         this.position = -1;

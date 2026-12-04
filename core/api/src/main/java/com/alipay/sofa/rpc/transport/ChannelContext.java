@@ -22,6 +22,9 @@ import com.alipay.sofa.rpc.common.utils.StringUtils;
 import com.alipay.sofa.rpc.core.exception.SofaRpcRuntimeException;
 
 /**
+ * 向框架暴露底层连接或通道上的处理上下文。
+ * 具体处理见{@link #putHeadCache}、{@link #invalidateHeadCache}。
+ *
  * <p>每个长连接都对应一个上下文，例如客户端本地存着服务端版本，服务端存着客户端的APP信息等</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -56,6 +59,8 @@ public class ChannelContext {
     private String                              protocol;
 
     /**
+     * 通过{@code headerCache.put} 写入键值映射。
+     *
      * Put header cache
      *
      * @param key   the key
@@ -75,6 +80,8 @@ public class ChannelContext {
     }
 
     /**
+     * 通过{@code headerCache.remove} 移除相应条目。
+     *
      * Invalidate head cache.
      *
      * @param key   the key
@@ -91,6 +98,8 @@ public class ChannelContext {
     }
 
     /**
+     * 返回协议头部元数据。
+     *
      * Gets header.
      *
      * @param key the key
@@ -117,6 +126,8 @@ public class ChannelContext {
     }
 
     /**
+     * 返回对方版本。
+     *
      * Gets dst version.
      *
      * @return the dst version
@@ -126,6 +137,8 @@ public class ChannelContext {
     }
 
     /**
+     * 设置对方版本。
+     *
      * Sets dst version.
      *
      * @param dstVersion the dst version
@@ -137,6 +150,8 @@ public class ChannelContext {
     }
 
     /**
+     * 返回客户端应用Id。
+     *
      * Gets client app id.
      *
      * @return the client app id
@@ -146,6 +161,8 @@ public class ChannelContext {
     }
 
     /**
+     * 设置客户端应用Id。
+     *
      * Sets client app id.
      *
      * @param clientAppId the client app id
@@ -157,6 +174,8 @@ public class ChannelContext {
     }
 
     /**
+     * 返回客户端应用名称。
+     *
      * Gets client app name.
      *
      * @return the client app name
@@ -166,6 +185,8 @@ public class ChannelContext {
     }
 
     /**
+     * 设置客户端应用名称。
+     *
      * Sets client app name.
      *
      * @param clientAppName the client app name
@@ -177,6 +198,8 @@ public class ChannelContext {
     }
 
     /**
+     * 返回客户端应用实例id。
+     *
      * Gets client instance id.
      *
      * @return the client instance id
@@ -186,6 +209,8 @@ public class ChannelContext {
     }
 
     /**
+     * 设置客户端应用实例id。
+     *
      * Sets client instance id.
      *
      * @param clientInstanceId the client instance id
@@ -197,6 +222,8 @@ public class ChannelContext {
     }
 
     /**
+     * 设置当前使用的通信协议。
+     *
      * Sets protocol.
      *
      * @param protocol the protocol
@@ -206,6 +233,8 @@ public class ChannelContext {
     }
 
     /**
+     * 返回当前使用的通信协议。
+     *
      * Gets protocol.
      *
      * @return the protocol

@@ -43,6 +43,7 @@ import java.util.Map;
 import static io.fury.config.CompatibleMode.COMPATIBLE;
 
 /**
+ * 为 Serializer 扩展提供相应格式的对象编码和还原；请求方和提供方通过格式编号对齐处理方式。 具体处理见{@link #encode}。
  * @deprecated Please migrate to Fory serializer in future versions. This serializer is kept for compatibility.
  * @author lipan
  */
@@ -54,6 +55,9 @@ public class FurySerializer extends AbstractSerializer {
 
     private final String           checkerMode = SofaConfigs.getOrDefault(RpcConfigKeys.SERIALIZE_CHECKER_MODE);
 
+    /**
+     * 准备 Fury 实例及针对请求和响应的定制序列化配置，供后续按 RPC 消息类型编解码。
+     */
     public FurySerializer() {
         fury = new ThreadLocalFury(classLoader -> {
             Fury f = Fury.builder().withLanguage(Language.JAVA)
@@ -109,6 +113,15 @@ public class FurySerializer extends AbstractSerializer {
         addCustomSerializer(SofaResponse.class, new SofaResponseFurySerializer(fury));
     }
 
+    /**
+     * 按当前实现的输出格式写入编码数据。
+     *
+     * @param object {@code Object} 类型的 {@code object}
+     * @param context 键值映射
+     * @return {@code AbstractByteBuf} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.Serializer#encode
+     */
     @Override
     public AbstractByteBuf encode(final Object object, final Map<String, String> context) throws SofaRpcException {
         if (object == null) {
@@ -131,6 +144,16 @@ public class FurySerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 按照本解码器负责的格式读取输入，交付解码后的结果。
+     *
+     * @param data 待处理数据
+     * @param clazz 消息类型或其表示
+     * @param context 键值映射
+     * @return {@code Object} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.Serializer#decode(com.alipay.sofa.rpc.transport.AbstractByteBuf, Class, java.util.Map)
+     */
     @Override
     public Object decode(final AbstractByteBuf data, final Class clazz, final Map<String, String> context)
         throws SofaRpcException {
@@ -152,6 +175,15 @@ public class FurySerializer extends AbstractSerializer {
         }
     }
 
+    /**
+     * 按照本解码器负责的格式读取输入，交付解码后的结果。
+     *
+     * @param data 待处理数据
+     * @param template {@code Object} 类型的 {@code template}
+     * @param context 键值映射
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.Serializer#decode(com.alipay.sofa.rpc.transport.AbstractByteBuf, Object, java.util.Map)
+     */
     @Override
     public void decode(final AbstractByteBuf data, final Object template, final Map<String, String> context)
         throws SofaRpcException {

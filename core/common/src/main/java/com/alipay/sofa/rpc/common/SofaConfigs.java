@@ -29,6 +29,9 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
+ * 加载并访问运行配置，调用方按键读取布尔、数值、字符串或集合值。
+ * 具体处理见{@link #unRegisterExternalConfigLoader}、{@link #registerExternalConfigLoader}。
+ *
  * Sofa RPC 与配置相关的工具类，不依赖于 Sofa 框架的配置 <br>
  * <p>
  * 大部分参数可配置，优先级：System.setProperty() > 外部加载器(例如可能每个应用独立的sofa-config.properties） > rpc-config.propertirs
@@ -56,6 +59,8 @@ public final class SofaConfigs {
     private static Lock                             wLock          = lock.writeLock();
 
     /**
+     * 当前对象使用的配置。
+     *
      * rpc-config.properties
      */
     private static Properties                       config;

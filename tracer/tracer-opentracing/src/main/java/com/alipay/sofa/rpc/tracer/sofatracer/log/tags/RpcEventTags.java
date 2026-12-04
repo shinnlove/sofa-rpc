@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.tracer.sofatracer.log.tags;
 
 /**
+ * 约定追踪记录的字段、标签或日志类别，使发送和报告阶段能够解读同一份数据。
  * @author Even
  * @date 2025/3/20 17:12
  */

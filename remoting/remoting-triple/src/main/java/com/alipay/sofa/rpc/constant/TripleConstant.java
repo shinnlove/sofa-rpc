@@ -21,6 +21,7 @@ import com.alipay.sofa.rpc.common.config.RpcConfigKeys;
 import io.grpc.CallOptions;
 
 /**
+ * 维护 Triple 的元数据约定，并在进出站拦截阶段传递请求头、标记或上下文。
  * @author zhaowang
  * @version : TripleConstant.java, v 0.1 2020年09月01日 8:05 下午 zhaowang Exp $
  */

@@ -30,6 +30,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 让轮询选择体现节点权重，使不同容量的提供方承担不同份额的流量。
+ *
  * 按权重的负载均衡轮询算法，按方法级进行轮询，性能较差，不推荐<br>
  *  例如：权重为1、2、3、4三个节点，顺序为 1234234344
  *
@@ -50,6 +52,14 @@ public class WeightRoundRobinLoadBalancer extends AbstractLoadBalancer {
         super(consumerBootstrap);
     }
 
+    /**
+     * 在传入的候选提供方中实施本策略的选址规则。
+     *
+     * @param request 待处理的请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 本次选中的提供方信息
+     * @see com.alipay.sofa.rpc.client.AbstractLoadBalancer#doSelect
+     */
     @Override
     public ProviderInfo doSelect(SofaRequest request, List<ProviderInfo> providerInfos) {
         String key = getServiceKey(request); // 每个方法级自己轮询，互不影响
@@ -134,16 +144,32 @@ public class WeightRoundRobinLoadBalancer extends AbstractLoadBalancer {
     }
 
     private static final class IntegerWrapper {
+        /**
+         * 构造时保存当前操作所用的键或值。
+         *
+         * @param value 当前操作所用的键或值
+         */
         public IntegerWrapper(int value) {
             this.value = value;
         }
 
+        /** 当前操作所用的键或值。 */
         private int value;
 
+        /**
+         * 返回当前操作所用的键或值。
+         *
+         * @return 整型值
+         */
         public int getValue() {
             return value;
         }
 
+        /**
+         * 设置当前操作所用的键或值。
+         *
+         * @param value 当前操作所用的键或值
+         */
         public void setValue(int value) {
             this.value = value;
         }
@@ -152,6 +178,11 @@ public class WeightRoundRobinLoadBalancer extends AbstractLoadBalancer {
             this.value--;
         }
 
+        /**
+         * 组装当前对象的文本表示，便于在日志与调试器中查看。
+         *
+         * @return 文本值
+         */
         @Override
         public String toString() {
             return value + "";

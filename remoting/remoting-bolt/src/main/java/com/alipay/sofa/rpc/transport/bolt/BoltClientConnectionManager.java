@@ -25,6 +25,7 @@ import com.alipay.sofa.rpc.context.RpcRuntimeContext;
 import com.alipay.sofa.rpc.transport.ClientTransportConfig;
 
 /**
+ * 封装 SOFARPC 对 Bolt 连接的取得、释放和可用性检查，供传输层选择独享或复用策略。
  * @author bystander
  * @version $Id: BoltClientConnectionManager.java, v 0.1 2019年01月29日 11:58 bystander Exp $
  */
@@ -53,19 +54,23 @@ public abstract class BoltClientConnectionManager {
     protected abstract void checkLeak();
 
     /**
+     * 按目标或上下文定位连接，后续发送使用返回的通道。
+     *
      * get connection
-     * @param rpcClient
-     * @param transportConfig
-     * @param url
+     * @param rpcClient {@code RpcClient} 类型的 {@code rpcClient}
+     * @param transportConfig {@code ClientTransportConfig} 类型的 {@code transportConfig}
+     * @param url 当前操作使用的地址
      * @return the connection or null
      */
     public abstract Connection getConnection(RpcClient rpcClient, ClientTransportConfig transportConfig, Url url);
 
     /**
+     * 关闭目标通道，使后续发送不能再沿用这条连接。
+     *
      * close connection
-     * @param rpcClient
-     * @param transportConfig
-     * @param url
+     * @param rpcClient {@code RpcClient} 类型的 {@code rpcClient}
+     * @param transportConfig {@code ClientTransportConfig} 类型的 {@code transportConfig}
+     * @param url 当前操作使用的地址
      */
     public abstract void closeConnection(RpcClient rpcClient, ClientTransportConfig transportConfig, Url url);
 

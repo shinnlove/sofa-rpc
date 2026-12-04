@@ -39,6 +39,9 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
+ * 集中处理注册中心使用的配置与服务地址数据。
+ * 实现入口见{@link #convertProviderToMap}、{@link #convertProviderToUrls}。
+ *
  * Common Utils for Registry extensions
  *
  * @author <a href=mailto:preciousdp11@gmail.com>dingpeng</a>
@@ -48,6 +51,8 @@ public class RegistryUtils {
     private static final String JAVA = "java";
 
     /**
+     * 相关处理见{@link #convertProviderToMap}、{@link #convertMap2Pair}。
+     *
      * Convert provider to url.
      *
      * @param providerConfig the ProviderConfig
@@ -83,6 +88,13 @@ public class RegistryUtils {
         return null;
     }
 
+    /**
+     * 通过{@code result.add} 追加元素。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 列表
+     */
     public static List<ProviderInfo> matchProviderInfos(ConsumerConfig consumerConfig, List<ProviderInfo> providerInfos) {
         String protocol = consumerConfig.getProtocol();
         List<ProviderInfo> result = new ArrayList<ProviderInfo>();
@@ -96,6 +108,13 @@ public class RegistryUtils {
         return result;
     }
 
+    /**
+     * 通过{@code metaData.put} 写入键值映射。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param server {@code ServerConfig} 类型的 {@code server}
+     * @return 键值映射
+     */
     public static Map<String, String> convertProviderToMap(ProviderConfig providerConfig, ServerConfig server) {
         Map<String, String> metaData = new HashMap<String, String>();
         metaData.put(RpcConstants.CONFIG_KEY_UNIQUEID, providerConfig.getUniqueId());
@@ -123,6 +142,8 @@ public class RegistryUtils {
     }
 
     /**
+     * 相关处理见{@link #convertMap2Pair}、{@link #addCommonAttrs}。
+     *
      * Convert consumer to url.
      *
      * @param consumerConfig the ConsumerConfig
@@ -149,6 +170,8 @@ public class RegistryUtils {
     }
 
     /**
+     * 将参数名与取值转换成地址参数片段。
+     *
      * Gets key pairs.
      *
      * @param key   the key
@@ -206,6 +229,8 @@ public class RegistryUtils {
     }
 
     /**
+     * 根据预热时间和实例元数据计算当前可参与选址的权重。
+     *
      * Read the warmUp weight parameter,
      * decide whether to switch the state to the preheating period,
      * and set the corresponding parameters during the preheating period.
@@ -240,6 +265,8 @@ public class RegistryUtils {
     }
 
     /**
+     * 通过{@code listeners.add} 追加元素，通过{@code orginMap.put} 写入键值映射。
+     *
      * Init or add list.
      *
      * @param <K>      the key parameter
@@ -259,6 +286,14 @@ public class RegistryUtils {
         }
     }
 
+    /**
+     * 将注册中心返回的实例表示转换为消费者可以解析的服务 URL。
+     *
+     * @param host 主机名或 IP 地址
+     * @param port 网络端口
+     * @param metaData 键值映射
+     * @return 文本值
+     */
     public static String convertInstanceToUrl(String host, int port, Map<String, String> metaData) {
         if (metaData == null) {
             metaData = new HashMap<String, String>();

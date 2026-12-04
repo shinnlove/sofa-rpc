@@ -71,6 +71,9 @@ import java.util.concurrent.locks.ReentrantLock;
 import static io.grpc.MethodDescriptor.generateFullMethodName;
 
 /**
+ * 发布 Triple 服务，管理协议端口和向 gRPC 分发的服务描述。
+ * 实现入口见{@link #registerProcessor}、{@link #createMethodDefinition}。
+ *
  * Grpc server base on io.gprc
  *
  * @author LiangEn.LiWei
@@ -85,11 +88,15 @@ public class TripleServer implements Server {
     private static final Logger                                          LOGGER          = LoggerFactory
                                                                                              .getLogger(TripleServer.class);
     /**
+     * 监听端点与执行器配置。
+     *
      * server config
      */
     protected ServerConfig                                               serverConfig;
 
     /**
+     * 组件是否已经启动。
+     *
      * Is it already started
      */
     protected volatile boolean                                           started;
@@ -109,6 +116,8 @@ public class TripleServer implements Server {
      */
     protected ConcurrentHashMap<String, ServerServiceDefinition> serviceInfo     = new ConcurrentHashMap<>();
     /**
+     * 服务唯一名到本地调用器的分发表。
+     *
      * The mapping relationship between service name and unique id invoker
      */
     protected Map<String, UniqueIdInvoker>                               invokerMap = new ConcurrentHashMap<>();
@@ -124,6 +133,12 @@ public class TripleServer implements Server {
      */
     private Lock                                                         lock;
 
+    /**
+     * 相关处理见{@link #initThreadPool}、{@link #constructBossEventLoopGroup}。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     * @see com.alipay.sofa.rpc.server.Server#init
+     */
     @Override
     public void init(ServerConfig serverConfig) {
         this.serverConfig = serverConfig;
@@ -175,6 +190,12 @@ public class TripleServer implements Server {
         return bossGroup;
     }
 
+    /**
+     * 向 {@code threadPool} 写入{@code threadFactory}、{@code rejectedExecutionHandler}。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     * @return {@code ThreadPoolExecutor} 类型的返回结果
+     */
     protected ThreadPoolExecutor initThreadPool(ServerConfig serverConfig) {
         ThreadPoolExecutor threadPool = BusinessPool.initPool(serverConfig);
         threadPool.setThreadFactory(new NamedThreadFactory(
@@ -186,6 +207,11 @@ public class TripleServer implements Server {
         return threadPool;
     }
 
+    /**
+     * 通过{@code EventBus.post} 发布运行事件。
+     *
+     * @see com.alipay.sofa.rpc.server.Server#start
+     */
     @Override
     public void start() {
         if (started) {
@@ -213,6 +239,12 @@ public class TripleServer implements Server {
         }
     }
 
+    /**
+     * 返回组件是否已经启动。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.server.Server#isStarted
+     */
     @Override
     public boolean isStarted() {
         return started;
@@ -223,6 +255,11 @@ public class TripleServer implements Server {
         return false;
     }
 
+    /**
+     * 按组件生命周期调用 {@code server.shutdown}。
+     *
+     * @see com.alipay.sofa.rpc.server.Server#stop
+     */
     @Override
     public void stop() {
         if (!started) {
@@ -240,6 +277,13 @@ public class TripleServer implements Server {
         started = false;
     }
 
+    /**
+     * 将处理器与它所匹配的分发键关联起来，后续命中该键的请求从这里进入。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param instance {@code Invoker} 类型的 {@code instance}
+     * @see com.alipay.sofa.rpc.server.Server#registerProcessor
+     */
     @Override
     public void registerProcessor(ProviderConfig providerConfig, Invoker instance) {
         this.lock.lock();
@@ -282,6 +326,13 @@ public class TripleServer implements Server {
         }
     }
 
+    /**
+     * 相关处理见{@link #buildSofaServiceDef}、{@link #buildInterceptorChain}。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param uniqueIdInvoker {@code UniqueIdInvoker} 类型的 {@code uniqueIdInvoker}
+     * @return {@code ServerServiceDefinition} 类型的返回结果
+     */
     private ServerServiceDefinition getServerServiceDefinition(ProviderConfig providerConfig, UniqueIdInvoker uniqueIdInvoker) {
         // create service definition
         ServerServiceDefinition serviceDef;
@@ -302,6 +353,12 @@ public class TripleServer implements Server {
         return serviceDefinition;
     }
 
+    /**
+     * 通过{@code method.invoke} 通过反射执行业务方法。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param invoker 承接后续调用的执行入口
+     */
     private void setBindableProxiedImpl(ProviderConfig providerConfig, Invoker invoker) {
         Class<?> implClass = providerConfig.getRef().getClass();
         try {
@@ -320,6 +377,13 @@ public class TripleServer implements Server {
         }
     }
 
+    /**
+     * 将处理交给{@link #createMethodDefinition}。
+     *
+     * @param genericService {@code GenericServiceImpl} 类型的 {@code genericService}
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @return {@code ServerServiceDefinition} 类型的返回结果
+     */
     private ServerServiceDefinition buildSofaServiceDef(GenericServiceImpl genericService,
                                                         ProviderConfig providerConfig) {
         ServerServiceDefinition templateDefinition = genericService.bindService();
@@ -334,6 +398,13 @@ public class TripleServer implements Server {
         return builder.build();
     }
 
+    /**
+     * 通过{@code serverMethodDefinitions.add} 追加元素。
+     *
+     * @param geneticServiceDefinition {@code ServerServiceDefinition} 类型的 {@code geneticServiceDefinition}
+     * @param serviceMethods 列表
+     * @return 列表
+     */
     private List<ServerMethodDefinition<Request,Response>> createMethodDefinition(ServerServiceDefinition geneticServiceDefinition, List<MethodDescriptor<Request, Response>> serviceMethods){
             Collection<ServerMethodDefinition<?, ?>> genericServiceMethods = geneticServiceDefinition.getMethods();
             List<ServerMethodDefinition<Request,Response>> serverMethodDefinitions = new ArrayList<>();
@@ -367,6 +438,12 @@ public class TripleServer implements Server {
 
     }
 
+    /**
+     * 通过{@code result.add} 追加元素。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @return 列表
+     */
     private List<MethodDescriptor<Request, Response>> getMethodDescriptor(ProviderConfig providerConfig) {
         List<MethodDescriptor<Request, Response>> result = new ArrayList<>();
         Set<String> methodNames = SofaProtoUtils.getMethodNames(providerConfig.getInterfaceId());
@@ -388,9 +465,11 @@ public class TripleServer implements Server {
     }
 
     /**
+     * 通过{@code interceptorList.add} 追加元素。
+     *
      * build chain
      *
-     * @param serviceDef
+     * @param serviceDef {@code ServerServiceDefinition} 类型的 {@code serviceDef}
      * @return
      */
     protected List<TripleServerInterceptor> buildInterceptorChain(ServerServiceDefinition serviceDef) {
@@ -399,6 +478,13 @@ public class TripleServer implements Server {
         return interceptorList;
     }
 
+    /**
+     * 相关处理见{@link #cleanReflectCache}、{@link #stop}。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param closeIfNoEntry 布尔值
+     * @see com.alipay.sofa.rpc.server.Server#unRegisterProcessor
+     */
     @Override
     public void unRegisterProcessor(ProviderConfig providerConfig, boolean closeIfNoEntry) {
         this.lock.lock();
@@ -426,6 +512,11 @@ public class TripleServer implements Server {
         }
     }
 
+    /**
+     * 在服务卸载时清理关联的反射元数据，使旧实现能正常退出。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     */
     public void cleanReflectCache(ProviderConfig providerConfig) {
         String key = ConfigUniqueNameGenerator.getUniqueName(providerConfig);
         ReflectCache.unRegisterServiceClassLoader(key);

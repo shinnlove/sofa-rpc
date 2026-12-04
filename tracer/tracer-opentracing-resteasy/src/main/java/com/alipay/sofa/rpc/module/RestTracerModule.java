@@ -33,6 +33,9 @@ import com.alipay.sofa.rpc.transport.rest.TraceClientRequestFilter;
 import com.alipay.sofa.rpc.transport.rest.TraceClientResponseFilter;
 
 /**
+ * 在模块初始化、事件订阅或过滤器阶段建立 RPC 调用与追踪系统的联系。
+ * 具体处理见{@link #install}、{@link #uninstall}。
+ *
  * 该模块有两个作用：<br>
  *   - 加载sofaTracer <br>
  *   - 订阅事件<br>
@@ -68,11 +71,22 @@ public class RestTracerModule implements Module {
         return enable;
     }
 
+    /**
+     * 判定该可选模块是否满足装载条件。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.module.Module#needLoad
+     */
     @Override
     public boolean needLoad() {
         return isEnable();
     }
 
+    /**
+     * 通过{@code EventBus.register} 登记对象。
+     *
+     * @see com.alipay.sofa.rpc.module.Module#install
+     */
     @Override
     public void install() {
         Tracer tracer = TracerFactory.getTracer("sofaTracer");
@@ -88,6 +102,11 @@ public class RestTracerModule implements Module {
         JAXRSProviderManager.registerInternalProviderClass(TraceClientResponseFilter.class);
     }
 
+    /**
+     * 解除已安装的监听或扩展，使模块从 RPC 运行时退出。
+     *
+     * @see com.alipay.sofa.rpc.module.Module#uninstall
+     */
     @Override
     public void uninstall() {
         if (subscriber != null) {

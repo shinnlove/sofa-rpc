@@ -53,6 +53,8 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
+ * 在 Netty 入站回调中处理相应版本的 HTTP 消息，交给服务端任务。
+ * 具体处理见{@link #handleRequest}、{@link #onDataRead}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -67,6 +69,7 @@ public final class Http2ServerChannelHandler extends Http2ConnectionHandler impl
     private final Http2Connection.PropertyKey headerKey        = encoder().connection().newKey();
     private final Http2Connection.PropertyKey messageKey       = encoder().connection().newKey();
 
+    /** 处理入站请求的服务端组件。 */
     private final HttpServerHandler           serverHandler;
 
     /**
@@ -78,6 +81,15 @@ public final class Http2ServerChannelHandler extends Http2ConnectionHandler impl
 
     private boolean                           isUpgradeH2cMode = false;
 
+    /**
+     * 构造时保存处理入站请求的服务端组件和HTTP/2 请求体的最大累积长度（字节），与 HTTP/1.1 的  一致。
+     *
+     * @param serverHandler 处理入站请求的服务端组件
+     * @param maxContentLength 整型值
+     * @param decoder {@code Http2ConnectionDecoder} 类型的 {@code decoder}
+     * @param encoder {@code Http2ConnectionEncoder} 类型的 {@code encoder}
+     * @param initialSettings {@code Http2Settings} 类型的 {@code initialSettings}
+     */
     Http2ServerChannelHandler(HttpServerHandler serverHandler, int maxContentLength,
                               Http2ConnectionDecoder decoder, Http2ConnectionEncoder encoder,
                               Http2Settings initialSettings) {
@@ -112,6 +124,13 @@ public final class Http2ServerChannelHandler extends Http2ConnectionHandler impl
         return http2Headers;
     }
 
+    /**
+     * 相关处理见{@code onHeadersRead}、{@link #http1HeadersToHttp2Headers}。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param evt {@code Object} 类型的 {@code evt}
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     public void userEventTriggered(ChannelHandlerContext ctx, Object evt) throws Exception {
         /*
@@ -127,6 +146,13 @@ public final class Http2ServerChannelHandler extends Http2ConnectionHandler impl
         super.userEventTriggered(ctx, evt);
     }
 
+    /**
+     * 处理当前网络处理器收到的异常，按照通道状态决定后续操作。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param cause 导致操作失败的异常
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         super.exceptionCaught(ctx, cause);
@@ -136,6 +162,16 @@ public final class Http2ServerChannelHandler extends Http2ConnectionHandler impl
         ctx.close();
     }
 
+    /**
+     * 将处理交给{@link #handleRequest}。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param streamId 整型值
+     * @param data 待处理数据
+     * @param padding 整型值
+     * @param endOfStream 布尔值
+     * @return 整型值
+     */
     @Override
     public int onDataRead(ChannelHandlerContext ctx, int streamId, ByteBuf data, int padding, boolean endOfStream) {
         int processed = data.readableBytes() + padding;
@@ -185,6 +221,15 @@ public final class Http2ServerChannelHandler extends Http2ConnectionHandler impl
         return processed;
     }
 
+    /**
+     * 将处理交给{@link #handleRequest}。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param streamId 整型值
+     * @param headers {@code Http2Headers} 类型的 {@code headers}
+     * @param padding 整型值
+     * @param endOfStream 布尔值
+     */
     @Override
     public void onHeadersRead(ChannelHandlerContext ctx, int streamId,
                               Http2Headers headers, int padding, boolean endOfStream) {
@@ -206,6 +251,14 @@ public final class Http2ServerChannelHandler extends Http2ConnectionHandler impl
         }
     }
 
+    /**
+     * 接收已分派给此处理器的业务请求，按同步返回或异步上下文的约定交付结果。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param streamId 整型值
+     * @param http2Headers {@code Http2Headers} 类型的 {@code http2Headers}
+     * @param data 待处理数据
+     */
     protected void handleRequest(ChannelHandlerContext ctx, int streamId, Http2Headers http2Headers, ByteBuf data) {
         String uri = StringUtils.defaultString(http2Headers.path());
         // ignore uris
@@ -270,6 +323,12 @@ public final class Http2ServerChannelHandler extends Http2ConnectionHandler impl
         }
     }
 
+    /**
+     * 从 HTTP/2 流消息还原请求元数据，并组织后续服务分派需要的信息。
+     *
+     * @param headers {@code Http2Headers} 类型的 {@code headers}
+     * @param sofaRequest RPC 请求
+     */
     private void parseHttp2Request(Http2Headers headers, SofaRequest sofaRequest) {
         String targetApp = StringUtils.toString(headers.get(RemotingConstants.HEAD_TARGET_APP));
         sofaRequest.setTargetAppName(targetApp);
@@ -323,44 +382,116 @@ public final class Http2ServerChannelHandler extends Http2ConnectionHandler impl
         onHeadersRead(ctx, streamId, headers, padding, endOfStream);
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param streamId 整型值
+     * @param streamDependency 整型值
+     * @param weight 负载均衡使用的节点权重
+     * @param exclusive 布尔值
+     */
     @Override
     public void onPriorityRead(ChannelHandlerContext ctx, int streamId, int streamDependency,
                                short weight, boolean exclusive) {
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param streamId 整型值
+     * @param errorCode 供调用方判断结果的状态码
+     */
     @Override
     public void onRstStreamRead(ChannelHandlerContext ctx, int streamId, long errorCode) {
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     */
     @Override
     public void onSettingsAckRead(ChannelHandlerContext ctx) {
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param settings {@code Http2Settings} 类型的 {@code settings}
+     */
     @Override
     public void onSettingsRead(ChannelHandlerContext ctx, Http2Settings settings) {
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param data 待处理数据
+     */
     @Override
     public void onPingRead(ChannelHandlerContext ctx, long data) {
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param data 待处理数据
+     */
     @Override
     public void onPingAckRead(ChannelHandlerContext ctx, long data) {
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param streamId 整型值
+     * @param promisedStreamId 整型值
+     * @param headers {@code Http2Headers} 类型的 {@code headers}
+     * @param padding 整型值
+     */
     @Override
     public void onPushPromiseRead(ChannelHandlerContext ctx, int streamId, int promisedStreamId,
                                   Http2Headers headers, int padding) {
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param lastStreamId 整型值
+     * @param errorCode 供调用方判断结果的状态码
+     * @param debugData Netty 字节缓冲区
+     */
     @Override
     public void onGoAwayRead(ChannelHandlerContext ctx, int lastStreamId, long errorCode, ByteBuf debugData) {
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param streamId 整型值
+     * @param windowSizeIncrement 整型值
+     */
     @Override
     public void onWindowUpdateRead(ChannelHandlerContext ctx, int streamId, int windowSizeIncrement) {
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param frameType 字节值
+     * @param streamId 整型值
+     * @param flags {@code Http2Flags} 类型的 {@code flags}
+     * @param payload Netty 字节缓冲区
+     */
     @Override
     public void onUnknownFrame(ChannelHandlerContext ctx, byte frameType, int streamId,
                                Http2Flags flags, ByteBuf payload) {

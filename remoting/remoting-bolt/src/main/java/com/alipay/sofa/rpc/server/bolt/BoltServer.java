@@ -47,6 +47,9 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 维护服务唯一名到 Invoker 的进程内分发表，并将统一的 BoltServerProcessor 注册到底层 remoting server。
+ * 实现入口见{@link #start}、{@link #threadPoolExecutorDestroy}。
+ *
  * Bolt server 
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -87,10 +90,18 @@ public class BoltServer implements Server {
     protected Executor             bizExecutor;
 
     /**
+     * 服务唯一名到本地调用器的索引，发布时写入，请求到达时查询。
+     *
      * Invoker列表，接口--> Invoker
      */
     protected Map<String, Invoker> invokerMap = new ConcurrentHashMap<String, Invoker>();
 
+    /**
+     * 将处理交给{@link #initExecutor}。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     * @see com.alipay.sofa.rpc.server.Server#init
+     */
     @Override
     public void init(ServerConfig serverConfig) {
         this.serverConfig = serverConfig;
@@ -102,8 +113,10 @@ public class BoltServer implements Server {
     }
 
     /**
+     * 按 ServerConfig 选择用户执行器或创建框架管理的业务线程池。
+     *
      * 指定类型初始化线程池
-     * @param serverConfig
+     * @param serverConfig 监听端点与执行器配置
      * @return
      */
     protected Executor initExecutor(ServerConfig serverConfig) {
@@ -127,6 +140,11 @@ public class BoltServer implements Server {
         }
     }
 
+    /**
+     * 在启动保护下初始化底层 remoting server 并尝试启动；成功后才记录启动状态和服务端事件。
+     *
+     * @see com.alipay.sofa.rpc.server.Server#start
+     */
     @Override
     public void start() {
         if (started) {
@@ -161,6 +179,11 @@ public class BoltServer implements Server {
         }
     }
 
+    /**
+     * 建立底层 RpcServer 并登记统一的 BoltServerProcessor，将 Bolt 的类型分发接到本框架的服务分发表。
+     *
+     * @return {@code RemotingServer} 类型的返回结果
+     */
     protected RemotingServer initRemotingServer() {
         // 绑定到端口
         RemotingServer remotingServer = new RpcServer(serverConfig.getBoundHost(), serverConfig.getPort());
@@ -168,16 +191,33 @@ public class BoltServer implements Server {
         return remotingServer;
     }
 
+    /**
+     * 返回组件是否已经启动。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.server.Server#isStarted
+     */
     @Override
     public boolean isStarted() {
         return started;
     }
 
+    /**
+     * 判断 {@code invokerMap} 中是否还有元素。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.server.Server#hasNoEntry
+     */
     @Override
     public boolean hasNoEntry() {
         return invokerMap.isEmpty();
     }
 
+    /**
+     * 停止底层服务端监听，更新对外暴露的启动状态。
+     *
+     * @see com.alipay.sofa.rpc.server.Server#stop
+     */
     @Override
     public void stop() {
         if (!started) {
@@ -200,11 +240,20 @@ public class BoltServer implements Server {
         }
     }
 
+    /**
+     * 在 invokerMap 中登记服务唯一名，同时为每个对外接口方法建立含参数签名的反射缓存。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param instance {@code Invoker} 类型的 {@code instance}
+     * @see com.alipay.sofa.rpc.server.Server#registerProcessor
+     * @see com.alipay.sofa.rpc.common.cache.ReflectCache#putOverloadMethodCache
+     */
     @Override
     public void registerProcessor(ProviderConfig providerConfig, Invoker instance) {
         // 缓存Invoker对象
         String key = ConfigUniqueNameGenerator.getUniqueName(providerConfig);
         invokerMap.put(key, instance);
+        // 服务的加载器和方法索引使用同一个服务键，稍后接收线程可据此恢复本地执行环境。
         ReflectCache.registerServiceClassLoader(key, providerConfig.getProxyClass().getClassLoader());
         // 缓存接口的方法
         for (Method m : providerConfig.getProxyClass().getMethods()) {
@@ -212,6 +261,13 @@ public class BoltServer implements Server {
         }
     }
 
+    /**
+     * 撤下服务调用器并清理反射缓存，按配置决定最后一个服务退出后是否停止监听。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param closeIfNoEntry 布尔值
+     * @see com.alipay.sofa.rpc.server.Server#unRegisterProcessor
+     */
     @Override
     public void unRegisterProcessor(ProviderConfig providerConfig, boolean closeIfNoEntry) {
         // 取消缓存Invoker对象
@@ -224,6 +280,11 @@ public class BoltServer implements Server {
         }
     }
 
+    /**
+     * 相关处理见{@link #destroyThreadPool}、{@link #stop}。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         if (!started) {
@@ -320,6 +381,11 @@ public class BoltServer implements Server {
         return bizThreadPool;
     }
 
+    /**
+     * 返回业务线程池, 也支持非池化的执行器。
+     *
+     * @return 执行器
+     */
     public Executor getBizExecutor() {
         return bizExecutor;
     }
@@ -333,6 +399,8 @@ public class BoltServer implements Server {
     }
 
     /**
+     * 按请求的服务唯一名查进程内分发表，命中后才可以进入该服务的过滤器链。
+     *
      * 找到服务端Invoker
      *
      * @param serviceName 服务名
@@ -343,8 +411,10 @@ public class BoltServer implements Server {
     }
 
     /**
+     * 按服务唯一名清除类加载器和方法签名缓存，配合撤销发布释放服务级资源。
+     *
      * Clean Reflect Cache
-     * @param providerConfig
+     * @param providerConfig 待发布服务的接口、实现与发布配置
      */
     public void cleanReflectCache(ProviderConfig providerConfig) {
         String key = ConfigUniqueNameGenerator.getUniqueName(providerConfig);
@@ -354,6 +424,12 @@ public class BoltServer implements Server {
         ReflectCache.invalidateOverloadMethodCache(key);
     }
 
+    /**
+     * 将处理交给{@link #configureThreadPoolExecutor}。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     * @return {@code ThreadPoolExecutor} 类型的返回结果
+     */
     @Deprecated
     protected ThreadPoolExecutor initThreadPool(ServerConfig serverConfig) {
         ThreadPoolExecutor threadPool = BusinessPool.initPool(serverConfig);

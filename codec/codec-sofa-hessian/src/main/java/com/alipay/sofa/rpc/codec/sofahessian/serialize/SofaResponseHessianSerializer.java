@@ -34,15 +34,32 @@ import java.util.Map;
 import static com.alipay.sofa.rpc.codec.sofahessian.serialize.GenericCustomThrowableDeterminer.judgeCustomThrowableForGenericObject;
 
 /**
+ * 为 SofaResponse 定制序列化逻辑，使业务结果与框架响应信息可以恢复。
+ * 具体处理见{@link #decodeObjectByTemplate}、{@link #decodeObject}。
  * @author <a href=mailto:leizhiyuan@gmail.com>leizhiyuan</a>
  */
 public class SofaResponseHessianSerializer extends AbstractCustomHessianSerializer<SofaResponse> {
 
+    /**
+     * 将{@code serializerFactory, genericSerializerFactory} 传给父类，沿用父类的初始化流程。
+     *
+     * @param serializerFactory 取得消息序列化实现的工厂
+     * @param genericSerializerFactory {@code SerializerFactory} 类型的 {@code genericSerializerFactory}
+     */
     public SofaResponseHessianSerializer(SerializerFactory serializerFactory,
                                          SerializerFactory genericSerializerFactory) {
         super(serializerFactory, genericSerializerFactory);
     }
 
+    /**
+     * 通过{@code input.close} 释放所持资源。
+     *
+     * @param data 待处理数据
+     * @param context 键值映射
+     * @param template RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.sofahessian.serialize.CustomHessianSerializer#decodeObjectByTemplate
+     */
     @Override
     public void decodeObjectByTemplate(AbstractByteBuf data, Map<String, String> context, SofaResponse template)
         throws SofaRpcException {
@@ -72,6 +89,15 @@ public class SofaResponseHessianSerializer extends AbstractCustomHessianSerializ
         }
     }
 
+    /**
+     * 通过{@code input.close} 释放所持资源。
+     *
+     * @param data 待处理数据
+     * @param context 键值映射
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.codec.sofahessian.serialize.CustomHessianSerializer#decodeObject
+     */
     @Override
     public SofaResponse decodeObject(AbstractByteBuf data, Map<String, String> context) throws SofaRpcException {
         try {
@@ -101,6 +127,14 @@ public class SofaResponseHessianSerializer extends AbstractCustomHessianSerializ
         }
     }
 
+    /**
+     * 通过{@code output.close} 释放所持资源。
+     *
+     * @param sofaResponse RPC 响应
+     * @param context 键值映射
+     * @return {@code AbstractByteBuf} 类型的返回结果
+     * @see com.alipay.sofa.rpc.codec.sofahessian.serialize.CustomHessianSerializer#encodeObject
+     */
     @Override
     public AbstractByteBuf encodeObject(SofaResponse sofaResponse, Map<String, String> context) {
         try {

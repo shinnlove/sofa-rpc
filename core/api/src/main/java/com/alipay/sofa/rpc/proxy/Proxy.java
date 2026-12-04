@@ -20,6 +20,8 @@ import com.alipay.sofa.rpc.ext.Extensible;
 import com.alipay.sofa.rpc.invoke.Invoker;
 
 /**
+ * 抽象接口代理的创建与调用器提取，使客户端可以按配置选择代理技术。
+ *
  * Proxy SPI
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

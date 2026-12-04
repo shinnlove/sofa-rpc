@@ -43,6 +43,8 @@ import java.net.URI;
 import java.net.URL;
 
 /**
+ * 通过 Mesh 适配器发布、订阅或选取地址，把控制面信息交给服务调用路径。
+ * 具体处理见{@link #readDataFromConnection}、{@link #httpPost}。
  * @author bystander
  * @version $Id: MeshApiClient.java, v 0.1 2018年03月27日 2:24 PM bystander Exp $
  */
@@ -62,9 +64,13 @@ public class MeshApiClient {
      */
     private static int          readTimeout    = SofaConfigs.getOrDefault(RpcConfigKeys.MESH_HTTP_READ_TIMEOUT);
 
+    /** 失败原因的描述。 */
     private static String       errorMessage   = "ERROR";
 
+    /** 主机名或 IP 地址。 */
     private String              host;
+
+    /** 网络端口。 */
     private int                 port;
 
     public MeshApiClient(String meshAddress) {
@@ -75,6 +81,12 @@ public class MeshApiClient {
 
     }
 
+    /**
+     * 将处理交给{@link #httpPost}。
+     *
+     * @param publishServiceRequest {@code PublishServiceRequest} 类型的 {@code publishServiceRequest}
+     * @return 判断成立时返回 true
+     */
     public boolean publishService(PublishServiceRequest publishServiceRequest) {
 
         final String json = JSON.toJSONString(publishServiceRequest);
@@ -90,6 +102,12 @@ public class MeshApiClient {
         }
     }
 
+    /**
+     * 将处理交给{@link #httpPost}。
+     *
+     * @param applicationInfoRequest {@code ApplicationInfoRequest} 类型的 {@code applicationInfoRequest}
+     * @return 判断成立时返回 true
+     */
     public boolean registeApplication(ApplicationInfoRequest applicationInfoRequest) {
 
         final String json = applicationInfoRequest.toJson();
@@ -108,6 +126,12 @@ public class MeshApiClient {
 
     }
 
+    /**
+     * 将处理交给{@link #httpPost}。
+     *
+     * @param request 待处理的请求
+     * @return 整型值
+     */
     public int unPublishService(UnPublishServiceRequest request) {
 
         final String json = JSON.toJSONString(request);
@@ -126,6 +150,12 @@ public class MeshApiClient {
 
     }
 
+    /**
+     * 将处理交给{@link #httpPost}。
+     *
+     * @param subscribeServiceRequest {@code SubscribeServiceRequest} 类型的 {@code subscribeServiceRequest}
+     * @return {@code SubscribeServiceResult} 类型的返回结果
+     */
     public SubscribeServiceResult subscribeService(SubscribeServiceRequest subscribeServiceRequest) {
         final String json = JSON.toJSONString(subscribeServiceRequest);
 
@@ -141,6 +171,12 @@ public class MeshApiClient {
         }
     }
 
+    /**
+     * 将处理交给{@link #httpPost}。
+     *
+     * @param request 待处理的请求
+     * @return 判断成立时返回 true
+     */
     public boolean unSubscribeService(UnSubscribeServiceRequest request) {
         final String json = JSON.toJSONString(request);
 
@@ -158,6 +194,14 @@ public class MeshApiClient {
         }
     }
 
+    /**
+     * 按给定连接参数准备新的传输通道。
+     *
+     * @param url 当前操作使用的地址
+     * @param method 业务方法名
+     * @param doOutput 布尔值
+     * @return {@code HttpURLConnection} 类型的返回结果
+     */
     private HttpURLConnection createConnection(URL url, String method, boolean doOutput) {
         HttpURLConnection con;
 
@@ -211,9 +255,11 @@ public class MeshApiClient {
     }
 
     /**
+     * 相关处理见{@link #createConnection}、{@link #readDataFromConnection}。
+     *
      * for get method
      *
-     * @param path
+     * @param path 资源或服务路径
      * @return
      */
     public String httpGet(String path) {
@@ -235,6 +281,13 @@ public class MeshApiClient {
         return result;
     }
 
+    /**
+     * 相关处理见{@link #createConnection}、{@link #readDataFromConnection}。
+     *
+     * @param path 资源或服务路径
+     * @param json 文本值
+     * @return 文本值
+     */
     protected String httpPost(String path, String json) {
         HttpURLConnection con = null;
         String result = null;
@@ -264,10 +317,20 @@ public class MeshApiClient {
         return result;
     }
 
+    /**
+     * 返回主机名或 IP 地址。
+     *
+     * @return 文本值
+     */
     public String getHost() {
         return host;
     }
 
+    /**
+     * 返回网络端口。
+     *
+     * @return 整型值
+     */
     public int getPort() {
         return port;
     }

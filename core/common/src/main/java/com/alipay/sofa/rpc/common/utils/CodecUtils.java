@@ -20,6 +20,9 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
+ * 集中处理本类负责的公共数据转换或资源操作，方法约定供多个框架模块共享。
+ * 具体处理见{@link #flatCopyTo}、{@link #treeCopyTo}。
+ *
  * Codec工具类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

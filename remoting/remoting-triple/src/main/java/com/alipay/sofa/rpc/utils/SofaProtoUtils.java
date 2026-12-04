@@ -44,6 +44,8 @@ import static com.alipay.sofa.rpc.common.RpcConstants.INVOKER_TYPE_CLIENT_STREAM
 import static com.alipay.sofa.rpc.common.RpcConstants.INVOKER_TYPE_SERVER_STREAMING;
 
 /**
+ * 为 Triple 的泛化服务、消息转换、错误映射或接口标识分派提供支持。
+ * 具体处理见{@link #mapStreamType}、{@link #mapGrpcCallType}。
  * @author zhaowang
  * @version : SofaProtoUtils.java, v 0.1 2020年05月27日 7:25 下午 zhaowang Exp $
  */
@@ -53,6 +55,12 @@ public class SofaProtoUtils {
         return object instanceof BindableService;
     }
 
+    /**
+     * 通过{@code result.add} 追加元素。
+     *
+     * @param interfaceId 业务接口名称
+     * @return {@code Set<String>} 类型的返回结果
+     */
     public static Set<String> getMethodNames(String interfaceId) {
         HashSet<String> result = new HashSet<>();
         Class interfaceClass = ClassUtils.forName(interfaceId);
@@ -94,6 +102,12 @@ public class SofaProtoUtils {
         }).orElse(MethodDescriptor.MethodType.UNARY);
     }
 
+    /**
+     * 将处理交给{@link #mapStreamType}。
+     *
+     * @param proxyClass 对外暴露的接口类型
+     * @return 键值映射
+     */
     public static Map<String, String> cacheStreamCallType(Class proxyClass) {
         Map<String, String> methodCallType = new ConcurrentHashMap<>();
         Method[] declaredMethods = proxyClass.getMethods();

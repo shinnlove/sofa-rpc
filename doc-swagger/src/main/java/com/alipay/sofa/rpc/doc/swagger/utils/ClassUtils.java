@@ -27,6 +27,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * 封装类型、类加载或反射访问细节，供配置、代理、参数与服务方法解析复用。
+ * 具体处理见{@link #forName}、{@link #resolveClassName}。
+ *
  * copy from spring-core
  *
  * Miscellaneous class utility methods.
@@ -124,7 +127,11 @@ public abstract class ClassUtils {
     }
 
     /**
+     * 通过{@code commonClassCache.put} 写入键值映射。
+     *
      * Register the given common classes with the ClassUtils cache.
+     *
+     * @param commonClasses 参数类型数组
      */
     private static void registerCommonClasses(Class<?>... commonClasses) {
         for (Class<?> clazz : commonClasses) {
@@ -170,6 +177,8 @@ public abstract class ClassUtils {
     }
 
     /**
+     * 将处理交给{@link #resolvePrimitiveClassName}。
+     *
      * Replacement for {@code Class.forName()} that also returns Class instances
      * for primitives (e.g. "int") and array class names (e.g. "String[]").
      * Furthermore, it is also capable of resolving inner class names in Java source
@@ -236,6 +245,8 @@ public abstract class ClassUtils {
     }
 
     /**
+     * 将处理交给{@link #forName}。
+     *
      * Resolve the given class name into a Class instance. Supports
      * primitives (like "int") and array class names (like "String[]").
      * <p>This is effectively equivalent to the {@code forName}

@@ -21,6 +21,8 @@ import com.alipay.sofa.rpc.core.exception.RpcErrorType;
 import com.alipay.sofa.rpc.core.exception.SofaRpcException;
 
 /**
+ * 按服务和提供方维度组织调用统计，为窗口内的异常率计算提供输入。 具体处理见{@link #catchException}。
+ *
  * 具体的一种调控统计结果维度.
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -28,6 +30,8 @@ import com.alipay.sofa.rpc.core.exception.SofaRpcException;
 public class ServiceExceptionInvocationStat extends AbstractInvocationStat {
 
     /**
+     * 将{@code invocation} 传给父类，沿用父类的初始化流程。
+     *
      * Instantiates a new Service exception invocation stat.
      *
      * @param invocation the invocation
@@ -36,6 +40,13 @@ public class ServiceExceptionInvocationStat extends AbstractInvocationStat {
         super(invocation);
     }
 
+    /**
+     * 通过{@code exceptionCount.incrementAndGet} 原子递增计数。
+     *
+     * @param t 调用或处理阶段的异常
+     * @return 长整型值
+     * @see com.alipay.sofa.rpc.client.aft.InvocationStat#catchException
+     */
     @Override
     public long catchException(Throwable t) {
         if (t instanceof SofaRpcException) {

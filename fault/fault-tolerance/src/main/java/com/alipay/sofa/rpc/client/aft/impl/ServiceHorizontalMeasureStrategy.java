@@ -39,6 +39,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 将某提供方的窗口异常率与同服务的参考水平比较；样本不足时保留忽略状态。
+ * 实现入口见{@link #measure}、{@link #logMeasureResult}。
+ *
  * 服务水平ip资源度量策略 如果某个ip的异常率大于该服务所有ip的平均异常率到一定比例，则判定为异常。
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -57,6 +60,13 @@ public class ServiceHorizontalMeasureStrategy implements MeasureStrategy {
      */
     private static final long   LEGAL_LEAST_WINDOW_COUNT = 1L;
 
+    /**
+     * 相关处理见{@link #calculateAverageExceptionRate}、{@link #logMeasureResult}。
+     *
+     * @param measureModel {@code MeasureModel} 类型的 {@code measureModel}
+     * @return {@code MeasureResult} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.aft.MeasureStrategy#measure
+     */
     @Override
     public MeasureResult measure(MeasureModel measureModel) {
 
@@ -128,12 +138,14 @@ public class ServiceHorizontalMeasureStrategy implements MeasureStrategy {
     }
 
     /**
+     * 按当前服务及节点的度量结果记录窗口调用量、异常率和阈值，帮助定位一次调节判定。
+     *
      * Print the measurement result details for each time window.
-     * @param measureResult
-     * @param timeWindow
-     * @param leastWindowCount
-     * @param averageExceptionRate
-     * @param leastWindowExceptionRateMultiple
+     * @param measureResult {@code MeasureResult} 类型的 {@code measureResult}
+     * @param timeWindow 进行一次容错度量使用的时间窗口
+     * @param leastWindowCount 满足度量条件的最小窗口调用数
+     * @param averageExceptionRate {@code double} 类型的 {@code averageExceptionRate}
+     * @param leastWindowExceptionRateMultiple {@code double} 类型的 {@code leastWindowExceptionRateMultiple}
      */
     private void logMeasureResult(MeasureResult measureResult, long timeWindow, long leastWindowCount,
                                   double averageExceptionRate,
@@ -246,6 +258,13 @@ public class ServiceHorizontalMeasureStrategy implements MeasureStrategy {
         }
     }
 
+    /**
+     * 在观测目标退出时从调节器中撤下对应窗口模型。
+     *
+     * @param invocationStat {@code InvocationStat} 类型的 {@code invocationStat}
+     * @return {@code MeasureModel} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.aft.MeasureStrategy#removeMeasureModel
+     */
     @Override
     public MeasureModel removeMeasureModel(InvocationStat invocationStat) {
         InvocationStatDimension statDimension = invocationStat.getDimension();

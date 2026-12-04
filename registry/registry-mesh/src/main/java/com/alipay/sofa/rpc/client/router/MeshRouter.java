@@ -31,6 +31,9 @@ import com.alipay.sofa.rpc.filter.AutoActive;
 import java.util.List;
 
 /**
+ * 通过 Mesh 适配器发布、订阅或选取地址，把控制面信息交给服务调用路径。
+ * 具体处理见{@link #needToLoad}、{@link #route}。
+ *
  * 从mesh获取路由,只为 bolt 开启。
  * <p>
  *
@@ -57,6 +60,13 @@ public class MeshRouter extends Router {
         this.consumerBootstrap = consumerBootstrap;
     }
 
+    /**
+     * 根据当前服务配置判断本扩展是否应进入实际调用链。
+     *
+     * @param consumerBootstrap 持有本次服务引用及集群的启动器
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.client.Router#needToLoad
+     */
     @Override
     public boolean needToLoad(ConsumerBootstrap consumerBootstrap) {
         ConsumerConfig consumerConfig = consumerBootstrap.getConsumerConfig();
@@ -76,6 +86,14 @@ public class MeshRouter extends Router {
         return !isDirect && isMesh;
     }
 
+    /**
+     * 通过{@code providerInfos.addAll} 合并一组元素。
+     *
+     * @param request 待处理的请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 列表
+     * @see com.alipay.sofa.rpc.client.Router#route
+     */
     @Override
     public List<ProviderInfo> route(SofaRequest request, List<ProviderInfo> providerInfos) {
         AddressHolder addressHolder = consumerBootstrap.getCluster().getAddressHolder();

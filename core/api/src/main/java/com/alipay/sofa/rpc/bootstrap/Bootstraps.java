@@ -26,6 +26,8 @@ import com.alipay.sofa.rpc.ext.ExtensionLoader;
 import com.alipay.sofa.rpc.ext.ExtensionLoaderFactory;
 
 /**
+ * 在配置对象和协议启动器之间做选择，把服务发布和引用分别交给 ProviderBootstrap、ConsumerBootstrap 扩展。
+ *
  * 辅助工具类，更方便的使用发布方法
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -33,6 +35,8 @@ import com.alipay.sofa.rpc.ext.ExtensionLoaderFactory;
 public class Bootstraps {
 
     /**
+     * 使用显式配置的启动器别名，缺省时读取提供方默认启动器，再传入当前 ProviderConfig 创建实例。
+     *
      * 发布一个服务
      *
      * @param providerConfig 服务发布者配置
@@ -52,6 +56,8 @@ public class Bootstraps {
     }
 
     /**
+     * 优先使用显式启动器，其次检查协议同名的扩展；协议没有对应扩展时才读取通用默认值。
+     *
      * 引用一个服务
      *
      * @param consumerConfig 服务消费者配置

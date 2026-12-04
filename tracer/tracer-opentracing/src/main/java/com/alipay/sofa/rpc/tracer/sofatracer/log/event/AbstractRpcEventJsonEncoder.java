@@ -27,13 +27,20 @@ import com.alipay.sofa.rpc.tracer.sofatracer.log.tags.RpcSpanTags;
 import java.util.Map;
 
 /**
+ * 从客户端或服务端的追踪记录提取字段，按跟踪日志格式编码。 具体处理见{@link #appendSlot}。
  * @author Even
  * @date 2025/3/19 19:44
  */
 public abstract class AbstractRpcEventJsonEncoder implements SpanEncoder<SofaTracerSpan> {
 
+    /** 当前读写操作使用的缓冲区。 */
     protected final JsonStringBuilder buffer = new JsonStringBuilder();
 
+    /**
+     * 取出事件对应阶段的数据并追加到 JSON 编码器，使消息可以保留调用时间线。
+     *
+     * @param span {@code SofaTracerSpan} 类型的 {@code span}
+     */
     public void appendSlot(SofaTracerSpan span) {
         SofaTracerSpanContext spanContext = span.getSofaTracerSpanContext();
         Map<String, String> spanTagsWithStr = span.getTagsWithStr();

@@ -19,6 +19,9 @@ package com.alipay.sofa.rpc.interceptor;
 import io.grpc.ServerInterceptor;
 import io.grpc.ServerServiceDefinition;
 
+/**
+ * 维护 Triple 的元数据约定，并在进出站拦截阶段传递请求头、标记或上下文。
+ */
 public abstract class TripleServerInterceptor implements ServerInterceptor {
 
     private ServerServiceDefinition serverServiceDefinition;

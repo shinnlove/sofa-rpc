@@ -27,6 +27,9 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
+ * 把提供方更新整理为单组候选地址，供集群读取最新列表。
+ * 实现入口见{@link #updateAllProviders}、{@link #removeProvider}。
+ *
  * 只支持单个分组的地址选择器（额外存一个直连分组）
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -85,6 +88,12 @@ public class SingleGroupAddressHolder extends AddressHolder {
         }
     }
 
+    /**
+     * 通过{@code list.add} 追加元素。
+     *
+     * @return 列表
+     * @see com.alipay.sofa.rpc.client.AddressHolder#getProviderGroups
+     */
     @Override
     public List<ProviderGroup> getProviderGroups() {
         rLock.lock();
@@ -108,6 +117,12 @@ public class SingleGroupAddressHolder extends AddressHolder {
         }
     }
 
+    /**
+     * 把新出现的提供方接入当前地址或连接视图。
+     *
+     * @param providerGroup 同一分组的提供方集合
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#addProvider
+     */
     @Override
     public void addProvider(ProviderGroup providerGroup) {
         if (ProviderHelper.isEmpty(providerGroup)) {
@@ -121,6 +136,12 @@ public class SingleGroupAddressHolder extends AddressHolder {
         }
     }
 
+    /**
+     * 从当前视图移除已退出的提供方。
+     *
+     * @param providerGroup 同一分组的提供方集合
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#removeProvider
+     */
     @Override
     public void removeProvider(ProviderGroup providerGroup) {
         if (ProviderHelper.isEmpty(providerGroup)) {
@@ -134,6 +155,12 @@ public class SingleGroupAddressHolder extends AddressHolder {
         }
     }
 
+    /**
+     * 用新的地址分组协调当前持有的实例信息。
+     *
+     * @param providerGroup 同一分组的提供方集合
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateProviders
+     */
     @Override
     public void updateProviders(ProviderGroup providerGroup) {
         wLock.lock();
@@ -145,6 +172,12 @@ public class SingleGroupAddressHolder extends AddressHolder {
         }
     }
 
+    /**
+     * 用完整的提供方分组快照更新消费侧视图。
+     *
+     * @param providerGroups 按来源或名称组织的提供方分组
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateAllProviders
+     */
     @Override
     public void updateAllProviders(List<ProviderGroup> providerGroups) {
         ConcurrentHashSet<ProviderInfo> tmpDirectUrl = new ConcurrentHashSet<ProviderInfo>();

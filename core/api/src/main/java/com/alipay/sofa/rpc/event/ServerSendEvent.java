@@ -23,15 +23,29 @@ import com.alipay.sofa.rpc.core.request.SofaRequest;
 import com.alipay.sofa.rpc.core.response.SofaResponse;
 
 /**
+ * 在对应的服务端处理阶段传递事件数据，供追踪和运行状态订阅者读取。
+ *
  * ServerSendEvent
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public class ServerSendEvent implements Event {
+    /** 待处理的请求。 */
     private final SofaRequest  request;
+
+    /** 本次调用的响应。 */
     private final SofaResponse response;
+
+    /** 导致操作失败的异常。 */
     private final Throwable    throwable;
 
+    /**
+     * 构造时保存待处理的请求和本次调用的响应。
+     *
+     * @param request 待处理的请求
+     * @param response 本次调用的响应
+     * @param throwable 导致操作失败的异常
+     */
     public ServerSendEvent(SofaRequest request, SofaResponse response, Throwable throwable) {
         this.request = request;
         this.response = response;
@@ -40,14 +54,29 @@ public class ServerSendEvent implements Event {
         RpcInvokeContext.getContext().put(RpcConstants.INTERNAL_KEY_SERVER_SEND_TIME_MICRO, RpcRuntimeContext.now());
     }
 
+    /**
+     * 返回待处理的请求。
+     *
+     * @return RPC 请求
+     */
     public SofaRequest getRequest() {
         return request;
     }
 
+    /**
+     * 返回本次调用的响应。
+     *
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     public SofaResponse getResponse() {
         return response;
     }
 
+    /**
+     * 返回导致操作失败的异常。
+     *
+     * @return 异常原因
+     */
     public Throwable getThrowable() {
         return throwable;
     }

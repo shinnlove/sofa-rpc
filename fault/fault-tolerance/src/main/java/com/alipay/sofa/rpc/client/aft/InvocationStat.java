@@ -19,6 +19,9 @@ package com.alipay.sofa.rpc.client.aft;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 按服务和提供方维度组织调用统计，为窗口内的异常率计算提供输入。
+ * 具体处理见{@link #update}、{@link #catchException}。
+ *
  * Invocation statistics
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -26,6 +29,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public interface InvocationStat {
 
     /**
+     * 返回标识当前统计维度的信息。
+     *
      * The Dimension of invocation statistics
      *
      * @return InvocationStatDimension
@@ -62,6 +67,8 @@ public interface InvocationStat {
     long getInvokeCount();
 
     /**
+     * 返回窗口内的异常次数。
+     *
      * Get count of exception event
      *
      * @return current invoke count
@@ -69,6 +76,8 @@ public interface InvocationStat {
     long getExceptionCount();
 
     /**
+     * 返回窗口内的异常占比。
+     *
      * Get rate of exception event. by exception count / invoke count
      *
      * @return exception rate of all invoke 

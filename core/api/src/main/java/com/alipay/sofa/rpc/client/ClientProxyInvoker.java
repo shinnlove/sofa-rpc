@@ -30,6 +30,9 @@ import com.alipay.sofa.rpc.invoke.Invoker;
 import javax.annotation.concurrent.ThreadSafe;
 
 /**
+ * 承接代理转入的请求，在发给集群前后维护调用上下文、调用事件及请求和响应修饰步骤。
+ * 实现入口见{@link #invoke}、{@link #decorateRequest}。
+ *
  * 客户端引用代理Invoker，一个引用一个。线程安全
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -43,6 +46,7 @@ public class ClientProxyInvoker implements Invoker {
     protected final ConsumerConfig consumerConfig;
 
     /**
+     * 当前服务引用的集群实例。
      *
      */
     protected Cluster              cluster;
@@ -59,10 +63,14 @@ public class ClientProxyInvoker implements Invoker {
     }
 
     /**
+     * 围绕一次代理调用准备与恢复上下文、修饰请求和响应；真正的远程执行交给 Cluster。
+     *
      * proxy拦截的调用
      *
      * @param request 请求消息
      * @return 调用结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.invoke.Invoker#invoke
      */
     @Override
     public SofaResponse invoke(SofaRequest request) throws SofaRpcException {
@@ -131,6 +139,7 @@ public class ClientProxyInvoker implements Invoker {
     }
 
     /**
+     * 返回当前服务引用的消费者配置。
      * @return the consumerConfig
      */
     public ConsumerConfig<?> getConsumerConfig() {

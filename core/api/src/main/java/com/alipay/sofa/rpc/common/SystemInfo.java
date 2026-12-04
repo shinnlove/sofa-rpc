@@ -21,6 +21,8 @@ import com.alipay.sofa.rpc.common.utils.NetUtils;
 import com.alipay.sofa.rpc.common.utils.StringUtils;
 
 /**
+ * 收集运行进程和网络环境信息，供地址发布与诊断使用。
+ *
  * 系统相关信息
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

@@ -24,6 +24,8 @@ import com.alipay.sofa.rpc.ext.ExtensionLoaderFactory;
 import com.alipay.sofa.rpc.log.LogCodes;
 
 /**
+ * 按 ConsumerConfig 的 cluster 别名构造集群，把当前服务引用传给具体策略。
+ *
  * Factory of cluster
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

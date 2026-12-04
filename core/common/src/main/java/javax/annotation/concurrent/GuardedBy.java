@@ -29,6 +29,8 @@ import java.lang.annotation.Target;
  */
 
 /**
+ * 通过注解向使用者说明 API 的使用范围、稳定性或并发访问约束。 具体处理见{@link #value}。
+ *
  * GuardedBy
  * <p>
  * The field or method to which this annotation is applied can only be accessed

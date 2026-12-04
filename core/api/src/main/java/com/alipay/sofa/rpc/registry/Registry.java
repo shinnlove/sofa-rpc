@@ -27,6 +27,9 @@ import com.alipay.sofa.rpc.ext.Extensible;
 import java.util.List;
 
 /**
+ * 约定发布、撤销、订阅和取消订阅操作，使调用层独立于注册中心的数据模型。
+ * 实现入口见{@link #destroy}、{@link #subscribe}。
+ *
  * Registry SPI
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -98,6 +101,11 @@ public abstract class Registry implements Initializable, Destroyable {
      */
     public abstract void batchUnSubscribe(List<ConsumerConfig> configs);
 
+    /**
+     * 释放此注册实现持有的连接、订阅或后台资源。
+     *
+     * @param hook {@code DestroyHook} 类型的 {@code hook}
+     */
     @Override
     public void destroy(DestroyHook hook) {
         if (hook != null) {

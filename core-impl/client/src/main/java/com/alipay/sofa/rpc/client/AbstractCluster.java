@@ -71,6 +71,9 @@ import static com.alipay.sofa.rpc.common.RpcOptions.CONFIG_KEY_DEADLINE_ENABLE;
 import static com.alipay.sofa.rpc.common.RpcOptions.CONSUMER_INVOKE_TIMEOUT;
 
 /**
+ * 为不同集群策略提供公共调用骨架。地址来自订阅，路由缩小候选集，负载均衡选实例，过滤器链最终取得 transport 发包。
+ * 实现入口见{@link #doSendMsg}、{@link #init}。
+ *
  * Abstract cluster, contains router chain, filter chain, address holder, connection holder and load balancer.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -102,6 +105,8 @@ public abstract class AbstractCluster extends Cluster {
     protected volatile boolean destroyed     = false;
 
     /**
+     * 跟踪集群中的调用数量，销毁阶段读取以协调退出。
+     *
      * 当前Client正在发送的调用数量
      */
     protected AtomicInteger    countOfInvoke = new AtomicInteger(0);
@@ -127,6 +132,11 @@ public abstract class AbstractCluster extends Cluster {
      */
     protected FilterChain      filterChain;
 
+    /**
+     * 装配路由链、负载均衡器、地址与连接管理器及客户端过滤器。订阅返回的第一批地址进入与后续变更相同的更新路径。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public synchronized void init() {
         if (initialized) { // 已初始化
@@ -154,6 +164,7 @@ public abstract class AbstractCluster extends Cluster {
         connectionHolder.init();
         try {
             // 得到服务端列表
+            // 将首次订阅返回的地址送入与后续快照相同的更新逻辑。
             List<ProviderGroup> all = consumerBootstrap.subscribe();
             if (CommonUtils.isNotEmpty(all)) {
                 // 初始化服务端连接（建立长连接)
@@ -175,6 +186,8 @@ public abstract class AbstractCluster extends Cluster {
     }
 
     /**
+     * 在发送前确认集群已经初始化且没有销毁，使调用使用有效的地址和连接管理器。
+     *
      * 检测状态
      */
     protected void checkClusterState() {
@@ -186,6 +199,12 @@ public abstract class AbstractCluster extends Cluster {
         }
     }
 
+    /**
+     * 把新出现的提供方接入当前地址或连接视图。
+     *
+     * @param providerGroup 同一分组的提供方集合
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#addProvider
+     */
     @Override
     public void addProvider(ProviderGroup providerGroup) {
         // 包装了各个组件的操作
@@ -197,6 +216,12 @@ public abstract class AbstractCluster extends Cluster {
         }
     }
 
+    /**
+     * 从当前视图移除已退出的提供方。
+     *
+     * @param providerGroup 同一分组的提供方集合
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#removeProvider
+     */
     @Override
     public void removeProvider(ProviderGroup providerGroup) {
         // 包装了各个组件的操作
@@ -208,6 +233,12 @@ public abstract class AbstractCluster extends Cluster {
         }
     }
 
+    /**
+     * 比较一个地址分组的新旧成员，并同步调整持有的地址及传输。
+     *
+     * @param providerGroup 同一分组的提供方集合
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateProviders
+     */
     @Override
     public void updateProviders(ProviderGroup providerGroup) {
         checkProviderInfo(providerGroup);
@@ -234,6 +265,12 @@ public abstract class AbstractCluster extends Cluster {
         }
     }
 
+    /**
+     * 按各个分组的新旧快照计算变化，同时更新地址持有器及连接持有器。
+     *
+     * @param providerGroups 按来源或名称组织的提供方分组
+     * @see com.alipay.sofa.rpc.listener.ProviderInfoListener#updateAllProviders
+     */
     @Override
     public void updateAllProviders(List<ProviderGroup> providerGroups) {
         List<ProviderGroup> oldProviderGroups = new ArrayList<ProviderGroup>(addressHolder.getProviderGroups());
@@ -288,6 +325,14 @@ public abstract class AbstractCluster extends Cluster {
         }
     }
 
+    /**
+     * 先检查 mock 开关。普通请求检查集群状态，再把本次调用交给所选集群策略的 doInvoke。
+     *
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.invoke.Invoker#invoke
+     */
     @Override
     public SofaResponse invoke(SofaRequest request) throws SofaRpcException {
         SofaResponse response = null;
@@ -311,6 +356,12 @@ public abstract class AbstractCluster extends Cluster {
         }
     }
 
+    /**
+     * 按配置选择本地 mock 对象或远程 mock URL，组装与正常调用相同的响应外层。
+     *
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     protected SofaResponse doMockInvoke(SofaRequest request) {
         final String mockMode = consumerConfig.getMockMode();
         if (MockMode.LOCAL.equalsIgnoreCase(mockMode)) {
@@ -369,6 +420,8 @@ public abstract class AbstractCluster extends Cluster {
     private volatile ProviderInfo lastProviderInfo;
 
     /**
+     * 为首次尝试选择提供方，将请求交给支持已访问实例列表的重载。
+     *
      * 根据规则进行负载均衡
      *
      * @param message 调用对象
@@ -380,6 +433,8 @@ public abstract class AbstractCluster extends Cluster {
     }
 
     /**
+     * 先尝试可复用的粘滞目标，再执行路由；重试时尽量排除已经访问的实例。普通选址以均衡器挑选实例，并以可取得的传输作为最后条件。
+     *
      * 根据规则进行负载均衡
      *
      * @param message              调用对象
@@ -432,6 +487,7 @@ public abstract class AbstractCluster extends Cluster {
         }
         if (CommonUtils.isNotEmpty(invokedProviderInfos)) {
             // 已经调用异常的本次不再重试
+            // 优先换一个尚未尝试的实例；候选全部试过时恢复原列表继续按策略选择。
             providerInfos.removeAll(invokedProviderInfos);
             // If all providers have retried once, then select by loadBalancer without filter.
             if(CommonUtils.isEmpty(providerInfos)){
@@ -458,6 +514,7 @@ public abstract class AbstractCluster extends Cluster {
                 // R4：Record load balancing time
                 // 再进行负载均衡筛选
                 long loadBalanceStartTime = System.nanoTime();
+                // 选出地址后还要取得可用传输；失败会移除该候选并重选。
                 providerInfo = loadBalancer.select(message, providerInfos);
                 rpcInvokeContext.put(RpcConstants.INTERNAL_KEY_CLIENT_BALANCER_TIME_NANO, System.nanoTime()-loadBalanceStartTime);
 
@@ -473,10 +530,13 @@ public abstract class AbstractCluster extends Cluster {
     }
 
     /**
+     * 将处理交给{@link #convertToProviderInfo}。
+     *
      * Select provider.
      *
      * @param targetIP the target ip
      * @return the provider
+     * @param providerInfos 当前步骤使用的提供方列表
      */
     protected ProviderInfo selectPinpointProvider(String targetIP, List<ProviderInfo> providerInfos) {
         ProviderInfo tp = convertToProviderInfo(targetIP);
@@ -494,6 +554,12 @@ public abstract class AbstractCluster extends Cluster {
         return tp;
     }
 
+    /**
+     * 将输入地址解析成路由和连接管理使用的 ProviderInfo。
+     *
+     * @param targetIP 文本值
+     * @return 本次选中的提供方信息
+     */
     protected ProviderInfo convertToProviderInfo(String targetIP) {
         return ProviderHelper.toProviderInfo(targetIP);
     }
@@ -519,6 +585,8 @@ public abstract class AbstractCluster extends Cluster {
     }
 
     /**
+     * 根据已选中的实例查找可用 ClientTransport，配合连接持有器判断该候选能否实际发送。
+     *
      * 得到provider得到连接
      *
      * @param message      调用对象
@@ -550,6 +618,8 @@ public abstract class AbstractCluster extends Cluster {
     }
 
     /**
+     * 写入本次选中的提供方，再进入消费者过滤器链，供链尾取回同一个节点发送请求。
+     *
      * 发起调用链
      *
      * @param providerInfo 服务端信息
@@ -583,6 +653,15 @@ public abstract class AbstractCluster extends Cluster {
         }
     }
 
+    /**
+     * 将选中的提供方解析为客户端传输，在进入协议层之前完成必要检查。
+     *
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.client.Cluster#sendMsg
+     */
     @Override
     public SofaResponse sendMsg(ProviderInfo providerInfo, SofaRequest request) throws SofaRpcException {
         long start = System.nanoTime();
@@ -596,12 +675,15 @@ public abstract class AbstractCluster extends Cluster {
     }
 
     /**
+     * 计算本次发送可用的超时预算，按同步、异步或单向模式调用传输层，并记录本次调用的耗时及上下文。
+     *
      * 调用客户端
      *
      * @param transport 客户端连接
      * @param request   Request对象
      * @return 调用结果
      * @throws SofaRpcException rpc异常
+     * @param providerInfo 候选或已经选中的提供方实例
      */
     protected SofaResponse doSendMsg(ProviderInfo providerInfo, ClientTransport transport,
                                      SofaRequest request) throws SofaRpcException {
@@ -690,6 +772,12 @@ public abstract class AbstractCluster extends Cluster {
         }
     }
 
+    /**
+     * 组装不含普通业务返回值的响应，以满足当前调用方式的返回约定。
+     *
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     */
     private SofaResponse buildEmptyResponse(SofaRequest request) {
         SofaResponse response = new SofaResponse();
         Method method = request.getMethod();
@@ -700,6 +788,8 @@ public abstract class AbstractCluster extends Cluster {
     }
 
     /**
+     * 综合方法级配置和当前节点信息确定这次发送的超时值。
+     *
      * 决定超时时间
      *
      * @param request        请求
@@ -749,6 +839,11 @@ public abstract class AbstractCluster extends Cluster {
         destroy(null);
     }
 
+    /**
+     * 按组件生命周期调用 {@code connectionHolder.destroy}。
+     *
+     * @param hook {@code DestroyHook} 类型的 {@code hook}
+     */
     @Override
     public void destroy(DestroyHook hook) {
         if (destroyed) {
@@ -801,11 +896,20 @@ public abstract class AbstractCluster extends Cluster {
             }
         }
 
+        /**
+         * 该实现保留此回调入口，调用后直接返回。
+         */
         @Override
         public void postDestroy() {
         }
     }
 
+    /**
+     * 检查本组件当前是否有能力受理或发送调用。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.client.Cluster#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         if (destroyed || !initialized) {
@@ -829,6 +933,12 @@ public abstract class AbstractCluster extends Cluster {
         return false;
     }
 
+    /**
+     * 相关处理见{@link #notifyStateChangeToUnavailable}、{@link #notifyStateChangeToAvailable}。
+     *
+     * @param originalState 布尔值
+     * @see com.alipay.sofa.rpc.client.Cluster#checkStateChange
+     */
     @Override
     public void checkStateChange(boolean originalState) {
         if (originalState) { // 原来可以
@@ -924,27 +1034,52 @@ public abstract class AbstractCluster extends Cluster {
     }
 
     /**
+     * 返回当前服务引用的消费者配置。
      * @return the consumerConfig
      */
     public ConsumerConfig<?> getConsumerConfig() {
         return consumerConfig;
     }
 
+    /**
+     * 返回消费者本地的提供方地址视图。
+     *
+     * @return {@code AddressHolder} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.Cluster#getAddressHolder
+     */
     @Override
     public AddressHolder getAddressHolder() {
         return addressHolder;
     }
 
+    /**
+     * 返回由提供方定位客户端传输的连接管理对象。
+     *
+     * @return {@code ConnectionHolder} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.Cluster#getConnectionHolder
+     */
     @Override
     public ConnectionHolder getConnectionHolder() {
         return connectionHolder;
     }
 
+    /**
+     * 返回已经装配好的调用过滤器链。
+     *
+     * @return {@code FilterChain} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.Cluster#getFilterChain
+     */
     @Override
     public FilterChain getFilterChain() {
         return filterChain;
     }
 
+    /**
+     * 返回依次筛选候选节点的路由链。
+     *
+     * @return {@code RouterChain} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.Cluster#getRouterChain
+     */
     @Override
     public RouterChain getRouterChain() {
         return routerChain;

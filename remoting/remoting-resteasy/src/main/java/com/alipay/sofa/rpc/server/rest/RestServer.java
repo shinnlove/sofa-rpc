@@ -40,6 +40,9 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 在 RESTEasy 服务端注册资源并管理监听，把 REST 请求交给发布的业务实现。
+ * 实现入口见{@link #registerProvider}、{@link #registerProcessor}。
+ *
  * Rest server base on resteasy.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -72,12 +75,23 @@ public class RestServer implements Server {
      */
     protected AtomicInteger        invokerCnt = new AtomicInteger();
 
+    /**
+     * 将处理交给{@link #buildServer}。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     * @see com.alipay.sofa.rpc.server.Server#init
+     */
     @Override
     public void init(ServerConfig serverConfig) {
         this.serverConfig = serverConfig;
         httpServer = buildServer();
     }
 
+    /**
+     * 将处理交给{@link #registerProvider}。
+     *
+     * @return {@code SofaNettyJaxrsServer} 类型的返回结果
+     */
     protected SofaNettyJaxrsServer buildServer() {
         // 生成Server对象
         SofaNettyJaxrsServer httpServer = new SofaNettyJaxrsServer(serverConfig);
@@ -100,6 +114,11 @@ public class RestServer implements Server {
         return httpServer;
     }
 
+    /**
+     * 通过{@code providerFactory.register} 登记对象。
+     *
+     * @param providerFactory {@code ResteasyProviderFactory} 类型的 {@code providerFactory}
+     */
     protected void registerProvider(ResteasyProviderFactory providerFactory) {
         // 注册内置
         Set<Class> internalProviderClasses = JAXRSProviderManager.getInternalProviderClasses();
@@ -147,6 +166,11 @@ public class RestServer implements Server {
         }
     }
 
+    /**
+     * 按组件生命周期调用 {@code httpServer.start}。
+     *
+     * @see com.alipay.sofa.rpc.server.Server#start
+     */
     @Override
     public void start() {
         if (started) {
@@ -172,6 +196,12 @@ public class RestServer implements Server {
         }
     }
 
+    /**
+     * 返回组件是否已经启动。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.server.Server#isStarted
+     */
     @Override
     public boolean isStarted() {
         return started;
@@ -182,6 +212,11 @@ public class RestServer implements Server {
         return false;
     }
 
+    /**
+     * 按组件生命周期调用 {@code httpServer.stop}。
+     *
+     * @see com.alipay.sofa.rpc.server.Server#stop
+     */
     @Override
     public void stop() {
         if (!started) {
@@ -199,6 +234,13 @@ public class RestServer implements Server {
         started = false;
     }
 
+    /**
+     * 将处理器与它所匹配的分发键关联起来，后续命中该键的请求从这里进入。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param instance {@code Invoker} 类型的 {@code instance}
+     * @see com.alipay.sofa.rpc.server.Server#registerProcessor
+     */
     @Override
     public void registerProcessor(ProviderConfig providerConfig, Invoker instance) {
         if (!isStarted()) {
@@ -225,6 +267,13 @@ public class RestServer implements Server {
         }
     }
 
+    /**
+     * 将处理交给{@link #stop}。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param closeIfNoEntry 布尔值
+     * @see com.alipay.sofa.rpc.server.Server#unRegisterProcessor
+     */
     @Override
     public void unRegisterProcessor(ProviderConfig providerConfig, boolean closeIfNoEntry) {
         if (!isStarted()) {

@@ -21,6 +21,7 @@ import com.alipay.sofa.common.config.SofaConfigs;
 import com.alipay.sofa.rpc.common.config.RpcConfigKeys;
 
 /**
+ * 在泛化调用的 Hessian 类型处理中识别自定义异常类型。
  *
  * @author xingqi
  * @version : CustomThrowableGenericDeserialize.java, v 0.1 2022年10月18日 5:02 PM xingqi Exp $
@@ -50,6 +51,11 @@ public class GenericCustomThrowableDeterminer {
                 " class is not found, error: " + appObject);
     }
 
+    /**
+     * 此实现使用固定值 {@code GENERIC_THROW_EXCEPTION}。
+     *
+     * @return 判断成立时返回 true
+     */
     public static boolean isGenericThrowException() {
         return GENERIC_THROW_EXCEPTION;
     }

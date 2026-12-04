@@ -24,6 +24,7 @@ import static com.alipay.sofa.rpc.common.RpcConstants.SERIALIZE_HESSIAN;
 import static com.alipay.sofa.rpc.common.RpcConstants.SERIALIZE_HESSIAN2;
 
 /**
+ * 在客户端代理入口应用本协议的请求装饰规则，再把调用交给集群。 具体处理见{@link #parseSerializeType}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -37,6 +38,13 @@ public class Http2ClearTextClientProxyInvoker extends DefaultClientProxyInvoker 
         super(bootstrap);
     }
 
+    /**
+     * 把配置中的序列化别名转换为通信使用的格式编号。
+     *
+     * @param serialization 编码请求与响应使用的序列化格式
+     * @return {@code Byte} 类型的返回结果
+     * @see com.alipay.sofa.rpc.bootstrap.DefaultClientProxyInvoker#parseSerializeType
+     */
     @Override
     protected Byte parseSerializeType(String serialization) {
         Byte serializeType;

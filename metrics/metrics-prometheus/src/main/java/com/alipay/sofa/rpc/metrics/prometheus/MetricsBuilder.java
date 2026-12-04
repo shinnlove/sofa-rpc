@@ -20,6 +20,10 @@ import io.prometheus.client.Counter;
 import io.prometheus.client.Gauge;
 import io.prometheus.client.Histogram;
 
+/**
+ * 将 RPC 的运行数据转为指标记录，供监控系统采集。
+ * 具体处理见{@link #buildThreadPoolConfigQueue}、{@link #buildThreadPoolConfigCore}。
+ */
 public class MetricsBuilder {
     public static final String BYTES                        = "bytes";
 
@@ -43,16 +47,22 @@ public class MetricsBuilder {
 
     private Counter.Builder    consumerCounterBuilder       = Counter.build();
 
+    /** 采集线程池配置指标的构造器。 */
     private Gauge.Builder      threadPoolConfigCoreBuilder  = Gauge.build();
 
+    /** 采集线程池配置指标的构造器。 */
     private Gauge.Builder      threadPoolConfigMaxBuilder   = Gauge.build();
 
+    /** 采集线程池配置指标的构造器。 */
     private Gauge.Builder      threadPoolConfigQueueBuilder = Gauge.build();
 
+    /** 采集线程池运行指标的构造器。 */
     private Gauge.Builder      threadPoolActiveBuilder      = Gauge.build();
 
+    /** 采集线程池运行指标的构造器。 */
     private Gauge.Builder      threadPoolIdleBuilder        = Gauge.build();
 
+    /** 采集线程池运行指标的构造器。 */
     private Gauge.Builder      threadPoolQueueBuilder       = Gauge.build();
 
     public Histogram.Builder getClientTotalBuilder() {
@@ -71,42 +81,92 @@ public class MetricsBuilder {
         return serverFailBuilder;
     }
 
+    /**
+     * 读取 {@code requestSizeBuilder} 的当前记录值。
+     *
+     * @return {@code Histogram.Builder} 类型的返回结果
+     */
     public Histogram.Builder getRequestSizeBuilder() {
         return requestSizeBuilder;
     }
 
+    /**
+     * 读取 {@code responseSizeBuilder} 的当前记录值。
+     *
+     * @return {@code Histogram.Builder} 类型的返回结果
+     */
     public Histogram.Builder getResponseSizeBuilder() {
         return responseSizeBuilder;
     }
 
+    /**
+     * 读取 {@code providerCounterBuilder} 的当前记录值。
+     *
+     * @return {@code Counter.Builder} 类型的返回结果
+     */
     public Counter.Builder getProviderCounterBuilder() {
         return providerCounterBuilder;
     }
 
+    /**
+     * 读取 {@code consumerCounterBuilder} 的当前记录值。
+     *
+     * @return {@code Counter.Builder} 类型的返回结果
+     */
     public Counter.Builder getConsumerCounterBuilder() {
         return consumerCounterBuilder;
     }
 
+    /**
+     * 返回采集线程池配置指标的构造器。
+     *
+     * @return {@code Gauge.Builder} 类型的返回结果
+     */
     public Gauge.Builder getThreadPoolConfigCoreBuilder() {
         return threadPoolConfigCoreBuilder;
     }
 
+    /**
+     * 返回采集线程池配置指标的构造器。
+     *
+     * @return {@code Gauge.Builder} 类型的返回结果
+     */
     public Gauge.Builder getThreadPoolConfigMaxBuilder() {
         return threadPoolConfigMaxBuilder;
     }
 
+    /**
+     * 返回采集线程池配置指标的构造器。
+     *
+     * @return {@code Gauge.Builder} 类型的返回结果
+     */
     public Gauge.Builder getThreadPoolConfigQueueBuilder() {
         return threadPoolConfigQueueBuilder;
     }
 
+    /**
+     * 返回采集线程池运行指标的构造器。
+     *
+     * @return {@code Gauge.Builder} 类型的返回结果
+     */
     public Gauge.Builder getThreadPoolActiveBuilder() {
         return threadPoolActiveBuilder;
     }
 
+    /**
+     * 返回采集线程池运行指标的构造器。
+     *
+     * @return {@code Gauge.Builder} 类型的返回结果
+     */
     public Gauge.Builder getThreadPoolIdleBuilder() {
         return threadPoolIdleBuilder;
     }
 
+    /**
+     * 返回采集线程池运行指标的构造器。
+     *
+     * @return {@code Gauge.Builder} 类型的返回结果
+     */
     public Gauge.Builder getThreadPoolQueueBuilder() {
         return threadPoolQueueBuilder;
     }

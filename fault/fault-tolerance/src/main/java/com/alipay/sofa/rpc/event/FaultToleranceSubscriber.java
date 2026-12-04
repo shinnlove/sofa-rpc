@@ -28,6 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 接收调用与实例变更事件，驱动对应维度的容错统计。
+ *
  * Subscriber client receive event for adaptive fault tolerance
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -41,6 +43,12 @@ public class FaultToleranceSubscriber extends Subscriber {
         super(false);
     }
 
+    /**
+     * 通过{@code result.invoke} 转交后续调用。
+     *
+     * @param originEvent {@code Event} 类型的 {@code originEvent}
+     * @see com.alipay.sofa.rpc.event.Subscriber#onEvent
+     */
     @Override
     public void onEvent(Event originEvent) {
         Class eventClass = originEvent.getClass();

@@ -21,24 +21,43 @@ import com.alipay.sofa.rpc.config.ServerConfig;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
+ * 在对应的服务端处理阶段传递事件数据，供追踪和运行状态订阅者读取。
  *
  * @author <a href="mailto:lw111072@antfin.com">LiWei.Liangen</a>
  */
 public class ServerStartedEvent implements Event {
 
+    /** 监听端点与执行器配置。 */
     private final ServerConfig       serverConfig;
 
+    /** 调度任务的线程池。 */
     private final ThreadPoolExecutor threadPoolExecutor;
 
+    /**
+     * 构造时保存监听端点与执行器配置和调度任务的线程池。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     * @param threadPoolExecutor 调度任务的线程池
+     */
     public ServerStartedEvent(ServerConfig serverConfig, ThreadPoolExecutor threadPoolExecutor) {
         this.serverConfig = serverConfig;
         this.threadPoolExecutor = threadPoolExecutor;
     }
 
+    /**
+     * 返回监听端点与执行器配置。
+     *
+     * @return {@code ServerConfig} 类型的返回结果
+     */
     public ServerConfig getServerConfig() {
         return serverConfig;
     }
 
+    /**
+     * 返回调度任务的线程池。
+     *
+     * @return {@code ThreadPoolExecutor} 类型的返回结果
+     */
     public ThreadPoolExecutor getThreadPoolExecutor() {
         return threadPoolExecutor;
     }

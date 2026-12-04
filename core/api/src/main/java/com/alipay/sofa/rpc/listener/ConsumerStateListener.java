@@ -17,6 +17,9 @@
 package com.alipay.sofa.rpc.listener;
 
 /**
+ * 向组件传递通道、消费者、提供方地址或配置的变化，具体回调由各实现定义。
+ * 具体处理见{@link #onUnavailable}、{@link #onAvailable}。
+ *
  * 调用者客户端状态变化监听器<br>
  * 当consumer状态发送变化的时候使用，destroy的时候不会触发<br>
  *

@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.event;
 
 /**
+ * 组织进程内的事件发布与订阅，将运行时通知与具体监听实现解耦。
+ *
  * 标明是一个事件，可以丢到事件总线中
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

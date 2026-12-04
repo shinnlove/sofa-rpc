@@ -34,6 +34,9 @@ import static com.alipay.sofa.rpc.common.config.RpcConfigKeys.SERIALIZE_WHITELIS
 import static com.alipay.sofa.rpc.common.utils.IOUtils.closeQuietly;
 
 /**
+ * 从配置资源加载序列化类型的黑白名单规则。
+ * 实现入口见{@link #overrideBlackList}、{@link #loadBlackListFile}。
+ *
  * Load blacklist from file.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -47,6 +50,12 @@ public class BlackAndWhiteListFileLoader {
 
     public static final List<String> SOFA_SERIALIZER_WHITE_LIST = loadWhiteListFile("/sofa-rpc/serialize_whitelist.txt");
 
+    /**
+     * 相关处理见{@link #readToList}、{@link #overrideBlackList}。
+     *
+     * @param path 资源或服务路径
+     * @return 列表
+     */
     public static List<String> loadBlackListFile(String path) {
         List<String> blackPrefixList = new ArrayList<>();
         InputStream input = null;
@@ -72,6 +81,12 @@ public class BlackAndWhiteListFileLoader {
         return blackPrefixList;
     }
 
+    /**
+     * 相关处理见{@link #readToList}、{@link #overrideWhiteList}。
+     *
+     * @param path 资源或服务路径
+     * @return 列表
+     */
     public static List<String> loadWhiteListFile(String path) {
         List<String> whitePrefixList = new ArrayList<>();
         InputStream input = null;
@@ -128,6 +143,8 @@ public class BlackAndWhiteListFileLoader {
     }
 
     /**
+     * 通过{@code originList.clear} 清空已有内容，通过{@code originList.remove} 移除相应条目。
+     *
      * Override blacklist with override string.
      *
      * @param originList  Origin black list
@@ -157,6 +174,12 @@ public class BlackAndWhiteListFileLoader {
         }
     }
 
+    /**
+     * 通过{@code adds.add} 追加元素，通过{@code originList.addAll} 合并一组元素。
+     *
+     * @param originList 列表
+     * @param overrideStr 文本值
+     */
     public static void overrideWhiteList(List<String> originList, String overrideStr) {
         List<String> adds = new LinkedList<>();
         String[] overrideItems = StringUtils.splitWithCommaOrSemicolon(overrideStr);

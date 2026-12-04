@@ -20,6 +20,8 @@ import com.alipay.sofa.rpc.core.request.SofaRequest;
 import com.alipay.sofa.rpc.core.response.SofaResponse;
 
 /**
+ * 集中约定通信头等元数据名称，使客户端写入的属性与服务端读取的字段一致。
+ *
  * 只是Bolt Remoting 层的一些常量。 非全局公共，所以不放在SofaConstants里面
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

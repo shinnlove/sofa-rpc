@@ -19,6 +19,7 @@ package com.alipay.sofa.rpc.codec.bolt;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 声明启动 Bolt 协议时安装定制序列化器的扩展入口。
  *
  * @author junyuan
  * @version AbstractSerializationRegister.java, v 0.1 2022年12月23日 15:01 junyuan Exp $

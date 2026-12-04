@@ -23,6 +23,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 集中处理本类负责的公共数据转换或资源操作，方法约定供多个框架模块共享。
+ * 具体处理见{@link #join}、{@link #listEquals}。
+ *
  * 一些通用方法
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

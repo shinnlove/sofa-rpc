@@ -23,11 +23,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 转换 SOFARPC 与 Dubbo 的配置对象，集中处理两套模型的属性差异。
  * @author bystander
  * @version $Id: DubboConvetor.java, v 0.1 2018年12月10日 20:24 bystander Exp $
  */
 public class DubboConvertor {
 
+    /**
+     * 将处理交给{@link #copyRegistryFields}。
+     *
+     * @param sofaConfig {@code com.alipay.sofa.rpc.config.AbstractInterfaceConfig} 类型的 {@code sofaConfig}
+     * @param dubboConfig {@code org.apache.dubbo.config.AbstractInterfaceConfig} 类型的 {@code dubboConfig}
+     */
     public static void copyRegistries(com.alipay.sofa.rpc.config.AbstractInterfaceConfig sofaConfig,
                                       org.apache.dubbo.config.AbstractInterfaceConfig dubboConfig) {
         List<RegistryConfig> registryConfigs = sofaConfig.getRegistry();
@@ -56,6 +63,12 @@ public class DubboConvertor {
         }
     }
 
+    /**
+     * 将注册中心地址、协议及其参数从 SOFA 配置复制到 Dubbo 配置。
+     *
+     * @param sofaRegistryConfig {@code com.alipay.sofa.rpc.config.RegistryConfig} 类型的 {@code sofaRegistryConfig}
+     * @param dubboRegistryConfig {@code org.apache.dubbo.config.RegistryConfig} 类型的 {@code dubboRegistryConfig}
+     */
     public static void copyRegistryFields(com.alipay.sofa.rpc.config.RegistryConfig sofaRegistryConfig,
                                           org.apache.dubbo.config.RegistryConfig dubboRegistryConfig) {
         dubboRegistryConfig.setAddress(sofaRegistryConfig.getAddress());

@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 参与框架内的 JSON 对象映射，处理类型、字段选择、编码或解析错误。 具体处理见{@link #parseObject}。
+ *
  * Internal JSON
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

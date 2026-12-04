@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.codec.common;
 
 /**
+ * 表示序列化类型检查所采用的状态。
  * @author Even
  * @date 2024/1/5 19:12
  */
@@ -42,6 +43,11 @@ public enum SerializeCheckStatus {
         this.mode = mode;
     }
 
+    /**
+     * 读取当前枚举所代表的类型检查模式编号。
+     *
+     * @return 整型值
+     */
     public int getSerializeCheckMode() {
         return mode;
     }

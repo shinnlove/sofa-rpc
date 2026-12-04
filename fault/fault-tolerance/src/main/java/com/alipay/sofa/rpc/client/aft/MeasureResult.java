@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 承载容错窗口的观测对象与评估结果，使调节任务可以按状态选择降权、恢复或忽略。 具体处理见{@link #addMeasureDetail}。
+ *
  * 资源度量结果
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -38,6 +40,8 @@ public class MeasureResult {
     private final List<MeasureResultDetail> measureResultDetails = new ArrayList<MeasureResultDetail>();
 
     /**
+     * 委托 {@code measureResultDetails.add} 处理。
+     *
      * Add measure detail.
      *
      * @param measureResultDetail the measure detail

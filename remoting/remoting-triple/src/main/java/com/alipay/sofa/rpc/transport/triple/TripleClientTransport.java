@@ -53,6 +53,9 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 适配 Triple 客户端的调用或通道生命周期，在 RPC 请求与 gRPC 通道之间传递数据。
+ * 具体处理见{@link #syncSend}、{@link #convertToRpcException}。
+ *
  * GRPC client transport
  *
  * @author LiangEn.LiWei; Yanqiang Oliver Luan (neokidd)
@@ -61,12 +64,16 @@ import java.util.concurrent.TimeUnit;
 @Extension("tri")
 public class TripleClientTransport extends ClientTransport {
 
+    /** 候选或已经选中的提供方实例。 */
     protected ProviderInfo providerInfo;
 
+    /** 承载数据读写的底层通道。 */
     protected ManagedChannel channel;
 
+    /** 本端使用的网络地址。 */
     protected InetSocketAddress localAddress;
 
+    /** 对端网络地址。 */
     protected InetSocketAddress remoteAddress;
 
     protected TripleInvoker tripleClientInvoker;
@@ -93,6 +100,11 @@ public class TripleClientTransport extends ClientTransport {
         localAddress = InetSocketAddress.createUnresolved(NetUtils.getLocalIpv4(), 0);// 端口不准
     }
 
+    /**
+     * 将处理交给{@link #buildClientInvoker}。
+     *
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#connect
+     */
     @Override
     public void connect() {
         if (isAvailable()) {
@@ -107,6 +119,11 @@ public class TripleClientTransport extends ClientTransport {
         return new TripleClientInvoker(transportConfig.getConsumerConfig(), providerInfo, channel);
     }
 
+    /**
+     * 通过{@code channelMap.remove} 移除相应条目。
+     *
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#disconnect
+     */
     @Override
     public void disconnect() {
         if (channel != null) {
@@ -123,6 +140,12 @@ public class TripleClientTransport extends ClientTransport {
         disconnect();
     }
 
+    /**
+     * 检查本组件当前是否有能力受理或发送调用。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#isAvailable
+     */
     @Override
     public boolean isAvailable() {
         return channelAvailable(channel);
@@ -145,21 +168,48 @@ public class TripleClientTransport extends ClientTransport {
         return false;
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param channel 承载数据读写的底层通道
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#setChannel
+     */
     @Override
     public void setChannel(AbstractChannel channel) {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @return {@code AbstractChannel} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#getChannel
+     */
     @Override
     public AbstractChannel getChannel() {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 返回当前传输正在处理的请求数量。
+     *
+     * @return 整型值
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#currentRequests
+     */
     @Override
     public int currentRequests() {
         return 0;
     }
 
+    /**
+     * 启动发送后交出异步结果，等待与完成由后续的 Future 或回调承担。
+     *
+     * @param request 待处理的请求
+     * @param timeout 此操作的超时设置
+     * @return {@code ResponseFuture} 类型的返回结果
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#asyncSend
+     */
     @Override
     public ResponseFuture asyncSend(SofaRequest request, int timeout) throws SofaRpcException {
         SofaRpcException throwable = null;
@@ -186,6 +236,15 @@ public class TripleClientTransport extends ClientTransport {
         return null;
     }
 
+    /**
+     * 沿当前协议的传输路径发出请求，并在本次调用中取回响应。
+     *
+     * @param request 待处理的请求
+     * @param timeout 此操作的超时设置
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#syncSend
+     */
     @Override
     public SofaResponse syncSend(SofaRequest request, int timeout) throws SofaRpcException {
         SofaResponse sofaResponse = null;
@@ -213,33 +272,70 @@ public class TripleClientTransport extends ClientTransport {
         }
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param message RPC 请求
+     * @param timeout 此操作的超时设置
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#oneWaySend
+     */
     @Override
     public void oneWaySend(SofaRequest message, int timeout) throws SofaRpcException {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param response 本次调用的响应
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#receiveRpcResponse
+     */
     @Override
     public void receiveRpcResponse(SofaResponse response) {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#handleRpcRequest
+     */
     @Override
     public void handleRpcRequest(SofaRequest request) {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 返回对端网络地址。
+     *
+     * @return {@code InetSocketAddress} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#remoteAddress
+     */
     @Override
     public InetSocketAddress remoteAddress() {
         return remoteAddress;
     }
 
+    /**
+     * 返回本端使用的网络地址。
+     *
+     * @return {@code InetSocketAddress} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransport#localAddress
+     */
     @Override
     public InetSocketAddress localAddress() {
         return localAddress;
     }
 
     /**
+     * 相关处理见{@link #channelAvailable}、{@link #initChannel}。
+     *
      * Get shared channel connection
+     *
+     * @param url 当前操作使用的地址
+     * @return {@code ReferenceCountManagedChannel} 类型的返回结果
      */
     private ReferenceCountManagedChannel getSharedChannel(ProviderInfo url) {
         String key = url.toString();
@@ -268,9 +364,12 @@ public class TripleClientTransport extends ClientTransport {
     }
 
     /**
+     * 为新建立的通道安装本协议所需的处理器。
+     *
      * Create new connection
      *
-     * @param url
+     * @param url 当前操作使用的地址
+     * @return {@code ManagedChannel} 类型的返回结果
      */
     private ManagedChannel initChannel(ProviderInfo url) {
         ClientInterceptor clientHeaderClientInterceptor = buildClientHeaderClientInterceptor();

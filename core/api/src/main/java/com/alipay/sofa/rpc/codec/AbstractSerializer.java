@@ -27,6 +27,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 定义对象编码与恢复的公共接口，协议适配层通过它传递请求或响应的内容。
+ * 具体处理见{@link #registerGenericService}、{@link #addCustomSerializer}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public abstract class AbstractSerializer implements Serializer {
@@ -35,18 +37,44 @@ public abstract class AbstractSerializer implements Serializer {
 
     protected   Map<Class, CustomSerializer> customSerializers = new ConcurrentHashMap<>();
 
+    /**
+     * 使用当前消息和异常原因构造编解码阶段的错误。
+     *
+     * @param message 文本值
+     * @return {@code SofaRpcException} 类型的返回结果
+     */
     protected SofaRpcException buildSerializeError(String message) {
         return new SofaRpcException(getErrorCode(true), LogCodes.getLog(LogCodes.ERROR_SERIALIZER, message));
     }
 
+    /**
+     * 使用当前消息和异常原因构造编解码阶段的错误。
+     *
+     * @param message 文本值
+     * @param throwable 导致操作失败的异常
+     * @return {@code SofaRpcException} 类型的返回结果
+     */
     protected SofaRpcException buildSerializeError(String message, Throwable throwable) {
         return new SofaRpcException(getErrorCode(true), LogCodes.getLog(LogCodes.ERROR_SERIALIZER, message), throwable);
     }
 
+    /**
+     * 使用当前消息和异常原因构造编解码阶段的错误。
+     *
+     * @param message 文本值
+     * @return {@code SofaRpcException} 类型的返回结果
+     */
     protected SofaRpcException buildDeserializeError(String message) {
         return new SofaRpcException(getErrorCode(false), LogCodes.getLog(LogCodes.ERROR_SERIALIZER, message));
     }
 
+    /**
+     * 使用当前消息和异常原因构造编解码阶段的错误。
+     *
+     * @param message 文本值
+     * @param throwable 导致操作失败的异常
+     * @return {@code SofaRpcException} 类型的返回结果
+     */
     protected SofaRpcException buildDeserializeError(String message, Throwable throwable) {
         return new SofaRpcException(getErrorCode(false), LogCodes.getLog(LogCodes.ERROR_SERIALIZER, message), throwable);
     }
@@ -65,12 +93,21 @@ public abstract class AbstractSerializer implements Serializer {
     }
 
     //注册泛化接口对应的实际实现类型
+    /**
+     * 通过{@code genericServiceMap.put} 写入键值映射。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param className 类型名称
+     */
     public static void registerGenericService(String serviceName, String className) {
         if (StringUtils.isNotBlank(serviceName) && StringUtils.isNotBlank(className)) {
             genericServiceMap.put(serviceName, className);
         }
     }
 
+    /**
+     * 委托 {@code genericServiceMap.clear} 处理。
+     */
     @VisibleForTesting
     public static void clear() {
         genericServiceMap.clear();
@@ -83,10 +120,22 @@ public abstract class AbstractSerializer implements Serializer {
         return getCustomSerializer(obj.getClass());
     }
 
+    /**
+     * 定位对当前消息生效的定制序列化器，找不到时由调用方走默认路径。
+     *
+     * @param clazz 消息类型或其表示
+     * @return {@code CustomSerializer} 类型的返回结果
+     */
     protected CustomSerializer getCustomSerializer(Class clazz) {
         return customSerializers.get(clazz);
     }
 
+    /**
+     * 委托 {@code customSerializers.put} 处理。
+     *
+     * @param clazz 消息类型或其表示
+     * @param serializerManager {@code CustomSerializer} 类型的 {@code serializerManager}
+     */
     public void addCustomSerializer(Class clazz, CustomSerializer serializerManager) {
         customSerializers.put(clazz, serializerManager);
     }

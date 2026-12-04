@@ -27,6 +27,8 @@ import com.alipay.sofa.rpc.ext.Extension;
 import java.util.Map;
 
 /**
+ * 在过滤器链中处理 Bean 匹配、调用头或异常映射，执行时可读到当前请求及其调用器。 具体处理见{@link #invoke}。
+ *
  * Set customHeader to  SofaRequest.requestProps
  *
  * @author zhaowang
@@ -36,6 +38,15 @@ import java.util.Map;
 @Extension(value = "consumerCustomHeader", order = Ordered.LOWEST_PRECEDENCE)
 public class ConsumerCustomHeaderFilter extends Filter {
 
+    /**
+     * 通过{@code invoker.invoke} 转交后续调用。
+     *
+     * @param invoker 承接后续调用的执行入口
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.filter.Filter#invoke
+     */
     @Override
     public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) throws SofaRpcException {
         RpcInvokeContext context = RpcInvokeContext.getContext();

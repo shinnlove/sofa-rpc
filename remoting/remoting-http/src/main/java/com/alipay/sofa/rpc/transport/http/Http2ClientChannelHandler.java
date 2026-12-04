@@ -39,6 +39,9 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 /**
+ * 将 HTTP 响应交给客户端对应的调用方式，处理通道事件和结果交付。
+ * 具体处理见{@link #channelRead0}、{@link #channelInactive}。
+ *
  * Process {@link FullHttpResponse} translated from HTTP/2 frames
  * 
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -64,6 +67,8 @@ public class Http2ClientChannelHandler extends SimpleChannelInboundHandler<FullH
     }
 
     /**
+     * 通过{@code streamIdPromiseMap.put} 写入键值映射。
+     *
      * Create an association between an anticipated response stream id and a {@link ChannelPromise}
      *
      * @param streamId    The stream for which a response is expected
@@ -77,6 +82,13 @@ public class Http2ClientChannelHandler extends SimpleChannelInboundHandler<FullH
             writeFuture, promise));
     }
 
+    /**
+     * 将处理交给{@link #removePromise}。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param msg 本次传入的消息
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, FullHttpResponse msg) throws Exception {
         HttpHeaders headers = msg.headers();
@@ -101,6 +113,12 @@ public class Http2ClientChannelHandler extends SimpleChannelInboundHandler<FullH
         }
     }
 
+    /**
+     * 接收通道活动状态变化，并执行该阶段的通知或资源处理。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     public void channelInactive(final ChannelHandlerContext ctx) throws Exception {
         Channel channel = ctx.channel();
@@ -120,10 +138,23 @@ public class Http2ClientChannelHandler extends SimpleChannelInboundHandler<FullH
         }
     }
 
+    /**
+     * 委托 {@code streamIdPromiseMap.remove} 处理并返回其结果。
+     *
+     * @param streamId 整型值
+     * @return {@code Entry<ChannelFuture, AbstractHttpClientHandler>} 类型的返回结果
+     */
     public Entry<ChannelFuture, AbstractHttpClientHandler> removePromise(int streamId) {
         return streamIdPromiseMap.remove(streamId);
     }
 
+    /**
+     * 处理当前网络处理器收到的异常，按照通道状态决定后续操作。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param cause 导致操作失败的异常
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         LOGGER.error(LogCodes.getLog(LogCodes.ERROR_CATCH_EXCEPTION), cause);

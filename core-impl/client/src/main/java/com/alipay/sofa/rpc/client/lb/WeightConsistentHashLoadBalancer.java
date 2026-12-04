@@ -31,6 +31,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 在一致性哈希选址时纳入提供方权重。
  * @author 景竹 2018/8/13 since 5.5.0
  */
 @Extension("weightConsistentHash")
@@ -50,6 +51,14 @@ public class WeightConsistentHashLoadBalancer extends AbstractLoadBalancer {
         super(consumerBootstrap);
     }
 
+    /**
+     * 在传入的候选提供方中实施本策略的选址规则。
+     *
+     * @param request 待处理的请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 本次选中的提供方信息
+     * @see com.alipay.sofa.rpc.client.AbstractLoadBalancer#doSelect
+     */
     @Override
     public ProviderInfo doSelect(SofaRequest request, List<ProviderInfo> providerInfos) {
         String interfaceId = request.getInterfaceName();
@@ -79,11 +88,15 @@ public class WeightConsistentHashLoadBalancer extends AbstractLoadBalancer {
         private final int                         hashcode;
 
         /**
+         * 业务接口名称。
+         *
          * The Interface id.
          */
         private final String                      interfaceId;
 
         /**
+         * 业务方法名。
+         *
          * The Method name.
          */
         private final String                      method;
@@ -94,6 +107,9 @@ public class WeightConsistentHashLoadBalancer extends AbstractLoadBalancer {
         private final TreeMap<Long, ProviderInfo> virtualNodes;
 
         /**
+         * 使用{@code interfaceId, method, actualNodes, actualNodes.hashCode()} 调用本类的另一构造入口，
+         * 沿用相同的初始化流程。
+         *
          * Instantiates a new Selector .
          *
          * @param interfaceId the interface id
@@ -105,6 +121,8 @@ public class WeightConsistentHashLoadBalancer extends AbstractLoadBalancer {
         }
 
         /**
+         * 构造时保存业务接口名称和业务方法名。
+         *
          * Instantiates a new Selector.
          *
          * @param interfaceId the interface id
@@ -132,6 +150,8 @@ public class WeightConsistentHashLoadBalancer extends AbstractLoadBalancer {
         }
 
         /**
+         * 相关处理见{@link #buildKeyOfHash}、{@link #selectForKey}。
+         *
          * Select provider.
          *
          * @param request the request
@@ -158,6 +178,8 @@ public class WeightConsistentHashLoadBalancer extends AbstractLoadBalancer {
         }
 
         /**
+         * 根据请求键定位一致性哈希分布上的节点。
+         *
          * Select for key.
          *
          * @param hash the hash

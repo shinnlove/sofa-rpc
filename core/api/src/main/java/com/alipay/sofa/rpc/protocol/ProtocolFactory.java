@@ -29,6 +29,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 根据扩展标识取得协议实现，使公共通信层能选择合适的编解码组件。
+ * 实现入口见{@link #buildLoader}、{@link #adaptiveProtocol}。
+ *
  * Factory of protocol
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -52,6 +55,11 @@ public class ProtocolFactory {
      */
     private final static ExtensionLoader<Protocol>     EXTENSION_LOADER  = buildLoader();
 
+    /**
+     * 将处理交给{@link #registerAdaptiveProtocol}。
+     *
+     * @return {@code ExtensionLoader<Protocol>} 类型的返回结果
+     */
     private static ExtensionLoader<Protocol> buildLoader() {
         ExtensionLoader<Protocol> extensionLoader = ExtensionLoaderFactory.getExtensionLoader(Protocol.class);
         extensionLoader.addListener(new ExtensionLoaderListener<Protocol>() {

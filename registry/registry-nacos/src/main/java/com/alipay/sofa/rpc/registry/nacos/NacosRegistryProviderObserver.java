@@ -32,6 +32,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 在 Nacos 的实例模型与 RPC 消费者地址通知之间做转换。
+ * 具体处理见{@link #updateProviders}、{@link #addProviderListener}。
+ *
  * The type Nacos registry provider observer.
  * @author <a href=mailto:jervyshi@gmail.com>JervyShi</a>
  */
@@ -49,6 +52,8 @@ public class NacosRegistryProviderObserver {
     private ConcurrentMap<ConsumerConfig, List<ProviderInfoListener>> providerListenerMap = new ConcurrentHashMap<ConsumerConfig, List<ProviderInfoListener>>();
 
     /**
+     * 调整当前订阅对应的地址监听器，使后续变更通知发送到正确的消费者。
+     *
      * Add provider listener.
      *
      * @param consumerConfig the consumer config  
@@ -61,6 +66,8 @@ public class NacosRegistryProviderObserver {
     }
 
     /**
+     * 调整当前订阅对应的地址监听器，使后续变更通知发送到正确的消费者。
+     *
      * Remove provider listener.
      *
      * @param consumerConfig the consumer config
@@ -70,6 +77,8 @@ public class NacosRegistryProviderObserver {
     }
 
     /**
+     * 用新的地址分组协调当前持有的实例信息。
+     *
      * Update providers.
      *
      * @param config the config 

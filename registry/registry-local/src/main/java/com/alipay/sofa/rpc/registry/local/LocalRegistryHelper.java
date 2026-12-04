@@ -52,6 +52,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 读写本地注册数据，并在文件中的地址表示与框架对象之间转换。
+ * 实现入口见{@link #backup}、{@link #loadBackupFileToCache}。
+ *
  * Util method of local registry.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -64,6 +67,8 @@ public class LocalRegistryHelper {
     private static final Logger LOGGER = LoggerFactory.getLogger(LocalRegistryHelper.class);
 
     /**
+     * 将处理交给{@link #calMD5Checksum}。
+     *
      * Check file's digest.
      *
      * @param address    the address
@@ -99,6 +104,12 @@ public class LocalRegistryHelper {
         return providerInfo;
     }
 
+    /**
+     * 将处理交给{@link #unMarshal}。
+     *
+     * @param address 服务或连接使用的地址
+     * @return 键值映射
+     */
     static Map<String, ProviderGroup> loadBackupFileToCache(String address) {
 
         Map<String, ProviderGroup> memoryCache = new ConcurrentHashMap<String, ProviderGroup>();
@@ -127,6 +138,13 @@ public class LocalRegistryHelper {
         return memoryCache;
     }
 
+    /**
+     * 将处理交给{@link #marshalCache}。
+     *
+     * @param address 服务或连接使用的地址
+     * @param memoryCache 键值映射
+     * @return 判断成立时返回 true
+     */
     static synchronized boolean backup(String address, Map<String, ProviderGroup> memoryCache) {
         // 先写一个lock文件，跨进程的锁
         File lockFile = new File(address + ".lock");
@@ -236,6 +254,12 @@ public class LocalRegistryHelper {
         return sb.toString();
     }
 
+    /**
+     * 通过{@code values.add} 追加元素，通过{@code map.put} 写入键值映射。
+     *
+     * @param context 文本值
+     * @return 键值映射
+     */
     private static Map<String, ProviderGroup> unMarshal(String context) {
         if (StringUtils.isBlank(context)) {
             return null;
@@ -304,6 +328,12 @@ public class LocalRegistryHelper {
         return digest;
     }
 
+    /**
+     * 将处理交给{@link #createChecksum}。
+     *
+     * @param filename 文本值
+     * @return 文本值
+     */
     public static String calMD5Checksum(String filename) {
         byte[] b;
         b = createChecksum(filename);

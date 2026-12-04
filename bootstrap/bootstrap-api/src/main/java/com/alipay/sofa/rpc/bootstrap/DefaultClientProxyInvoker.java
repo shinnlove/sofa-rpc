@@ -41,6 +41,9 @@ import static com.alipay.sofa.rpc.common.RpcConstants.INTERNAL_KEY_PROTOCOL_NAME
 import static com.alipay.sofa.rpc.common.RpcConstants.INTERNAL_KEY_RESULT_CODE;
 
 /**
+ * 将服务唯一名、调用方式和序列化信息补到请求上，再由集群执行；也负责将返回值中的框架信息还原到调用上下文。
+ * 实现入口见{@link #decorateRequest}、{@link #decorateResponse}。
+ *
  * 默认调用端代理执行器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -67,12 +70,21 @@ public class DefaultClientProxyInvoker extends ClientProxyInvoker {
         cacheCommonData();
     }
 
+    /**
+     * 预先保存这个服务引用在各次调用之间可以复用的请求信息。
+     */
     protected void cacheCommonData() {
         // 缓存数据
         this.serviceName = ConfigUniqueNameGenerator.getServiceName(consumerConfig);
         this.serializeType = parseSerializeType(consumerConfig.getSerialization());
     }
 
+    /**
+     * 把配置中的序列化别名转换为通信使用的格式编号。
+     *
+     * @param serialization 编码请求与响应使用的序列化格式
+     * @return {@code Byte} 类型的返回结果
+     */
     protected Byte parseSerializeType(String serialization) {
         Byte serializeType = SerializerFactory.getCodeByAlias(serialization);
         if (serializeType == null) {
@@ -81,6 +93,12 @@ public class DefaultClientProxyInvoker extends ClientProxyInvoker {
         return serializeType;
     }
 
+    /**
+     * 在代理构造的请求上补充目标服务、调用方式、序列化及请求级上下文。
+     *
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.client.ClientProxyInvoker#decorateRequest
+     */
     @Override
     protected void decorateRequest(SofaRequest request) {
         // 公共的设置
@@ -139,6 +157,12 @@ public class DefaultClientProxyInvoker extends ClientProxyInvoker {
 
     }
 
+    /**
+     * 通过{@code context.remove} 移除相应条目。
+     *
+     * @param request 待处理的请求
+     * @param internalContext 本次 RPC 的框架内部上下文
+     */
     protected void customRequest(SofaRequest request, RpcInternalContext internalContext) {
         RpcInvokeContext context = RpcInvokeContext.getContext();
         Object customCallerApp = context.get(CUSTOM_CALLER_APP);
@@ -151,6 +175,12 @@ public class DefaultClientProxyInvoker extends ClientProxyInvoker {
         }
     }
 
+    /**
+     * 通过{@code invokeCtx.put} 写入键值映射。
+     *
+     * @param response 本次调用的响应
+     * @see com.alipay.sofa.rpc.client.ClientProxyInvoker#decorateResponse
+     */
     @Override
     protected void decorateResponse(SofaResponse response) {
         // 公共的设置
@@ -188,6 +218,13 @@ public class DefaultClientProxyInvoker extends ClientProxyInvoker {
         return callback instanceof SendableResponseCallback;
     }
 
+    /**
+     * 设置当前服务引用的集群实例。
+     *
+     * @param newCluster {@code Cluster} 类型的 {@code newCluster}
+     * @return {@code Cluster} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.ClientProxyInvoker#setCluster
+     */
     @Override
     public Cluster setCluster(Cluster newCluster) {
         Cluster old = super.setCluster(newCluster);

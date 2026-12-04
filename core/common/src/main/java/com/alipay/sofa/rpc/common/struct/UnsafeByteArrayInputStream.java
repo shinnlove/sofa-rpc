@@ -21,6 +21,8 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
+ * 基于内存字节数组提供流访问，供编解码过程读取或写入。 具体处理见{@link #skip}、{@link #mark}。
+ *
  * 去掉了synchronized关键字，和修改了数组增长策略（ByteArrayOutputStream默认是翻倍），无需关闭
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -32,10 +34,21 @@ public class UnsafeByteArrayInputStream extends InputStream {
 
     protected int    mPosition, mLimit, mMark = 0;
 
+    /**
+     * 使用{@code buf, 0, buf.length} 调用本类的另一构造入口，沿用相同的初始化流程。
+     *
+     * @param buf 字节数组
+     */
     public UnsafeByteArrayInputStream(byte[] buf) {
         this(buf, 0, buf.length);
     }
 
+    /**
+     * 使用{@code buf, offset, buf.length - offset} 调用本类的另一构造入口，沿用相同的初始化流程。
+     *
+     * @param buf 字节数组
+     * @param offset 整型值
+     */
     public UnsafeByteArrayInputStream(byte[] buf, int offset) {
         this(buf, offset, buf.length - offset);
     }
@@ -105,6 +118,11 @@ public class UnsafeByteArrayInputStream extends InputStream {
         mPosition = mMark;
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @throws IOException 读写底层资源失败
+     */
     @Override
     public void close() throws IOException {
     }
@@ -117,6 +135,11 @@ public class UnsafeByteArrayInputStream extends InputStream {
         mPosition = newPosition;
     }
 
+    /**
+     * 返回当前集合所含元素的数量。
+     *
+     * @return 整型值
+     */
     public int size() {
         return mData == null ? 0 : mData.length;
     }

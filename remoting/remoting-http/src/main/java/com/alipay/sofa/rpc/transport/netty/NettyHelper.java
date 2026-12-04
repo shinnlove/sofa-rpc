@@ -44,6 +44,8 @@ import static com.alipay.sofa.rpc.common.RpcOptions.TRANSPORT_CLIENT_IO_THREADS;
 import static com.alipay.sofa.rpc.common.RpcOptions.TRANSPORT_USE_EPOLL;
 
 /**
+ * 将 Netty 的缓冲区、通道或批量写操作接入 RPC 传输抽象。
+ * 具体处理见{@link #closeClientIOEventGroup}、{@link #closeEventLoopGroupIfNoRef}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -235,22 +237,45 @@ public class NettyHelper {
             new NioEventLoopGroup(bizThreads, executor);
     }
 
+    /** 用于分配 Netty 缓冲区的策略。 */
     private static AdaptiveRecvByteBufAllocator recvByteBufAllocator = AdaptiveRecvByteBufAllocator.DEFAULT;
 
+    /** 用于分配 Netty 缓冲区的策略。 */
     private static ByteBufAllocator             byteBufAllocator     = ByteBufAllocator.DEFAULT;
 
+    /**
+     * 返回用于分配 Netty 缓冲区的策略。
+     *
+     * @return {@code ByteBufAllocator} 类型的返回结果
+     */
     public static ByteBufAllocator getByteBufAllocator() {
         return byteBufAllocator;
     }
 
+    /**
+     * 返回当前读写操作使用的缓冲区。
+     *
+     * @return Netty 字节缓冲区
+     */
     public static ByteBuf getBuffer() {
         return byteBufAllocator.buffer();
     }
 
+    /**
+     * 返回当前读写操作使用的缓冲区。
+     *
+     * @param size 整型值
+     * @return Netty 字节缓冲区
+     */
     public static ByteBuf getBuffer(int size) {
         return byteBufAllocator.buffer(size);
     }
 
+    /**
+     * 返回用于分配 Netty 缓冲区的策略。
+     *
+     * @return {@code AdaptiveRecvByteBufAllocator} 类型的返回结果
+     */
     public static AdaptiveRecvByteBufAllocator getRecvByteBufAllocator() {
         return recvByteBufAllocator;
     }

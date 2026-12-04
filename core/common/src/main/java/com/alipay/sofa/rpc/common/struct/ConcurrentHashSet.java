@@ -24,6 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 封装框架内部使用的映射或集合操作，使共享数据按相应容器的约定访问。 具体处理见{@link #remove}、{@link #iterator}。
+ *
  * 线程安全的hashset
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -41,16 +43,28 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
         map = new ConcurrentHashMap<E, Object>();
     }
 
+    /**
+     * 构造时建立 {@code ConcurrentHashMap} 实例，作为本组件的初始化步骤。
+     *
+     * @param initialCapacity 整型值
+     */
     public ConcurrentHashSet(int initialCapacity) {
         map = new ConcurrentHashMap<E, Object>(initialCapacity);
     }
 
+    /**
+     * 构造时建立 {@code ConcurrentHashMap} 实例，作为本组件的初始化步骤。
+     *
+     * @param c {@code Collection} 类型的 {@code c}
+     */
     public ConcurrentHashSet(Collection<? extends E> c) {
         map = new ConcurrentHashMap<E, Object>();
         addAll(c);
     }
 
     /**
+     * 委托 {@code map.keySet} 处理并返回其结果。
+     *
      * Returns an iterator over the elements in this set. The elements are
      * returned in no particular order.
      *
@@ -63,6 +77,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 返回 {@code map} 当前包含的元素数量。
+     *
      * Returns the number of elements in this set (its cardinality).
      *
      * @return the number of elements in this set (its cardinality)
@@ -73,6 +89,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 返回容器或文本是否为空的判断结果。
+     *
      * Returns <tt>true</tt> if this set contains no elements.
      *
      * @return <tt>true</tt> if this set contains no elements
@@ -83,6 +101,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 检查 {@code map} 中是否存在键 {@code o}。
+     *
      * Returns <tt>true</tt> if this set contains the specified element. More
      * formally, returns <tt>true</tt> if and only if this set contains an
      * element <tt>e</tt> such that
@@ -130,6 +150,8 @@ public class ConcurrentHashSet<E> extends AbstractSet<E> implements Set<E>, java
     }
 
     /**
+     * 委托 {@code map.clear} 处理。
+     *
      * Removes all of the elements from this set. The set will be empty after
      * this call returns.
      */

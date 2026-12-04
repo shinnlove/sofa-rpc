@@ -17,27 +17,50 @@
 package com.alipay.sofa.rpc.registry.mesh.model;
 
 /**
+ * 描述 Mesh 控制接口交换的数据，字段与发布、撤销或订阅 API 的请求和响应对应。
  * @author bystander
  * @version $Id: PublishServiceRequest.java, v 0.1 2018年04月03日 11:27 AM bystander Exp $
  */
 public class UnSubscribeServiceResult {
 
+    /** 失败原因的描述。 */
     private String  errorMessage;
 
+    /** 本次操作是否成功。 */
     private boolean success;
 
+    /**
+     * 返回失败原因的描述。
+     *
+     * @return 文本值
+     */
     public String getErrorMessage() {
         return errorMessage;
     }
 
+    /**
+     * 设置失败原因的描述。
+     *
+     * @param errorMessage 失败原因的描述
+     */
     public void setErrorMessage(String errorMessage) {
         this.errorMessage = errorMessage;
     }
 
+    /**
+     * 返回本次操作是否成功。
+     *
+     * @return 判断成立时返回 true
+     */
     public boolean isSuccess() {
         return success;
     }
 
+    /**
+     * 设置本次操作是否成功。
+     *
+     * @param success 本次操作是否成功
+     */
     public void setSuccess(boolean success) {
         this.success = success;
     }

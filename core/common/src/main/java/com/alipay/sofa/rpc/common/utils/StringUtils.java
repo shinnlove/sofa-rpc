@@ -21,6 +21,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 集中处理本类负责的公共数据转换或资源操作，方法约定供多个框架模块共享。
+ * 具体处理见{@link #join}、{@link #objectsToString}。
+ *
  * 字符串操作工具类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -83,6 +86,8 @@ public class StringUtils {
     //-----------------------------------------------------------------------
 
     /**
+     * 返回容器或文本是否为空的判断结果。
+     *
      * <p>Checks if a CharSequence is empty ("") or null.</p>
      *
      * <pre>
@@ -106,6 +111,8 @@ public class StringUtils {
     }
 
     /**
+     * 返回容器或文本是否为空的判断结果。
+     *
      * <p>Checks if a CharSequence is not empty ("") and not null.</p>
      *
      * <pre>
@@ -125,6 +132,8 @@ public class StringUtils {
     }
 
     /**
+     * 判断文本是否为空或只含空白字符。
+     *
      * <p>Checks if a CharSequence is whitespace, empty ("") or null.</p>
      *
      * <pre>
@@ -153,6 +162,8 @@ public class StringUtils {
     }
 
     /**
+     * 返回字符串空白状态的判定结果。
+     *
      * <p>Checks if a CharSequence is not empty (""), not null and not whitespace only.</p>
      *
      * <pre>
@@ -189,6 +200,8 @@ public class StringUtils {
     }
 
     /**
+     * 将处理交给{@link #trim}。
+     *
      * <pre>
      * StringUtils.trimToNull(null)          = null
      * StringUtils.trimToNull("")            = null

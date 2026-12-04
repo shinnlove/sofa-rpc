@@ -23,6 +23,8 @@ import com.alipay.sofa.rpc.config.ConsumerConfig;
 import com.alipay.sofa.rpc.ext.Extension;
 
 /**
+ * 为 REST 协议装配服务引用或发布步骤，连接通用配置与 REST 实现。
+ * 具体处理见{@link #buildClientProxyInvoker}。
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
  */
@@ -38,6 +40,13 @@ public class RestConsumerBootstrap<T> extends DefaultConsumerBootstrap<T> {
         super(consumerConfig);
     }
 
+    /**
+     * 创建本协议专用的代理调用器，供业务接口代理绑定。
+     *
+     * @param bootstrap 当前组件的启动器
+     * @return {@code ClientProxyInvoker} 类型的返回结果
+     * @see com.alipay.sofa.rpc.bootstrap.DefaultConsumerBootstrap#buildClientProxyInvoker
+     */
     @Override
     protected ClientProxyInvoker buildClientProxyInvoker(ConsumerBootstrap bootstrap) {
         return new RestClientProxyInvoker(bootstrap);

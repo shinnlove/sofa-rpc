@@ -44,6 +44,8 @@ import static com.alipay.sofa.common.config.SofaConfigs.getOrDefault;
 import static com.alipay.sofa.rpc.common.utils.StringUtils.CONTEXT_SEP;
 
 /**
+ * 从相应的动态配置源接入服务级及请求级配置，并将变化交给框架。
+ * 具体处理见{@link #addListener}、{@link #createTargetListener}。
  * @author Narziss
  * @version ZookeeperDynamicConfigManager.java, v 0.1 2024年07月20日 09:23 Narziss
  */
@@ -54,12 +56,19 @@ public class ZookeeperDynamicConfigManager extends DynamicConfigManager {
     private final static Logger LOGGER = LoggerFactory
             .getLogger(ZookeeperDynamicConfigManager.class);
 
+    /** 执行注册与监听操作的 Curator 客户端。 */
     private final CuratorFramework zkClient;
 
+    /** 注册数据在 ZooKeeper 中的根路径。 */
     private final String rootPath;
     private final ConcurrentMap<String, ZookeeperConfigListener> watchListenerMap = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, String> configMap = new ConcurrentHashMap<>();
 
+    /**
+     * 从动态配置源参数准备 Curator 客户端，供后续监听服务与方法参数变化。
+     *
+     * @param appName 应用名称
+     */
     protected ZookeeperDynamicConfigManager(String appName) {
         super(appName, SofaConfigs.getOrCustomDefault(DynamicConfigKeys.CONFIG_CENTER_ADDRESS, "zookeeper://127.0.0.1:2181"));
         rootPath = CONTEXT_SEP + DynamicConfigKeys.CONFIG_NODE + CONTEXT_SEP + appName;
@@ -101,11 +110,24 @@ public class ZookeeperDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param service 当前服务标识或服务对象
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#initServiceConfiguration(String)
+     */
     @Override
     public void initServiceConfiguration(String service) {
         // TODO 暂不支持
     }
 
+    /**
+     * 初始化接口级动态配置，使后续调用可按服务取到对应配置值。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param listener 接收变化的监听器
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#initServiceConfiguration(String, com.alipay.sofa.rpc.listener.ConfigListener)
+     */
     @Override
     public void initServiceConfiguration(String service, ConfigListener listener) {
         try {
@@ -123,6 +145,14 @@ public class ZookeeperDynamicConfigManager extends DynamicConfigManager {
 
     }
 
+    /**
+     * 按服务名称和配置键查询指定一侧的接口级动态参数。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param key 当前操作所用的键或值
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getProviderServiceProperty
+     */
     @Override
     public String getProviderServiceProperty(String service, String key) {
         try {
@@ -133,6 +163,14 @@ public class ZookeeperDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 按服务名称和配置键查询指定一侧的接口级动态参数。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param key 当前操作所用的键或值
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getConsumerServiceProperty
+     */
     @Override
     public String getConsumerServiceProperty(String service, String key) {
         try {
@@ -143,6 +181,15 @@ public class ZookeeperDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 按服务与方法定位动态参数，使方法配置可以细于接口配置。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param method 业务方法名
+     * @param key 当前操作所用的键或值
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getProviderMethodProperty
+     */
     @Override
     public String getProviderMethodProperty(String service, String method, String key) {
         try {
@@ -153,6 +200,15 @@ public class ZookeeperDynamicConfigManager extends DynamicConfigManager {
         }
     }
 
+    /**
+     * 按服务与方法定位动态参数，使方法配置可以细于接口配置。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param method 业务方法名
+     * @param key 当前操作所用的键或值
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getConsumerMethodProperty
+     */
     @Override
     public String getConsumerMethodProperty(String service, String method, String key) {
         try {
@@ -164,12 +220,26 @@ public class ZookeeperDynamicConfigManager extends DynamicConfigManager {
 
     }
 
+    /**
+     * 取得该服务的授权规则供后续判断。
+     *
+     * @param service 当前服务标识或服务对象
+     * @return {@code AuthRuleGroup} 类型的返回结果
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#getServiceAuthRule
+     */
     @Override
     public AuthRuleGroup getServiceAuthRule(String service) {
         //TODO 暂不支持
         return null;
     }
 
+    /**
+     * 维护当前组件的监听关系，供对应变化发生时通知。
+     *
+     * @param key 当前操作所用的键或值
+     * @param listener 接收变化的监听器
+     * @see com.alipay.sofa.rpc.dynamic.DynamicConfigManager#addListener
+     */
     @Override
     public void addListener(String key, ConfigListener listener) {
         String pathKey = rootPath + CONTEXT_SEP + key;
@@ -191,6 +261,11 @@ public class ZookeeperDynamicConfigManager extends DynamicConfigManager {
         private final Set<ConfigListener> listeners = new CopyOnWriteArraySet<>();
         private final NodeCache nodeCache;
 
+        /**
+         * 将 {@code pathKey}、{@code nodeCache} 保存在本实例中，供后续操作复用。
+         *
+         * @param pathKey 文本值
+         */
         public ZookeeperConfigListener(String pathKey) {
             this.pathKey = pathKey;
             this.nodeCache = new NodeCache(zkClient, pathKey);
@@ -202,6 +277,11 @@ public class ZookeeperDynamicConfigManager extends DynamicConfigManager {
             }
         }
 
+        /**
+         * 维护当前组件的监听关系，供对应变化发生时通知。
+         *
+         * @param configListener {@code ConfigListener} 类型的 {@code configListener}
+         */
         public void addListener(ConfigListener configListener) {
             listeners.add(configListener);
         }

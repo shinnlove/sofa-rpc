@@ -29,6 +29,7 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 按应用与配置源取得动态配置管理器，为服务请求和接口级参数提供入口。
  * @author bystander
  * @version : DynamicManagerFactory.java, v 0.1 2019年04月12日 11:36 bystander Exp $
  */

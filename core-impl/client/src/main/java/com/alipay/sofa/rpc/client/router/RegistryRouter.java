@@ -31,6 +31,9 @@ import com.alipay.sofa.rpc.filter.AutoActive;
 import java.util.List;
 
 /**
+ * 把集群当前持有的注册中心地址引入路由结果，后续调用在消费者进程内使用这份视图。
+ * 实现入口见{@link #route}、{@link #needToLoad}。
+ *
  * 从注册中心获取地址进行路由
  * <p>
  *
@@ -52,11 +55,24 @@ public class RegistryRouter extends Router {
      */
     protected ConsumerBootstrap consumerBootstrap;
 
+    /**
+     * 准备注册中心客户端及其订阅资源，供随后发布或获取服务地址。
+     *
+     * @param consumerBootstrap 持有本次服务引用及集群的启动器
+     * @see com.alipay.sofa.rpc.client.Router#init
+     */
     @Override
     public void init(ConsumerBootstrap consumerBootstrap) {
         this.consumerBootstrap = consumerBootstrap;
     }
 
+    /**
+     * 根据当前服务配置判断本扩展是否应进入实际调用链。
+     *
+     * @param consumerBootstrap 持有本次服务引用及集群的启动器
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.client.Router#needToLoad
+     */
     @Override
     public boolean needToLoad(ConsumerBootstrap consumerBootstrap) {
         ConsumerConfig consumerConfig = consumerBootstrap.getConsumerConfig();
@@ -64,6 +80,14 @@ public class RegistryRouter extends Router {
         return StringUtils.isEmpty(consumerConfig.getDirectUrl()) && consumerConfig.isSubscribe();
     }
 
+    /**
+     * 从集群 AddressHolder 读取默认地址组；前序路由已有候选时可直接沿用结果。
+     *
+     * @param request 待处理的请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 列表
+     * @see com.alipay.sofa.rpc.client.Router#route
+     */
     @Override
     public List<ProviderInfo> route(SofaRequest request, List<ProviderInfo> providerInfos) {
 

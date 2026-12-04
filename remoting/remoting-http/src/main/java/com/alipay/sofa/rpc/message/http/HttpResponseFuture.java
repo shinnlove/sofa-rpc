@@ -36,6 +36,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
+ * 为 HTTP 客户端提供等待响应的 Future 表示。
+ * 实现入口见{@link #clientTimeoutException}、{@link #releaseIfNeed}。
+ *
  * Future for http.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -61,6 +64,12 @@ public class HttpResponseFuture<V> extends AbstractResponseFuture<V> {
         this.request = request;
     }
 
+    /**
+     * 将客户端超时及相应上下文转换成框架的超时异常。
+     *
+     * @return {@code TimeoutException} 类型的返回结果
+     * @see com.alipay.sofa.rpc.message.AbstractResponseFuture#clientTimeoutException
+     */
     @Override
     protected TimeoutException clientTimeoutException() {
         throw new SofaTimeOutException(LogCodes.getLog(LogCodes.ERROR_INVOKE_TIMEOUT,
@@ -104,16 +113,35 @@ public class HttpResponseFuture<V> extends AbstractResponseFuture<V> {
         }
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param list 列表
+     * @return {@code ResponseFuture} 类型的返回结果
+     * @see com.alipay.sofa.rpc.message.ResponseFuture#addListeners
+     */
     @Override
     public ResponseFuture addListeners(List<SofaResponseCallback> list) {
         throw new UnsupportedOperationException("Not supported, Please use callback function");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param sofaResponseCallback {@code SofaResponseCallback} 类型的 {@code sofaResponseCallback}
+     * @return {@code ResponseFuture} 类型的返回结果
+     * @see com.alipay.sofa.rpc.message.ResponseFuture#addListener
+     */
     @Override
     public ResponseFuture addListener(SofaResponseCallback sofaResponseCallback) {
         throw new UnsupportedOperationException("Not supported, Please use callback function");
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @see com.alipay.sofa.rpc.message.AbstractResponseFuture#notifyListeners
+     */
     @Override
     public void notifyListeners() {
 

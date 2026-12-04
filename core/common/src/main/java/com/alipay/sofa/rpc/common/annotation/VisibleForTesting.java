@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 通过注解向使用者说明 API 的使用范围、稳定性或并发访问约束。
+ *
  * 代表这个只是为了测试用例才开放的
  * 
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

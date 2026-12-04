@@ -25,6 +25,9 @@ import com.alipay.sofa.rpc.message.ResponseFuture;
 import java.util.Map;
 
 /**
+ * 向调用侧暴露当前请求的参数和结果上下文，并承载 deadline 等单次调用状态。
+ * 实现入口见{@link #putAllToBaggage}、{@link #putAllResponseBaggage}。
+ *
  * 基于ThreadLocal的面向业务开发者使用的上下文传递对象
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -66,6 +69,8 @@ public class RpcInvokeContext {
      */
     protected SofaResponseCallback responseCallback;
     /**
+     * 等待本次异步操作结果的凭据。
+     *
      * The Future.
      */
     protected ResponseFuture<?> future;
@@ -109,12 +114,23 @@ public class RpcInvokeContext {
         LOCAL.set(RpcInvokeContext.clone(context));
     }
 
+    /**
+     * 将处理交给{@link #peekContext}。
+     *
+     * @param context {@code RpcInvokeContext} 类型的 {@code context}
+     */
     public static void resetContext(RpcInvokeContext context) {
         if (peekContext() != context) {
             LOCAL.set(context);
         }
     }
 
+    /**
+     * 向 {@code child} 写入此操作的超时设置、{@code targetURL}、{@code targetGroup}。
+     *
+     * @param parent {@code RpcInvokeContext} 类型的 {@code parent}
+     * @return {@code RpcInvokeContext} 类型的返回结果
+     */
     private static RpcInvokeContext clone(RpcInvokeContext parent) {
         if (parent == null) {
             return null;
@@ -314,6 +330,12 @@ public class RpcInvokeContext {
     }
 
 
+    /**
+     * 通过{@code dst.put} 写入键值映射。
+     *
+     * @param src 键值映射
+     * @param dst 键值映射
+     */
     private void putAllToBaggage(Map<String, String> src, Map<String, String> dst) {
         for (Map.Entry<String, String> entry : src.entrySet()) {
             String value = entry.getValue();
@@ -465,6 +487,11 @@ public class RpcInvokeContext {
     }
 
 
+    /**
+     * 返回自定义 header ，用完一次即删。
+     *
+     * @return 键值映射
+     */
     public Map<String, String> getCustomHeader() {
         return customHeader;
     }
@@ -483,10 +510,18 @@ public class RpcInvokeContext {
         }
     }
 
+    /**
+     * 委托 {@code customHeader.clear} 处理。
+     */
     public void clearCustomHeader() {
         customHeader.clear();
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder(128);

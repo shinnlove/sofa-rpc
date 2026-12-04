@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.transport;
 import com.alipay.sofa.rpc.common.annotation.Unstable;
 
 /**
+ * 为消息编解码提供缓冲区视图，以字节数组或流承载协议数据。 具体处理见{@link #readableBytes}、{@link #release}。
+ *
  * <p>ByteBuf的一个抽象，这样可以隔离各种Bytebuf</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -27,6 +29,8 @@ import com.alipay.sofa.rpc.common.annotation.Unstable;
 public abstract class AbstractByteBuf {
 
     /**
+     * 取得当前实现暴露的字节数组表示。
+     *
      * Get byte[] data
      *
      * @return byte[]
@@ -34,6 +38,8 @@ public abstract class AbstractByteBuf {
     public abstract byte[] array();
 
     /**
+     * 计算当前读指针到可读区末尾之间的字节数。
+     *
      * Get length of readable bytes
      *
      * @return length

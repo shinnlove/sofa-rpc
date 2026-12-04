@@ -43,6 +43,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static com.alipay.sofa.rpc.registry.sofa.SofaRegistryHelper.PROTOCOL_TYPE_OVERRIDE;
 
 /**
+ * 处理 SOFA 注册数据的编码、约定字段或订阅回调，向集群交付提供方视图。
+ * 具体处理见{@link #mergeProviderInfo}、{@link #composeUserAndConfigData}。
+ *
  * 保留了订阅列表，一个订阅的dataId，对应一个SofaRegistrySubscribeCallback，对应多个Consumer订阅的ProviderListener。
  * <p>
  * Created by zhanggeng on 2017/7/6.
@@ -90,6 +93,12 @@ public class SofaRegistrySubscribeCallback implements SubscriberDataObserver, Co
      */
     AtomicBoolean[] flag = new AtomicBoolean[] { new AtomicBoolean(), new AtomicBoolean() };
 
+    /**
+     * 相关处理见{@link #printUserData}、{@link #canNotify}。
+     *
+     * @param dataId 配置或订阅使用的数据标识
+     * @param userData {@code UserData} 类型的 {@code userData}
+     */
     @Override
     public void handleData(String dataId, UserData userData) {
 
@@ -136,6 +145,12 @@ public class SofaRegistrySubscribeCallback implements SubscriberDataObserver, Co
         }
     }
 
+    /**
+     * 通过{@code result.addAll} 合并一组元素。
+     *
+     * @param userData {@code UserData} 类型的 {@code userData}
+     * @return 列表
+     */
     protected List<String> flatUserData(UserData userData) {
         List<String> result = new ArrayList<String>();
         Map<String, List<String>> zoneData = userData.getZoneData();
@@ -147,6 +162,12 @@ public class SofaRegistrySubscribeCallback implements SubscriberDataObserver, Co
         return result;
     }
 
+    /**
+     * 通过{@code result.addAll} 合并一组元素。
+     *
+     * @param userData {@code ComposeUserData} 类型的 {@code userData}
+     * @return 列表
+     */
     protected List<ProviderInfo> flatComposeData(ComposeUserData userData) {
         List<ProviderInfo> result = new ArrayList<ProviderInfo>();
 
@@ -160,10 +181,12 @@ public class SofaRegistrySubscribeCallback implements SubscriberDataObserver, Co
     }
 
     /**
+     * 将处理交给{@link #mergeProviderInfo}。
+     *
      * merge data
      *
-     * @param userData
-     * @param configData
+     * @param userData {@code UserData} 类型的 {@code userData}
+     * @param configData {@code ConfigData} 类型的 {@code configData}
      * @return
      */
     private ComposeUserData composeUserAndConfigData(UserData userData, ConfigData configData) {
@@ -193,10 +216,12 @@ public class SofaRegistrySubscribeCallback implements SubscriberDataObserver, Co
     }
 
     /**
+     * 通过{@code iterator.remove} 移除相应条目。
+     *
      * merge url
      *
-     * @param userDatas
-     * @param configDatas
+     * @param userDatas 列表
+     * @param configDatas 列表
      * @return
      */
     List<ProviderInfo> mergeProviderInfo(List<String> userDatas, List<String> configDatas) {
@@ -313,6 +338,12 @@ public class SofaRegistrySubscribeCallback implements SubscriberDataObserver, Co
         }
     }
 
+    /**
+     * 相关处理见{@link #printConfigData}、{@link #canNotify}。
+     *
+     * @param dataId 配置或订阅使用的数据标识
+     * @param configData {@code ConfigData} 类型的 {@code configData}
+     */
     @Override
     public void handleData(String dataId, ConfigData configData) {
 
@@ -332,6 +363,12 @@ public class SofaRegistrySubscribeCallback implements SubscriberDataObserver, Co
         }
     }
 
+    /**
+     * 相关处理见{@link #composeUserAndConfigData}、{@code notifyToListener}。
+     *
+     * @param userData {@code UserData} 类型的 {@code userData}
+     * @param configData {@code ConfigData} 类型的 {@code configData}
+     */
     private void composeAndNotify(UserData userData, ConfigData configData) {
         // 下发了新的配置
         ComposeUserData mergedResult = composeUserAndConfigData(userData, configData);
@@ -346,6 +383,12 @@ public class SofaRegistrySubscribeCallback implements SubscriberDataObserver, Co
     }
 
     // 更新一个 listener 的数据
+    /**
+     * 将处理交给{@link #flatComposeData}。
+     *
+     * @param listener 接收变化的监听器
+     * @param mergedResult {@code ComposeUserData} 类型的 {@code mergedResult}
+     */
     private void notifyToListener(ProviderInfoListener listener, ComposeUserData mergedResult) {
 
         if ("".equalsIgnoreCase(mergedResult.getLocalZone()) ||

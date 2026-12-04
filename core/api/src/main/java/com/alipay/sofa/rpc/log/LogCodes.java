@@ -27,6 +27,8 @@ import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 封装框架日志的编码、取得或输出，供业务路径记录带应用信息的诊断事件。 具体处理见{@link #init}、{@link #format}。
+ *
  * RPC-01001
  * 插件名(-) | 日志版本(1位) | 日志级别(1位) | 日志码(3位)
  * <p>
@@ -420,6 +422,13 @@ public class LogCodes {
         return LITE_LOG_FORMAT_ERROR + codeOrMsg;
     }
 
+    /**
+     * 将处理交给{@link #format}。
+     *
+     * @param code 文本值
+     * @param messages 按声明顺序排列的对象数组
+     * @return 文本值
+     */
     public static String getLog(String code, Object... messages) {
         String message = LOG_CODES.get(code);
 

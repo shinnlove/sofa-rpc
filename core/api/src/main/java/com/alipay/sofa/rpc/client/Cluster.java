@@ -31,6 +31,8 @@ import com.alipay.sofa.rpc.listener.ProviderInfoListener;
 import javax.annotation.concurrent.ThreadSafe;
 
 /**
+ * 约定单个服务引用如何接收提供方变化、选择调用目标并管理连接。
+ *
  * 客户端，封装了集群模式、长连接管理、服务路由、负载均衡等抽象类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

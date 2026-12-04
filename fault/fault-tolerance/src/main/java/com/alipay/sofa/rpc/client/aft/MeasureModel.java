@@ -22,6 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 承载容错窗口的观测对象与评估结果，使调节任务可以按状态选择降权、恢复或忽略。
+ * 具体处理见{@link #addInvocationStat}、{@link #removeInvocationStat}。
+ *
  * 调控模型
  * 对指定应用和服务下的一系列Invocation的调控。
  *
@@ -30,10 +33,14 @@ import java.util.List;
 public class MeasureModel {
 
     /**
+     * 应用名称。
+     *
      * App name of measure model
      */
     private final String                            appName;
     /**
+     * 当前服务标识或服务对象。
+     *
      * service name of measure model
      */
     private final String                            service;
@@ -43,6 +50,8 @@ public class MeasureModel {
     private final ConcurrentHashSet<InvocationStat> stats = new ConcurrentHashSet<InvocationStat>();
 
     /**
+     * 构造时保存应用名称和当前服务标识或服务对象。
+     *
      * Instantiates a new Measure model.
      *
      * @param appName the app name
@@ -54,6 +63,8 @@ public class MeasureModel {
     }
 
     /**
+     * 委托 {@code stats.add} 处理并返回其结果。
+     *
      * Add dimension boolean.
      *
      * @param statDimension the dimension
@@ -64,6 +75,8 @@ public class MeasureModel {
     }
 
     /**
+     * 在观测对象退出时移除相应的调用统计。
+     *
      * Remove dimension.
      *
      * @param statDimension the dimension
@@ -73,6 +86,8 @@ public class MeasureModel {
     }
 
     /**
+     * 返回容器或文本是否为空的判断结果。
+     *
      * Is empty boolean.
      *
      * @return the boolean
@@ -91,6 +106,8 @@ public class MeasureModel {
     }
 
     /**
+     * 返回应用名称。
+     *
      * Getter method for property <tt>appName</tt>.
      *
      * @return property value of appName
@@ -100,6 +117,8 @@ public class MeasureModel {
     }
 
     /**
+     * 返回当前服务标识或服务对象。
+     *
      * Getter method for property <tt>service</tt>.
      *
      * @return property value of service
@@ -108,6 +127,12 @@ public class MeasureModel {
         return service;
     }
 
+    /**
+     * 比较{@code appName}、{@code service} 等成员以判断两个对象是否相等。
+     *
+     * @param o {@code Object} 类型的 {@code o}
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -125,6 +150,11 @@ public class MeasureModel {
         return service.equals(that.service);
     }
 
+    /**
+     * 为当前对象的相等性约定计算散列值，供基于散列的容器使用。
+     *
+     * @return 整型值
+     */
     @Override
     public int hashCode() {
         int result = appName.hashCode();

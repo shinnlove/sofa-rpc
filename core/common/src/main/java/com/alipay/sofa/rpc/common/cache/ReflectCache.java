@@ -26,6 +26,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 缓存类加载器、类型签名及服务方法。Bolt 发布端先登记接口方法，接收端再用服务名、方法名和参数签名解析重载。
+ * 实现入口见{@link #putOverloadMethodCache}、{@link #putMethodSigsCache}。
+ *
  * 业务要支持多ClassLoader，需要缓存ClassLoader或者方法等相关信息
  * <p>
  * // TODO 统一的回收实效策略，例如大小限制、时间限制、哪些可以被回收
@@ -270,6 +273,8 @@ public final class ReflectCache {
     final static ConcurrentMap<String, ConcurrentHashMap<String, Method>> OVERLOAD_METHOD_CACHE = new ConcurrentHashMap<String, ConcurrentHashMap<String, Method>>();
 
     /**
+     * 在服务发布阶段按方法名和参数签名建立索引，使同名重载可以在请求到达时区分。
+     *
      * 往缓存里放入方法
      *
      * @param serviceName 服务名（非接口名）
@@ -293,6 +298,8 @@ public final class ReflectCache {
     }
 
     /**
+     * 根据服务、方法名及参数签名取得发布时登记的本地 Method。
+     *
      * 从缓存里获取方法
      *
      * @param serviceName 服务名（非接口名）

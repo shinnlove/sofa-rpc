@@ -23,6 +23,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 为接口中的指定方法覆盖调用参数，例如超时或重试，使不同方法能采用不同策略。
+ *
  * 方法级配置
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -91,6 +93,8 @@ public class MethodConfig implements Serializable {
     /*-------------配置项结束----------------*/
 
     /**
+     * 返回对外使用的名称。
+     *
      * Gets name.
      *
      * @return the name
@@ -100,9 +104,12 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置对外使用的名称。
+     *
      * Sets name.
      *
      * @param name the name
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setName(String name) {
         this.name = name;
@@ -110,6 +117,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回附加配置参数的映射。
+     *
      * Gets parameters.
      *
      * @return the parameters
@@ -132,6 +141,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回此操作的超时设置。
+     *
      * Gets timeout.
      *
      * @return the timeout
@@ -141,9 +152,12 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置此操作的超时设置。
+     *
      * Sets timeout.
      *
      * @param timeout the timeout
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setTimeout(Integer timeout) {
         this.timeout = timeout;
@@ -151,6 +165,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回首次调用失败后允许再尝试的次数。
+     *
      * Gets retries.
      *
      * @return the retries
@@ -160,9 +176,12 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置首次调用失败后允许再尝试的次数。
+     *
      * Sets retries.
      *
      * @param retries the retries
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setRetries(Integer retries) {
         this.retries = retries;
@@ -170,6 +189,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回同步、异步或单向等调用方式。
+     *
      * Gets invoke type.
      *
      * @return the invoke type
@@ -179,6 +200,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置同步、异步或单向等调用方式。
+     *
      * Sets invoke type.
      *
      * @param invokeType the invoke type
@@ -190,6 +213,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回最大并发执行（不管服务端还是客户端）。
+     *
      * Gets concurrents.
      *
      * @return the concurrents
@@ -199,9 +224,12 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置最大并发执行（不管服务端还是客户端）。
+     *
      * Sets concurrents.
      *
      * @param concurrents the concurrents
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setConcurrents(Integer concurrents) {
         this.concurrents = concurrents;
@@ -209,6 +237,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回是否启用客户端缓存。
+     *
      * Gets cache.
      *
      * @return the cache
@@ -218,9 +248,12 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置是否启用客户端缓存。
+     *
      * Sets cache.
      *
      * @param cache the cache
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setCache(Boolean cache) {
         this.cache = cache;
@@ -228,9 +261,12 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置The Validation. 是否jsr303验证。
+     *
      * Sets validation.
      *
      * @param validation the validation
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setValidation(Boolean validation) {
         this.validation = validation;
@@ -238,6 +274,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回The Validation. 是否jsr303验证。
+     *
      * Gets validation.
      *
      * @return the validation
@@ -247,6 +285,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回返回值之前的listener。
+     *
      * Gets onReturn.
      *
      * @return the onReturn
@@ -256,9 +296,12 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置返回值之前的listener。
+     *
      * Sets onReturn.
      *
      * @param onReturn the onReturn
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setOnReturn(SofaResponseCallback onReturn) {
         this.onReturn = onReturn;
@@ -266,6 +309,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回是否启动压缩。
+     *
      * Gets compress.
      *
      * @return the compress
@@ -275,9 +320,12 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置是否启动压缩。
+     *
      * Sets compress.
      *
      * @param compress the compress
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setCompress(String compress) {
         this.compress = compress;
@@ -285,6 +333,8 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 返回目标参数（机房/分组）索引，第一个参数从0开始。
+     *
      * Gets dst param.
      *
      * @return the dst param
@@ -294,9 +344,12 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 设置目标参数（机房/分组）索引，第一个参数从0开始。
+     *
      * Sets dst param.
      *
      * @param dstParam the dst param
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setDstParam(Integer dstParam) {
         this.dstParam = dstParam;
@@ -304,10 +357,13 @@ public class MethodConfig implements Serializable {
     }
 
     /**
+     * 通过{@code parameters.put} 写入键值映射。
+     *
      * Sets parameter.
      *
      * @param key   the key
      * @param value the value
+     * @return 当前对象，便于继续配置
      */
     public MethodConfig setParameter(String key, String value) {
         if (parameters == null) {

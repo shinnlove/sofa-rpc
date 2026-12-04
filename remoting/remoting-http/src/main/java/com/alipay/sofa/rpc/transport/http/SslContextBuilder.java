@@ -31,6 +31,8 @@ import io.netty.handler.ssl.SupportedCipherSuiteFilter;
 import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 
 /**
+ * 为 HTTP 传输提供请求上下文、端点处理或 TLS 配置。
+ * 具体处理见{@link #buildForClient}、{@link #build}。
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
@@ -42,6 +44,11 @@ public class SslContextBuilder {
     public static final String  CERTIFICATE_PATH = SofaConfigs.getOrDefault(RpcConfigKeys.CERTIFICATE_PATH);
     public static final String  PRIVATE_KEY_PATH = SofaConfigs.getOrDefault(RpcConfigKeys.PRIVATE_KEY_PATH);
 
+    /**
+     * 依据服务端配置装配 SSL 上下文，供监听通道建立加密连接。
+     *
+     * @return {@code SslContext} 类型的返回结果
+     */
     public static SslContext build() {
         // Configure SSL.
         SslContext sslCtx;
@@ -74,6 +81,11 @@ public class SslContextBuilder {
         return sslCtx;
     }
 
+    /**
+     * 根据配置选择客户端的密钥、证书和信任设置，生成 HTTP 传输使用的 SSL 上下文。
+     *
+     * @return {@code SslContext} 类型的返回结果
+     */
     public static SslContext buildForClient() {
         // Configure SSL.
         SslContext sslCtx;

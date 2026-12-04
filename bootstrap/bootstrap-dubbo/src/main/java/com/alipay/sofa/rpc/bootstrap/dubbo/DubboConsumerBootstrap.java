@@ -35,6 +35,9 @@ import java.util.Map;
 import static com.alipay.sofa.rpc.bootstrap.dubbo.DubboConvertor.copyRegistries;
 
 /**
+ * 把 SOFARPC 的服务配置适配到 Dubbo 的引用或发布生命周期，协议边界在此切换。
+ * 具体处理见{@link #copyConsumer}、{@link #copyMethods}。
+ *
  * Consumer bootstrap for dubbo
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -67,10 +70,13 @@ public class DubboConsumerBootstrap<T> extends ConsumerBootstrap<T> {
     }
 
     /**
+     * 将处理交给{@link #covert}。
+     *
      * Refer t.
      *
      * @return the t
      * @throws SofaRpcRuntimeException the init error exception
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#refer
      */
     @Override
     public synchronized T refer() {
@@ -86,6 +92,12 @@ public class DubboConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         return proxyIns;
     }
 
+    /**
+     * 相关处理见{@link #copyCommon}、{@link #copyApplication}。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param referenceConfig {@code ReferenceConfig} 类型的 {@code referenceConfig}
+     */
     private void covert(ConsumerConfig<T> consumerConfig, ReferenceConfig<T> referenceConfig) {
         copyCommon(consumerConfig, referenceConfig);
         copyApplication(consumerConfig, referenceConfig);
@@ -94,10 +106,22 @@ public class DubboConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         copyMethods(consumerConfig, referenceConfig);
     }
 
+    /**
+     * 委托 {@code referenceConfig.setInjvm} 处理。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param referenceConfig {@code ReferenceConfig} 类型的 {@code referenceConfig}
+     */
     private void copyCommon(ConsumerConfig<T> consumerConfig, ReferenceConfig<T> referenceConfig) {
         referenceConfig.setInjvm(consumerConfig.isInJVM());
     }
 
+    /**
+     * 将应用配置映射到 Dubbo 的引用配置，保留消费者应用身份。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param referenceConfig {@code ReferenceConfig} 类型的 {@code referenceConfig}
+     */
     private void copyApplication(ConsumerConfig<T> consumerConfig, ReferenceConfig<T> referenceConfig) {
         ApplicationConfig applicationConfig = consumerConfig.getApplication();
         org.apache.dubbo.config.ApplicationConfig dubboConfig = new org.apache.dubbo.config.ApplicationConfig();
@@ -105,6 +129,12 @@ public class DubboConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         referenceConfig.setApplication(dubboConfig);
     }
 
+    /**
+     * 将消费端接口、调用与连接选项复制到 Dubbo 的引用配置。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param referenceConfig {@code ReferenceConfig} 类型的 {@code referenceConfig}
+     */
     private void copyConsumer(ConsumerConfig<T> consumerConfig, ReferenceConfig<T> referenceConfig) {
         referenceConfig.setId(consumerConfig.getId());
         referenceConfig.setInterface(consumerConfig.getInterfaceId());
@@ -137,6 +167,12 @@ public class DubboConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         referenceConfig.setParameters(consumerConfig.getParameters());
     }
 
+    /**
+     * 通过{@code dubboMethodConfigs.add} 追加元素。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param referenceConfig {@code ReferenceConfig} 类型的 {@code referenceConfig}
+     */
     private void copyMethods(ConsumerConfig<T> consumerConfig, ReferenceConfig<T> referenceConfig) {
         Map<String, MethodConfig> methodConfigs = consumerConfig.getMethods();
         if (CommonUtils.isNotEmpty(methodConfigs)) {
@@ -165,7 +201,11 @@ public class DubboConsumerBootstrap<T> extends ConsumerBootstrap<T> {
     }
 
     /**
+     * 销毁底层 ReferenceConfig 并清除本地代理引用，重复撤销可直接返回。
+     *
      * unRefer void.
+     *
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#unRefer
      */
     @Override
     public synchronized void unRefer() {
@@ -176,16 +216,34 @@ public class DubboConsumerBootstrap<T> extends ConsumerBootstrap<T> {
         proxyIns = null;
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @return {@code Cluster} 类型的返回结果
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#getCluster
+     */
     @Override
     public Cluster getCluster() {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @return 列表
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe() {
         throw new UnsupportedOperationException("Not supported");
     }
 
+    /**
+     * 判断 {@code proxyIns != null} 是否成立。
+     *
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.bootstrap.ConsumerBootstrap#isSubscribed
+     */
     @Override
     public boolean isSubscribed() {
         return proxyIns != null;

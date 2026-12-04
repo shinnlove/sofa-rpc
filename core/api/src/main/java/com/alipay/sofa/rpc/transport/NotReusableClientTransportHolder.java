@@ -25,6 +25,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 在消费者侧描述、持有或操作传输，使上层能用统一契约向所选实例发送请求。
+ * 具体处理见{@link #removeClientTransport}、{@link #size}。
+ *
  * ClientTransport of same provider will not be reused.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -41,6 +44,14 @@ public class NotReusableClientTransportHolder implements ClientTransportHolder {
      */
     private final ConcurrentMap<ClientTransportConfig, ClientTransport> allTransports = new ConcurrentHashMap<ClientTransportConfig, ClientTransport>();
 
+    /**
+     * 通过{@code ExtensionLoaderFactory.getExtensionLoader} 取得扩展加载器，
+     * 通过{@code allTransports.putIfAbsent} 仅在键尚未登记时写入。
+     *
+     * @param config 当前对象使用的配置
+     * @return {@code ClientTransport} 类型的返回结果
+     * @see com.alipay.sofa.rpc.transport.ClientTransportHolder#getClientTransport
+     */
     @Override
     public ClientTransport getClientTransport(ClientTransportConfig config) {
 
@@ -62,6 +73,13 @@ public class NotReusableClientTransportHolder implements ClientTransportHolder {
         return transport;
     }
 
+    /**
+     * 通过{@code allTransports.remove} 移除相应条目。
+     *
+     * @param clientTransport {@code ClientTransport} 类型的 {@code clientTransport}
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.transport.ClientTransportHolder#removeClientTransport
+     */
     @Override
     public boolean removeClientTransport(ClientTransport clientTransport) {
         if (clientTransport == null) {
@@ -72,11 +90,22 @@ public class NotReusableClientTransportHolder implements ClientTransportHolder {
         return true;
     }
 
+    /**
+     * 返回 {@code allTransports} 当前包含的元素数量。
+     *
+     * @return 整型值
+     * @see com.alipay.sofa.rpc.transport.ClientTransportHolder#size
+     */
     @Override
     public int size() {
         return allTransports.size();
     }
 
+    /**
+     * 通过{@code allTransports.clear} 清空已有内容。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         for (Map.Entry<ClientTransportConfig, ClientTransport> entrySet : allTransports.entrySet()) {

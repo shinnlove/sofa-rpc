@@ -45,6 +45,8 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 /**
+ * 为 Triple 的泛化服务、消息转换、错误映射或接口标识分派提供支持。
+ * 具体处理见{@link #genericBiStream}、{@link #generic}。
  * @author zhaowang
  * @version : GenericServiceImpl.java, v 0.1 2020年05月27日 9:19 下午 zhaowang Exp $
  */
@@ -52,13 +54,25 @@ public class GenericServiceImpl extends SofaGenericServiceTriple.GenericServiceI
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GenericServiceImpl.class);
 
+    /** 承接后续调用的执行入口。 */
     protected UniqueIdInvoker   invoker;
 
+    /**
+     * 构造时保存承接后续调用的执行入口。
+     *
+     * @param invoker 承接后续调用的执行入口
+     */
     public GenericServiceImpl(UniqueIdInvoker invoker) {
         super();
         this.invoker = invoker;
     }
 
+    /**
+     * 通过{@code invoker.invoke} 转交后续调用。
+     *
+     * @param request 待处理的请求
+     * @param responseObserver {@code StreamObserver} 类型的 {@code responseObserver}
+     */
     @Override
     public void generic(Request request, StreamObserver<Response> responseObserver) {
         ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
@@ -95,6 +109,12 @@ public class GenericServiceImpl extends SofaGenericServiceTriple.GenericServiceI
         }
     }
 
+    /**
+     * 通过{@code invoker.invoke} 转交后续调用。
+     *
+     * @param responseObserver {@code StreamObserver} 类型的 {@code responseObserver}
+     * @return {@code StreamObserver<Request>} 类型的返回结果
+     */
     @Override
     public StreamObserver<Request> genericBiStream(StreamObserver<Response> responseObserver) {
         ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
@@ -194,6 +214,12 @@ public class GenericServiceImpl extends SofaGenericServiceTriple.GenericServiceI
         }
     }
 
+    /**
+     * 通过{@code invoker.invoke} 转交后续调用。
+     *
+     * @param request 待处理的请求
+     * @param responseObserver {@code StreamObserver} 类型的 {@code responseObserver}
+     */
     @Override
     public void genericServerStream(Request request, StreamObserver<Response> responseObserver) {
         ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
@@ -224,12 +250,15 @@ public class GenericServiceImpl extends SofaGenericServiceTriple.GenericServiceI
     }
 
     /**
+     * 向 {@code sofaRequest} 写入本地解析的反射方法、按方法声明顺序排列的实参、声明参数的类型签名，按参数位置排列。
+     *
      * Resolve method invoke args into request for unary or server-streaming calls.
      *
      * @param sofaRequest    SofaRequest
      * @param request        Request
      * @param serializer     Serializer
      * @param declaredMethod Target invoke method
+     * @param isServerStreamCall 布尔值
      */
     private void setUnaryOrServerRequestParams(SofaRequest sofaRequest, Request request,
                                                Serializer serializer, Method declaredMethod, boolean isServerStreamCall) {
@@ -243,6 +272,8 @@ public class GenericServiceImpl extends SofaGenericServiceTriple.GenericServiceI
     }
 
     /**
+     * 向 {@code sofaRequest} 写入本地解析的反射方法、按方法声明顺序排列的实参、声明参数的类型签名，按参数位置排列。
+     *
      * Resolve method invoke args into request for bidirectional stream calls.
      *
      * @param sofaRequest             SofaRequest

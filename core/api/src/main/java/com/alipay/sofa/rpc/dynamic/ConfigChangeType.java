@@ -17,6 +17,7 @@
 package com.alipay.sofa.rpc.dynamic;
 
 /**
+ * 表示或解析运行期间的配置变更，使监听方能识别变更目标和取值。
  * @author Narziss
  * @version ConfigChangeType.java, v 0.1 2024年09月15日 20:20 Narziss
  */

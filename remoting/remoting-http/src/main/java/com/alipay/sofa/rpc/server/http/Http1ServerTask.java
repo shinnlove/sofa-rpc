@@ -35,6 +35,8 @@ import static io.netty.handler.codec.http.HttpHeaderNames.CONTENT_TYPE;
 import static io.netty.handler.codec.http.HttpVersion.HTTP_1_1;
 
 /**
+ * 把 HTTP 入站请求转交业务执行，再把服务结果映射回相应的 HTTP 响应。
+ * 具体处理见{@link #sendHttp1Response0}、{@link #sendAppResponse}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -48,16 +50,37 @@ public class Http1ServerTask extends AbstractHttpServerTask {
         this.keepAlive = keepAlive;
     }
 
+    /**
+     * 按服务协议把业务返回值封装进响应。
+     *
+     * @param status 当前对象的运行或处理状态
+     * @param data 待处理数据
+     * @see com.alipay.sofa.rpc.server.http.AbstractHttpServerTask#sendAppResponse
+     */
     @Override
     protected void sendAppResponse(HttpResponseStatus status, ByteBuf data) {
         sendHttp1Response0(status, false, data);
     }
 
+    /**
+     * 将业务执行异常映射成相应的协议响应。
+     *
+     * @param status 当前对象的运行或处理状态
+     * @param data 待处理数据
+     * @see com.alipay.sofa.rpc.server.http.AbstractHttpServerTask#sendAppError
+     */
     @Override
     protected void sendAppError(HttpResponseStatus status, ByteBuf data) {
         sendHttp1Response0(status, true, data);
     }
 
+    /**
+     * 把框架处理阶段的错误映射成协议响应。
+     *
+     * @param status 当前对象的运行或处理状态
+     * @param data 待处理数据
+     * @see com.alipay.sofa.rpc.server.http.AbstractHttpServerTask#sendRpcError
+     */
     @Override
     protected void sendRpcError(HttpResponseStatus status, ByteBuf data) {
         sendHttp1Response0(status, true, data);

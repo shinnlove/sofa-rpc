@@ -43,6 +43,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 为一个扩展接口读取类路径上的描述文件。实现类型保存在 all 中，允许共享的实例另存在 factory 中；发现实现和创建对象发生在不同阶段。
+ * 实现入口见{@link #loadFromClassLoader}、{@link #readLine}。
+ *
  * <p>一个可扩展接口类，对应一个加载器</p>
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -56,6 +59,8 @@ public class ExtensionLoader<T> {
     private static final String                              LOAD_FROM_CODE = "DYNAMIC LOAD EXTENSION BY CODE";
 
     /**
+     * 此加载器唯一负责的扩展接口。
+     *
      * 当前加载的接口类名
      */
     protected final Class<T>                                 interfaceClass;
@@ -71,11 +76,15 @@ public class ExtensionLoader<T> {
     protected final Extensible                               extensible;
 
     /**
+     * 别名到扩展元数据的索引，发现实现时填充。
+     *
      * 全部的加载的实现类 {"alias":ExtensionClass}
      */
     protected final ConcurrentMap<String, ExtensionClass<T>> all;
 
     /**
+     * 允许复用时保存别名对应的实例，与记录实现类型的 all 分开。
+     *
      * 如果是单例，那么factory不为空
      */
     protected final ConcurrentMap<String, T>                 factory;
@@ -151,6 +160,7 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 由扩展声明的文件名或接口名拼出资源路径，再交给当前类加载器枚举同名资源。
      * @param path path必须以/结尾
      */
     protected synchronized void loadFromFile(String path) {
@@ -171,7 +181,15 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 逐份打开 classpath 上匹配的资源，并逐行读取。来自不同 JAR 的实现因此能汇入同一个扩展点。
+     *
+     * @param classLoader 解析类型使用的类加载器
+     * @param fullFileName 文本值
+     * @throws Throwable 执行该操作时向调用方传播的异常
+     */
     protected void loadFromClassLoader(ClassLoader classLoader, String fullFileName) throws Throwable {
+        // 同一扩展描述文件可能同时存在于框架 JAR 和应用 JAR，必须枚举全部资源。
         Enumeration<URL> urls = classLoader != null ? classLoader.getResources(fullFileName)
             : ClassLoader.getSystemResources(fullFileName);
         // 可能存在多个文件。
@@ -204,6 +222,12 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 从一行描述提取别名和实现类名，以不初始化类的方式定位类型，再交给注册步骤核对。
+     *
+     * @param url 当前操作使用的地址
+     * @param line 文本值
+     */
     protected void readLine(URL url, String line) {
         String[] aliasAndClassName = parseAliasAndClassName(line);
         if (aliasAndClassName == null || aliasAndClassName.length != 2) {
@@ -214,6 +238,7 @@ public class ExtensionLoader<T> {
         // 读取配置的实现类
         Class tmp;
         try {
+            // 先记录实现类型，在真正请求该别名时才进行实例构造。
             tmp = ClassUtils.forName(className, false);
         } catch (Throwable e) {
             if (LOGGER.isWarnEnabled()) {
@@ -229,6 +254,14 @@ public class ExtensionLoader<T> {
         loadExtension(alias, tmp, StringUtils.toString(url), className);
     }
 
+    /**
+     * 校验实现是否属于扩展接口，并对照实现注解与描述文件的别名。候选实现冲突时按扩展元数据决定是否替换。
+     *
+     * @param alias 配置中使用的扩展别名
+     * @param loadedClazz 类型信息
+     * @param location 文本值
+     * @param className 类型名称
+     */
     private void loadExtension(String alias, Class loadedClazz, String location, String className) {
         if (!interfaceClass.isAssignableFrom(loadedClazz)) {
             throw new IllegalArgumentException("Error when load extension of extensible " + interfaceName +
@@ -355,6 +388,14 @@ public class ExtensionLoader<T> {
         }
     }
 
+    /**
+     * 向 {@code extensionClass} 写入{@code code}、{@code singleton}、{@code order}。
+     *
+     * @param extension {@code Extension} 类型的 {@code extension}
+     * @param implClass 类型信息
+     * @param alias 配置中使用的扩展别名
+     * @return {@code ExtensionClass<T>} 类型的返回结果
+     */
     private ExtensionClass<T> buildClass(Extension extension, Class<? extends T> implClass, String alias) {
         ExtensionClass<T> extensionClass = new ExtensionClass<T>(implClass, alias);
         extensionClass.setCode(extension.code());
@@ -365,6 +406,12 @@ public class ExtensionLoader<T> {
         return extensionClass;
     }
 
+    /**
+     * 通过{@code all.put} 写入键值映射。
+     *
+     * @param alias 配置中使用的扩展别名
+     * @param extensionClass 扩展实现的类型与装载元数据
+     */
     private void loadSuccess(String alias, ExtensionClass<T> extensionClass) {
         if (listeners != null) {
             for (ExtensionLoaderListener<T> listener : listeners) {
@@ -430,6 +477,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 先按别名定位已登记的类型，再按扩展点的复用策略返回缓存实例或创建新实例。
+     *
      * 得到实例
      *
      * @param alias 别名
@@ -459,6 +508,8 @@ public class ExtensionLoader<T> {
     }
 
     /**
+     * 先按别名定位已登记的类型，再按扩展点的复用策略返回缓存实例或创建新实例。
+     *
      * 得到实例
      *
      * @param alias    别名
@@ -496,6 +547,11 @@ public class ExtensionLoader<T> {
         loadExtension(null, loadedClass, LOAD_FROM_CODE, loadedClass.getName());
     }
 
+    /**
+     * 维护当前组件的监听关系，供对应变化发生时通知。
+     *
+     * @param listener 接收变化的监听器
+     */
     public void addListener(ExtensionLoaderListener<T> listener) {
         synchronized (this) {
             if (!listeners.contains(listener)) {

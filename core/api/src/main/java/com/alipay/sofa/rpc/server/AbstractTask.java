@@ -20,6 +20,7 @@ import com.alipay.sofa.rpc.common.annotation.Unstable;
 import com.alipay.sofa.rpc.common.utils.ThreadPoolUtils;
 
 /**
+ * 参与服务端受理、调度或拒绝请求的流程，区分接口执行和传输线程的职责。 具体处理见{@link #compareTo}、{@link #run}。
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
  */
@@ -34,17 +35,34 @@ public abstract class AbstractTask implements Runnable, Comparable<AbstractTask>
     @Override
     public abstract void run();
 
+    /**
+     * 委托 {@code o.getPriority} 处理并返回其结果。
+     *
+     * @param o {@code AbstractTask} 类型的 {@code o}
+     * @return 整型值
+     */
     @Override
     public int compareTo(AbstractTask o) {
         // 值越大越高
         return o.getPriority() - this.getPriority();
     }
 
+    /**
+     * 设置优先级，越大越高。
+     *
+     * @param priority 整型值
+     * @return 当前对象，便于继续配置
+     */
     public AbstractTask setPriority(int priority) {
         this.priority = priority;
         return this;
     }
 
+    /**
+     * 返回优先级，越大越高。
+     *
+     * @return 整型值
+     */
     public int getPriority() {
         return priority;
     }

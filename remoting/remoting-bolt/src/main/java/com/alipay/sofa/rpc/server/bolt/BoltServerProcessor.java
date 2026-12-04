@@ -56,6 +56,9 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 底层 Bolt 按 SofaRequest 类型把请求交到这里。再按服务唯一名找 Invoker，按方法名和参数签名找 Method，
+ * 最后进入提供方过滤器链。 实现入口见{@link #handleRequest}、{@link #putToContext}。
+ *
  * Bolt server processor of bolt server.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -82,6 +85,8 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
     private final BoltServer    boltServer;
 
     /**
+     * 将 {@code boltServer}、{@code executorSelector} 保存在本实例中，供后续操作复用。
+     *
      * Construct
      *
      * @param boltServer 所在的Server
@@ -96,6 +101,16 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
      */
     AtomicInteger processingCount = new AtomicInteger(0);
 
+    /**
+     * 按服务唯一名取 Invoker，再按方法名及参数类型签名取本地 Method。进入过滤器链之前写回 Method，
+     * 并在允许回包时通过 AsyncContext 发送结果。
+     *
+     * @param bizCtx 当前业务请求的连接与超时信息
+     * @param asyncCtx 异步业务处理完成后用来回包的上下文
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.common.cache.ReflectCache#getOverloadMethodCache
+     * @see com.alipay.sofa.rpc.filter.ProviderInvoker#invoke
+     */
     @Override
     public void handleRequest(BizContext bizCtx, AsyncContext asyncCtx, SofaRequest request) {
         // RPC内置上下文
@@ -151,6 +166,7 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
                         break invoke;
                     }
                     // 查找服务
+                    // 第一层定位业务服务，同一 Bolt 请求类型可以承载多个接口。
                     Invoker invoker = boltServer.findInvoker(serviceName);
                     if (invoker == null) {
                         throwable = cannotFoundService(appName, serviceName);
@@ -164,6 +180,7 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
                     }
                     // 查找方法
                     String methodName = request.getMethodName();
+                    // 第二层定位重载方法，参数签名参与匹配，实参值留给真正的反射执行。
                     Method serviceMethod = ReflectCache.getOverloadMethodCache(serviceName, methodName,
                         request.getMethodArgSigs());
                     if (serviceMethod == null) {
@@ -196,6 +213,7 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
                 if (!isAsyncChain) {
                     // 其它正常请求
                     try { // 这个try-catch 保证一定要记录tracer
+                        // 响应交回 Bolt，底层以原请求 id 与调用侧的在途记录配对。
                         asyncCtx.sendResponse(response);
                     } finally {
                         if (EventBus.isEnable(ServerSendEvent.class)) {
@@ -222,6 +240,15 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
         }
     }
 
+    /**
+     * 切换到服务关联的类加载器执行 Invoker，退出时恢复原线程的加载器。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param invoker 承接后续调用的执行入口
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     */
     private SofaResponse doInvoke(String serviceName, Invoker invoker, SofaRequest request) throws SofaRpcException {
         // 开始调用，先记下当前的ClassLoader
         ClassLoader rpcCl = Thread.currentThread().getContextClassLoader();
@@ -235,6 +262,14 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
         }
     }
 
+    /**
+     * 只在来源上下文含有对应值时，才将信息复制到目的上下文。
+     *
+     * @param invokeContext 随本次调用传递的本地参数及阶段信息
+     * @param oldKey 文本值
+     * @param context {@code RpcInternalContext} 类型的 {@code context}
+     * @param key 当前操作所用的键或值
+     */
     private void putToContextIfNotNull(InvokeContext invokeContext, String oldKey,
                                        RpcInternalContext context, String key) {
         Object value = invokeContext.get(oldKey);
@@ -243,6 +278,11 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
         }
     }
 
+    /**
+     * 将当前传输阶段取得的信息带入 RPC 调用上下文。
+     *
+     * @param invokeContext 随本次调用传递的本地参数及阶段信息
+     */
     private void putToContext(InvokeContext invokeContext) {
         // R7：Thread waiting time
         Long enterQueueTime = invokeContext.get(InvokeContext.BOLT_PROCESS_BEFORE_DISPATCH_IN_NANO);
@@ -325,21 +365,41 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
         return new SofaRpcException(RpcErrorType.SERVER_UNDECLARED_ERROR, errorMsg);
     }
 
+    /**
+     * 向 Bolt 声明本处理器接收的请求类型，供底层按消息类名选择处理器。
+     *
+     * @return 文本值
+     */
     @Override
     public String interest() {
         return SofaRequest.class.getName();
     }
 
+    /**
+     * 返回此服务端为 Bolt 请求准备的共享业务执行器，个别服务可以通过执行器选择器使用专属线程池。
+     *
+     * @return 执行器
+     */
     @Override
     public Executor getExecutor() {
         return boltServer.getBizExecutor();
     }
 
+    /**
+     * 向 Bolt 暴露基于请求头选业务线程池的选择器，便于在正文解码前完成分派。
+     *
+     * @return {@code ExecutorSelector} 类型的返回结果
+     */
     @Override
     public ExecutorSelector getExecutorSelector() {
         return UserThreadPoolManager.hasUserThread() ? executorSelector : null;
     }
 
+    /**
+     * 告知 Bolt 哪些已超时的请求可以在进入服务方法前丢弃。
+     *
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean timeoutDiscard() {
         final Map<String, String> parameters = boltServer.serverConfig.getParameters();
@@ -350,6 +410,11 @@ public class BoltServerProcessor extends AsyncUserProcessor<SofaRequest> {
         return Boolean.parseBoolean(parameters.get(timeoutDiscard));
     }
 
+    /**
+     * 读取服务端参数决定是否直接在网络线程处理；启用时业务方法的耗时会占用该 I/O 线程。
+     *
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean processInIOThread() {
         final Map<String, String> parameters = boltServer.serverConfig.getParameters();

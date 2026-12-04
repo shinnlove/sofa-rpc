@@ -21,6 +21,8 @@ import com.alipay.sofa.rpc.config.ProviderConfig;
 import com.alipay.sofa.rpc.ext.Extension;
 
 /**
+ * Bolt 发布启动器，复用通用发布过程，将 Bolt 的协议扩展绑定到启动入口。
+ *
  * Provider bootstrap for bolt
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

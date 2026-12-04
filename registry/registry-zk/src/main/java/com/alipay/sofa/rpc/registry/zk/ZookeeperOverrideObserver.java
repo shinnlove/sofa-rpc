@@ -32,6 +32,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 处理 ZooKeeper 中的覆盖配置，根据监听关系把针对消费者的变更送回框架。
+ * 实现入口见{@link #updateConfigAll}、{@link #removeConfig}。
+ *
  * ZookeeperObserver for override node,subscribe ip level provider/consumer config.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -50,6 +53,8 @@ public class ZookeeperOverrideObserver {
     private ConcurrentMap<AbstractInterfaceConfig, List<ConfigListener>> configListenerMap = new ConcurrentHashMap<AbstractInterfaceConfig, List<ConfigListener>>();
 
     /**
+     * 将配置监听器与所关注的服务或键关联。
+     *
      * Add config listener.
      *
      * @param config   the config
@@ -62,6 +67,8 @@ public class ZookeeperOverrideObserver {
     }
 
     /**
+     * 委托 {@code configListenerMap.remove} 处理。
+     *
      * Remove config listener.
      *
      * @param config the config
@@ -178,6 +185,16 @@ public class ZookeeperOverrideObserver {
         }
     }
 
+    /**
+     * 将最新变化交给对应配置下登记的监听器。
+     *
+     * @param config 当前对象使用的配置
+     * @param overridePath 文本值
+     * @param data 待处理数据
+     * @param removeType 布尔值
+     * @param interfaceConfig 当前接口的配置对象
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     private void notifyListeners(AbstractInterfaceConfig config, String overridePath, ChildData data,
                                  boolean removeType, AbstractInterfaceConfig interfaceConfig)
         throws Exception {

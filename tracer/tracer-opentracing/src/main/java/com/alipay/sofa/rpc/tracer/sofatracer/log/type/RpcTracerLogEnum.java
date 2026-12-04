@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.tracer.sofatracer.log.type;
 
 /**
+ * 约定追踪记录的字段、标签或日志类别，使发送和报告阶段能够解读同一份数据。
+ *
  * RpcTracerLogEnum
  *
  * @author <a href=mailto:guanchao.ygc@antfin.com>GuanChao Yang</a>
@@ -48,20 +50,42 @@ public enum RpcTracerLogEnum {
      */
     private String rollingKey;
 
+    /**
+     * 构造时保存获取保留天数 getLogReverseDay 关键字和默认生成的日志名字 .log 结尾同时作为一个类型。
+     *
+     * @param logReverseKey 文本值
+     * @param defaultLogName 文本值
+     * @param rollingKey 文本值
+     */
     RpcTracerLogEnum(String logReverseKey, String defaultLogName, String rollingKey) {
         this.logReverseKey = logReverseKey;
         this.defaultLogName = defaultLogName;
         this.rollingKey = rollingKey;
     }
 
+    /**
+     * 返回获取保留天数 getLogReverseDay 关键字。
+     *
+     * @return 文本值
+     */
     public String getLogReverseKey() {
         return logReverseKey;
     }
 
+    /**
+     * 返回默认生成的日志名字 .log 结尾同时作为一个类型。
+     *
+     * @return 文本值
+     */
     public String getDefaultLogName() {
         return defaultLogName;
     }
 
+    /**
+     * 返回日志的滚动策略。
+     *
+     * @return 文本值
+     */
     public String getRollingKey() {
         return rollingKey;
     }

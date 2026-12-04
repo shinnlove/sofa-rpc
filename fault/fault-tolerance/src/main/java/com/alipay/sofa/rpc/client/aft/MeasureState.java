@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.client.aft;
 
 /**
+ * 承载容错窗口的观测对象与评估结果，使调节任务可以按状态选择降权、恢复或忽略。
+ *
  * 资源度量结果状态
  * 
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -34,8 +36,14 @@ public enum MeasureState {
 
     ;
 
+    /** 对外使用的名称。 */
     private final String name;
 
+    /**
+     * 构造时保存对外使用的名称。
+     *
+     * @param name 对外使用的名称
+     */
     MeasureState(String name) {
         this.name = name;
     }

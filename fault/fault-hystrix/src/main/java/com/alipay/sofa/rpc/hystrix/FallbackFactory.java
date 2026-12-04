@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.hystrix;
 
 /**
+ * 在 Hystrix 降级分支为当前服务、请求和异常构造备用结果。
+ *
  * Construct a instance by exception when the hystrix execute failed
  * @param <T>
  *

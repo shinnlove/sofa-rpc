@@ -23,6 +23,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 参与服务端受理、调度或拒绝请求的流程，区分接口执行和传输线程的职责。 具体处理见{@link #buildExecutor}。
  *
  * @author junyuan
  * @version UserVirtualThreadPool.java, v 0.1 2023年12月14日 14:17 junyuan Exp $
@@ -40,6 +41,12 @@ public class UserVirtualThreadPool extends UserThreadPool {
         this.threadPoolName = DEFAUT_POOL_NAME + "-" + POOL_NAME_COUNTER.getAndIncrement();
     }
 
+    /**
+     * 通过{@code ExtensionLoaderFactory.getExtensionLoader} 取得扩展加载器。
+     *
+     * @return 执行器
+     * @see com.alipay.sofa.rpc.server.UserThreadPool#buildExecutor
+     */
     @Override
     protected Executor buildExecutor() {
         return ExtensionLoaderFactory.getExtensionLoader(SofaExecutorFactory.class)

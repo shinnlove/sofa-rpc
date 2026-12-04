@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.core.exception;
 
 /**
+ * 为调用路径提供可分类的错误表示，调用方据类型或错误码决定传播和重试。
+ *
  * RPC 错误类型
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

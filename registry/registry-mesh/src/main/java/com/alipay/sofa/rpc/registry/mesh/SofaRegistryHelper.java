@@ -53,6 +53,9 @@ import static com.alipay.sofa.rpc.registry.mesh.SofaRegistryConstants.TIMEOUT;
 import static com.alipay.sofa.rpc.registry.mesh.SofaRegistryConstants.WEIGHT_KEY;
 
 /**
+ * 处理 SOFA 注册数据的编码、约定字段或订阅回调，向集群交付提供方视图。
+ * 具体处理见{@link #parseProviderInfo}、{@link #convertProviderToUrls}。
+ *
  * Created by zhanggeng on 2017/7/5.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">zhanggeng</a>
@@ -101,10 +104,13 @@ public class SofaRegistryHelper {
     }
 
     /**
+     * 相关处理见{@link #convertMap2Pair}、{@link #addCommonAttrs}。
+     *
      * Convert provider to url.
      *
      * @param providerConfig the ProviderConfig
      * @return the url list
+     * @param server {@code ServerConfig} 类型的 {@code server}
      */
     public static String convertProviderToUrls(ProviderConfig providerConfig, ServerConfig server) {
         StringBuilder sb = new StringBuilder(200);
@@ -213,6 +219,8 @@ public class SofaRegistryHelper {
     }
 
     /**
+     * 将参数名与取值转换成地址参数片段。
+     *
      * Gets key pairs.
      *
      * @param key   the key

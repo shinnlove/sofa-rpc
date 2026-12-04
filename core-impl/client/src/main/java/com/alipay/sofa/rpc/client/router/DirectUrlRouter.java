@@ -29,6 +29,9 @@ import com.alipay.sofa.rpc.filter.AutoActive;
 import java.util.List;
 
 /**
+ * 为配置了直连地址的引用提供候选节点，路由层仍向负载均衡输出 ProviderInfo。
+ * 实现入口见{@link #route}、{@link #needToLoad}。
+ *
  * 直连路由，优先级最高，直连的情况下，就不走注册中心了
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -69,6 +72,14 @@ public class DirectUrlRouter extends Router {
         return StringUtils.isNotEmpty(consumerBootstrap.getConsumerConfig().getDirectUrl());
     }
 
+    /**
+     * 从当前引用的 AddressHolder 取直连候选地址，并记录本次经过直连路由。
+     *
+     * @param request 待处理的请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 列表
+     * @see com.alipay.sofa.rpc.client.Router#route
+     */
     @Override
     public List<ProviderInfo> route(SofaRequest request, List<ProviderInfo> providerInfos) {
         AddressHolder addressHolder = consumerBootstrap.getCluster().getAddressHolder();

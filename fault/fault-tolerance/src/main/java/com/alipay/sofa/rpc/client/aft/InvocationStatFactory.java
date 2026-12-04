@@ -26,6 +26,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 按服务和提供方维度组织调用统计，为窗口内的异常率计算提供输入。
+ * 具体处理见{@link #updateInvocationStats}、{@link #removeListener}。
+ *
  * 调控入口类
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -85,6 +88,8 @@ public class InvocationStatFactory {
     }
 
     /**
+     * 在观测对象退出时移除相应的调用统计。
+     *
      * Remove dimension stat by dimension
      *
      * @param statDimension InvocationStatDimension
@@ -99,6 +104,8 @@ public class InvocationStatFactory {
     }
 
     /**
+     * 在观测对象退出时移除相应的调用统计。
+     *
      * Remove dimension stat by stat
      *
      * @param stat InvocationStat
@@ -108,6 +115,8 @@ public class InvocationStatFactory {
     }
 
     /**
+     * 在观测对象退出时移除相应的调用统计。
+     *
      * Remove dimension stat by consumerConfig and providerInfo
      *
      * @param consumerConfig ConsumerConfig
@@ -129,6 +138,8 @@ public class InvocationStatFactory {
     }
 
     /**
+     * 按组件生命周期调用 {@code ALL_STATS.clear}、{@code LISTENERS.clear}。
+     *
      * Destroy 
      */
     public static void destroy() {
@@ -149,6 +160,8 @@ public class InvocationStatFactory {
         public void onAddInvocationStat(InvocationStat invocationStat);
 
         /**
+         * 在观测对象退出时移除相应的调用统计。
+         *
          * do something when remove invocation stat
          *
          * @param invocationStat InvocationStat
@@ -157,6 +170,8 @@ public class InvocationStatFactory {
     }
 
     /**
+     * 维护当前组件的监听关系，供对应变化发生时通知。
+     *
      * Add InvocationStatListener implement
      *
      * @param listener InvocationStatListener
@@ -166,6 +181,8 @@ public class InvocationStatFactory {
     }
 
     /**
+     * 维护当前组件的监听关系，供对应变化发生时通知。
+     *
      * Remove InvocationStatListener implement
      *
      * @param listener InvocationStatListener

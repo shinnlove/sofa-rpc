@@ -24,6 +24,9 @@ import io.netty.handler.codec.http2.Http2Settings;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 安装或配置 HTTP/2 pipeline，处理建连、升级或协议配置阶段。
+ * 具体处理见{@link #awaitSettings}、{@link #channelRead0}。
+ *
  * Reads the first {@link Http2Settings} object and notifies a {@link ChannelPromise}
  * 
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

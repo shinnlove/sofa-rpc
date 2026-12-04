@@ -28,6 +28,8 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 封装框架后台服务的周期调度与停止。 实现入口见{@link #start}、{@link #reset}。
+ *
  * ScheduledService can restart.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -85,16 +87,23 @@ public class ScheduledService {
     private final int                         mode;
 
     /**
+     * 等待本次异步操作结果的凭据。
+     *
      * The Future.
      */
     private volatile ScheduledFuture          future;
 
     /**
+     * 组件是否已经启动。
+     *
      * The Started.
      */
     private volatile boolean                  started;
 
     /**
+     * 将 {@code threadName}、{@code runnable}、{@code initialDelay} 保存在本实例中，
+     * 供后续操作复用。
+     *
      * Instantiates a new Scheduled service.
      *
      * @param threadName   the thread name

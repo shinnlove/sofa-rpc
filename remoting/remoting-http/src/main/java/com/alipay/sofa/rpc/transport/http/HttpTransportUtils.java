@@ -25,6 +25,8 @@ import com.alipay.sofa.rpc.core.exception.SofaRpcException;
 import com.alipay.sofa.rpc.log.LogCodes;
 
 /**
+ * 为 HTTP 传输提供请求上下文、端点处理或 TLS 配置。
+ *
  * Constants of HTTP protocol
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

@@ -27,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 维护 Dubbo 适配模块复用的单例配置资源。
+ *
  * Save singleton object of dubbo
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -58,6 +60,8 @@ public class DubboSingleton {
     final static ConcurrentMap<RegistryConfig, org.apache.dubbo.config.RegistryConfig> REGISTRY_MAP = new ConcurrentHashMap<>();
 
     /**
+     * 释放当前管理范围内共享的组件资源。
+     *
      * Destroy all dubbo resources
      */
     public static void destroyAll() {

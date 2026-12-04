@@ -21,6 +21,8 @@ import java.math.MathContext;
 import java.math.RoundingMode;
 
 /**
+ * 为容错窗口的比率和权重计算提供数值运算。
+ *
  * 计算类
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>

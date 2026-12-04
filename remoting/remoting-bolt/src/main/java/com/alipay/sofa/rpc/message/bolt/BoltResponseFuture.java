@@ -24,6 +24,9 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 /**
+ * 将底层 Bolt 返回的异步凭据适配到 SOFARPC 的 ResponseFuture 约定。
+ * 实现入口见{@link #addListener}、{@link #addListeners}。
+ *
  * Future of bolt.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -52,21 +55,46 @@ public class BoltResponseFuture<V> extends AbstractResponseFuture<V> {
         }
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @param result {@code Object} 类型的 {@code result}
+     * @see com.alipay.sofa.rpc.message.AbstractResponseFuture#releaseIfNeed
+     */
     @Override
     protected void releaseIfNeed(Object result) {
 
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param list 列表
+     * @return {@code BoltResponseFuture} 类型的返回结果
+     * @see com.alipay.sofa.rpc.message.ResponseFuture#addListeners
+     */
     @Override
     public BoltResponseFuture addListeners(List<SofaResponseCallback> list) {
         throw new UnsupportedOperationException("Not supported, Please use callback function");
     }
 
+    /**
+     * 此实现未提供该操作，调用时抛出 UnsupportedOperationException。
+     *
+     * @param sofaResponseCallback {@code SofaResponseCallback} 类型的 {@code sofaResponseCallback}
+     * @return {@code BoltResponseFuture} 类型的返回结果
+     * @see com.alipay.sofa.rpc.message.ResponseFuture#addListener
+     */
     @Override
     public BoltResponseFuture addListener(SofaResponseCallback sofaResponseCallback) {
         throw new UnsupportedOperationException("Not supported, Please use callback function");
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @see com.alipay.sofa.rpc.message.AbstractResponseFuture#notifyListeners
+     */
     @Override
     public void notifyListeners() {
     }

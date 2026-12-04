@@ -23,6 +23,9 @@ import com.alipay.sofa.rpc.ext.Extensible;
 import com.alipay.sofa.rpc.invoke.Invoker;
 
 /**
+ * 参与服务端受理、调度或拒绝请求的流程，区分接口执行和传输线程的职责。
+ * 具体处理见{@link #unRegisterProcessor}、{@link #registerProcessor}。
+ *
  * Server SPI
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

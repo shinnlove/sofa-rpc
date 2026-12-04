@@ -31,6 +31,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 根据 RegistryConfig 的协议和实例标识取得注册中心实现，供多个发布或订阅共享。
+ *
  * Factory of Registry
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -49,6 +51,8 @@ public class RegistryFactory {
                                                                                     .getLogger(RegistryFactory.class);
 
     /**
+     * 先查询相同配置对应的 Registry，缺失时按协议加载扩展并传入 RegistryConfig 创建实例。
+     *
      * 得到注册中心对象
      *
      * @param registryConfig RegistryConfig类

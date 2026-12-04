@@ -29,6 +29,8 @@ import java.util.List;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 把 ProviderInfo 对应到可用客户端传输，管理地址变化带来的连接调整。
+ *
  * ConnectionHolder SPI
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

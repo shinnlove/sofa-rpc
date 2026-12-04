@@ -22,6 +22,8 @@ import com.alipay.sofa.rpc.common.utils.ClassUtils;
 import com.alipay.sofa.rpc.core.exception.SofaRpcRuntimeException;
 
 /**
+ * 封装框架日志的编码、取得或输出，供业务路径记录带应用信息的诊断事件。
+ *
  * Factory of logger.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -33,6 +35,12 @@ public class LoggerFactory {
      */
     private static String implClass = RpcConfigs.getStringValue(RpcOptions.LOGGER_IMPL);
 
+    /**
+     * 按指定名称或类型取得组件使用的日志记录器。
+     *
+     * @param name 对外使用的名称
+     * @return {@code Logger} 类型的返回结果
+     */
     public static Logger getLogger(String name) {
         try {
             Object logInstance = ClassUtils.forName(implClass, Logger.class.getClassLoader())
@@ -51,6 +59,12 @@ public class LoggerFactory {
         }
     }
 
+    /**
+     * 按指定名称或类型取得组件使用的日志记录器。
+     *
+     * @param clazz 消息类型或其表示
+     * @return {@code Logger} 类型的返回结果
+     */
     public static Logger getLogger(Class clazz) {
         try {
             Object logInstance = ClassUtils.forName(implClass, Logger.class.getClassLoader())

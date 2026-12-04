@@ -31,6 +31,9 @@ import com.alipay.sofa.rpc.ext.Extension;
 
 import java.util.List;
 
+/**
+ * 根据消费者配置和服务端地址信息选择实际生效的均衡策略。
+ */
 @Extension("auto")
 public class AutoLoadBalancer extends AbstractLoadBalancer {
 
@@ -50,6 +53,14 @@ public class AutoLoadBalancer extends AbstractLoadBalancer {
         super(consumerBootstrap);
     }
 
+    /**
+     * 检查地址上提供的均衡策略提示；可用时委托指定均衡器，缺少提示时转入默认选择。
+     *
+     * @param request 待处理的请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 本次选中的提供方信息
+     * @see com.alipay.sofa.rpc.client.AbstractLoadBalancer#doSelect
+     */
     @Override
     protected ProviderInfo doSelect(SofaRequest request, List<ProviderInfo> providerInfos) {
 

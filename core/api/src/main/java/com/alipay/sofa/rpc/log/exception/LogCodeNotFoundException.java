@@ -17,12 +17,19 @@
 package com.alipay.sofa.rpc.log.exception;
 
 /**
+ * 表示框架查找日志码或格式化消息失败。
+ *
  * 当传入的日志码无法找到的时候抛出的异常
  *
  * @author <a href=mailto:hongwei.yhw@antfin.com>hongwei.yhw</a>
  */
 public class LogCodeNotFoundException extends RuntimeException {
 
+    /**
+     * 用传入的错误说明构造异常，供上层识别失败阶段。
+     *
+     * @param code 文本值
+     */
     public LogCodeNotFoundException(String code) {
         super("LogCode: " + code);
     }

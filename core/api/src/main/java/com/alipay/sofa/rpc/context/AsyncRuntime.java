@@ -32,6 +32,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.function.BiConsumer;
 
 /**
+ * 组织异步调用中的运行状态，使后续响应可以取得相应上下文。
+ *
  * 异步执行运行时
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

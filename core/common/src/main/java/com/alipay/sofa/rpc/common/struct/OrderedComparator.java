@@ -22,6 +22,8 @@ import java.io.Serializable;
 import java.util.Comparator;
 
 /**
+ * 按框架的顺序约定对候选组件排序。
+ *
  * Default comparator of sortable.
  *
  * @param <T> the type parameter
@@ -43,6 +45,8 @@ public class OrderedComparator<T extends Sortable> implements Comparator<T>, Ser
     }
 
     /**
+     * 构造时保存顺序（true:从小到大）还是倒序（false:从大到小）。
+     *
      * Instantiates a new Ordered comparator.
      *
      * @param smallToLarge the small to large

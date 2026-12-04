@@ -25,6 +25,8 @@ import com.alipay.sofa.rpc.log.Logger;
 import com.alipay.sofa.rpc.log.LoggerFactory;
 
 /**
+ * 在实例满足降级条件时记录诊断日志。
+ *
  * 日志打印降级策略 对异常ip进行异常信息的日志打印
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>

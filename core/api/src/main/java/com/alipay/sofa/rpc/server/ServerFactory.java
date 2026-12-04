@@ -37,6 +37,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 按服务端协议取得 Server 实现，作为 ServerConfig 与实际监听器之间的构造入口。
+ * 实现入口见{@link #resolveServerConfig}、{@link #destroyAll}。
+ *
  * Factory of server
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -150,6 +153,11 @@ public final class ServerFactory {
         SERVER_MAP.clear();
     }
 
+    /**
+     * 通过{@code SERVER_MAP.remove} 移除相应条目。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     */
     public static void destroyServer(ServerConfig serverConfig) {
         try {
             Server server = serverConfig.getServer();

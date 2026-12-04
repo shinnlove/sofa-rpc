@@ -23,6 +23,8 @@ import com.alipay.sofa.rpc.ext.ExtensionLoaderFactory;
 import com.alipay.sofa.rpc.log.LogCodes;
 
 /**
+ * 按消费者配置装配连接持有器，将地址变化转化为传输连接变化。
+ *
  * Factory of ConnectionHolder
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

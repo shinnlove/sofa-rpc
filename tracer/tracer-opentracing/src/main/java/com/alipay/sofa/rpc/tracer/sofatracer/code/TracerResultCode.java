@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.tracer.sofatracer.code;
 
 /**
+ * 在 RPC 追踪实现中组织调用轨迹的状态、上报与输出。
+ *
  * TracerResultCode
  *
  * @author <a href=mailto:guanchao.ygc@antfin.com>GuanChao Yang</a>

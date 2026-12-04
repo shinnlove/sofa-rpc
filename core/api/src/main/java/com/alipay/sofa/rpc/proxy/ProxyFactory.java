@@ -23,6 +23,8 @@ import com.alipay.sofa.rpc.invoke.Invoker;
 import com.alipay.sofa.rpc.log.LogCodes;
 
 /**
+ * 根据代理别名获取实现并生成接口代理，之后业务调用可沿 Invoker 链进入集群。
+ *
  * Factory of Proxy SPI
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -30,6 +32,8 @@ import com.alipay.sofa.rpc.log.LogCodes;
 public final class ProxyFactory {
 
     /**
+     * 按别名获取接口代理实现，把当前业务接口和它的调用器一起传给代理工厂。
+     *
      * 构建代理类实例
      *
      * @param proxyType    代理类型

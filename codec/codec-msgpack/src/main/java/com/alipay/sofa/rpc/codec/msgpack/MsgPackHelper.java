@@ -26,6 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 封装所用编解码库的类型处理与转换操作，供本模块的序列化器调用。
+ * 具体处理见{@link #loadClassToCache}、{@link #buildMethodKey}。
  * @author leizhiyuan
  */
 public class MsgPackHelper {
@@ -64,6 +66,15 @@ public class MsgPackHelper {
         return getCachedClass(service, methodName, key, responseClassCache);
     }
 
+    /**
+     * 将处理交给{@link #loadClassToCache}。
+     *
+     * @param service 当前服务标识或服务对象
+     * @param methodName 业务方法名
+     * @param key 当前操作所用的键或值
+     * @param classCache {@code ConcurrentMap} 类型的 {@code classCache}
+     * @return 类型信息
+     */
     private Class getCachedClass(String service, String methodName, String key,
                                  ConcurrentMap<String, Class> classCache) {
         Class reqClass = classCache.get(key);
@@ -88,6 +99,9 @@ public class MsgPackHelper {
     }
 
     /**
+     * 通过{@code requestClassCache.put} 写入键值映射，
+     * 通过{@code responseClassCache.put} 写入键值映射。
+     *
      * load method paramters and return types to cache, will not pass through to next
      *
      * @param key        key

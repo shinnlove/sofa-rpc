@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.event;
 
 /**
+ * 在对应的服务端处理阶段传递事件数据，供追踪和运行状态订阅者读取。
+ *
  * ServerEndHandleEvent
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

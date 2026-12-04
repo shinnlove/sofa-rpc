@@ -46,6 +46,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 将注册与订阅落到本地文件，在单机环境中提供可交换的服务地址记录。
+ * 实现入口见{@link #notifyConsumer}、{@link #register}。
+ *
  * Local registry
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -107,6 +110,11 @@ public class LocalRegistry extends Registry {
         super(registryConfig);
     }
 
+    /**
+     * 相关处理见{@link #doLoadCache}、{@link #doWriteFile}。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public void init() {
 
@@ -153,6 +161,9 @@ public class LocalRegistry extends Registry {
 
     }
 
+    /**
+     * 将处理交给{@link #notifyConsumer}。
+     */
     protected void doLoadCache() {
         // 加载到内存
         Map<String, ProviderGroup> tempCache = LocalRegistryHelper.loadBackupFileToCache(regFile);
@@ -181,6 +192,12 @@ public class LocalRegistry extends Registry {
         return false;
     }
 
+    /**
+     * 按当前注册实现登记提供方，使订阅同一服务的消费者能够取得地址。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#register
+     */
     @Override
     public void register(ProviderConfig config) {
         String appName = config.getAppName();
@@ -244,6 +261,12 @@ public class LocalRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unRegister
+     */
     @Override
     public void unRegister(ProviderConfig config) {
         String appName = config.getAppName();
@@ -298,6 +321,12 @@ public class LocalRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnRegister
+     */
     @Override
     public void batchUnRegister(List<ProviderConfig> configs) {
         for (ProviderConfig config : configs) {
@@ -310,6 +339,13 @@ public class LocalRegistry extends Registry {
         }
     }
 
+    /**
+     * 为消费者建立订阅，接收当前提供方或后续地址变化。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe(ConsumerConfig config) {
         String key = LocalRegistryHelper.buildListDataId(config, config.getProtocol());
@@ -334,6 +370,12 @@ public class LocalRegistry extends Registry {
         return Collections.singletonList(group);
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unSubscribe
+     */
     @Override
     public void unSubscribe(ConsumerConfig config) {
         String key = LocalRegistryHelper.buildListDataId(config, config.getProtocol());
@@ -347,6 +389,12 @@ public class LocalRegistry extends Registry {
         }
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnSubscribe
+     */
     @Override
     public void batchUnSubscribe(List<ConsumerConfig> configs) {
         // 不支持批量反注册，那就一个个来吧
@@ -360,6 +408,11 @@ public class LocalRegistry extends Registry {
         }
     }
 
+    /**
+     * 按组件生命周期调用 {@code scheduledExecutorService.shutdown}。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         // 销毁前备份一下
@@ -377,6 +430,8 @@ public class LocalRegistry extends Registry {
     }
 
     /**
+     * 将处理交给{@link #notifyConsumerListeners}。
+     *
      * Notify consumer.
      *
      * @param newCache the new cache
@@ -413,6 +468,12 @@ public class LocalRegistry extends Registry {
         }
     }
 
+    /**
+     * 将最新变化交给对应配置下登记的监听器。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param providerGroup 同一分组的提供方集合
+     */
     private void notifyConsumerListeners(String serviceName, ProviderGroup providerGroup) {
         List<ConsumerConfig> consumerConfigs = notifyListeners.get(serviceName);
         if (consumerConfigs != null) {

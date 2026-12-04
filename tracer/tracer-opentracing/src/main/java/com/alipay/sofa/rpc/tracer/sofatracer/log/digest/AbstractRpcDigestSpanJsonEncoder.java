@@ -26,12 +26,21 @@ import com.alipay.sofa.rpc.tracer.sofatracer.log.tags.RpcSpanTags;
 import java.util.Map;
 
 /**
+ * 从客户端或服务端的追踪记录提取字段，按跟踪日志格式编码。
+ * 具体处理见{@link #appendSlot}、{@link #baggageSerialized}。
+ *
  * Encode RpcClientDigestSpan to json string
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  */
 public abstract class AbstractRpcDigestSpanJsonEncoder implements SpanEncoder<SofaTracerSpan> {
 
+    /**
+     * 将处理交给{@link #baggageSerialized}。
+     *
+     * @param jsb {@code JsonStringBuilder} 类型的 {@code jsb}
+     * @param span {@code SofaTracerSpan} 类型的 {@code span}
+     */
     public void appendSlot(JsonStringBuilder jsb, SofaTracerSpan span) {
         SofaTracerSpanContext spanContext = span.getSofaTracerSpanContext();
         //traceId
@@ -62,6 +71,12 @@ public abstract class AbstractRpcDigestSpanJsonEncoder implements SpanEncoder<So
         jsb.append(RpcSpanTags.BAGGAGE, baggageSerialized(spanContext));
     }
 
+    /**
+     * 委托 {@code spanContext.getBizSerializedBaggage} 处理并返回其结果。
+     *
+     * @param spanContext {@code SofaTracerSpanContext} 类型的 {@code spanContext}
+     * @return 文本值
+     */
     protected String baggageSerialized(SofaTracerSpanContext spanContext) {
         //业务 baggage
         return spanContext.getBizSerializedBaggage();

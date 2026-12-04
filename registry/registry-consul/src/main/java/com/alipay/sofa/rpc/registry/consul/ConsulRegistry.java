@@ -56,6 +56,9 @@ import static com.alipay.sofa.rpc.registry.utils.RegistryUtils.buildUniqueName;
 import static com.alipay.sofa.rpc.registry.utils.RegistryUtils.getServerHost;
 
 /**
+ * 向 Consul 发布实例并订阅服务健康列表，转换成消费者认识的提供方分组。
+ * 实现入口见{@link #register}、{@link #buildCheck}。
+ *
  * <p>
  * Consul Registry. Features:
  *
@@ -99,6 +102,7 @@ public class ConsulRegistry extends Registry {
      */
     private final static Logger LOGGER = LoggerFactory.getLogger(ConsulRegistry.class);
 
+    /** 配置或调用附带的键值参数。 */
     private final ConsulRegistryProperties properties;
 
     private Map<String, ScheduledFuture> heartbeatFutures = new ConcurrentHashMap<>();
@@ -109,11 +113,21 @@ public class ConsulRegistry extends Registry {
 
     private ScheduledExecutorService heartbeatExecutor;
 
+    /**
+     * 构造时以 {@code new ConsulRegistryProperties(registryConfig.getParameters())} 初始化 {@code properties}。
+     *
+     * @param registryConfig 注册中心协议、地址和连接配置
+     */
     protected ConsulRegistry(RegistryConfig registryConfig) {
         super(registryConfig);
         this.properties = new ConsulRegistryProperties(registryConfig.getParameters());
     }
 
+    /**
+     * 准备注册中心客户端及其订阅资源，供随后发布或获取服务地址。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public void init() {
         if (consulClient != null) {
@@ -130,6 +144,11 @@ public class ConsulRegistry extends Registry {
         heartbeatExecutor = Executors.newScheduledThreadPool(coreSize);
     }
 
+    /**
+     * 按组件生命周期调用 {@code heartbeatExecutor.shutdown}。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         if (heartbeatExecutor != null) {
@@ -138,6 +157,12 @@ public class ConsulRegistry extends Registry {
         healthServiceInformers.values().forEach(HealthServiceInformer::shutdown);
     }
 
+    /**
+     * 释放此注册实现持有的连接、订阅或后台资源。
+     *
+     * @param hook {@code DestroyHook} 类型的 {@code hook}
+     * @see com.alipay.sofa.rpc.registry.Registry#destroy
+     */
     @Override
     public void destroy(DestroyHook hook) {
         hook.preDestroy();
@@ -150,6 +175,12 @@ public class ConsulRegistry extends Registry {
         return true;
     }
 
+    /**
+     * 按当前注册实现登记提供方，使订阅同一服务的消费者能够取得地址。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#register
+     */
     @Override
     public void register(ProviderConfig config) {
         String appName = config.getAppName();
@@ -195,6 +226,12 @@ public class ConsulRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unRegister
+     */
     @Override
     public void unRegister(ProviderConfig config) {
         String appName = config.getAppName();
@@ -229,11 +266,24 @@ public class ConsulRegistry extends Registry {
         }
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnRegister
+     */
     @Override
     public void batchUnRegister(List<ProviderConfig> configs) {
         configs.forEach(this::unRegister);
     }
 
+    /**
+     * 为消费者建立订阅，接收当前提供方或后续地址变化。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe(ConsumerConfig config) {
         String appName = config.getAppName();
@@ -263,6 +313,12 @@ public class ConsulRegistry extends Registry {
         }
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unSubscribe
+     */
     @Override
     public void unSubscribe(ConsumerConfig config) {
         String appName = config.getAppName();
@@ -288,11 +344,24 @@ public class ConsulRegistry extends Registry {
         }
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnSubscribe
+     */
     @Override
     public void batchUnSubscribe(List<ConsumerConfig> configs) {
         configs.forEach(this::unSubscribe);
     }
 
+    /**
+     * 通过{@code healthServiceInformers.computeIfAbsent} 按键延迟创建缺失的映射，
+     * 通过{@code healthServiceInformer.addListener} 登记后续通知的监听器。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     */
     private List<ProviderInfo> lookupHealthService(ConsumerConfig config) {
         String uniqueName = buildUniqueName(config, config.getProtocol());
         String serviceName = buildServiceName(config);
@@ -307,6 +376,11 @@ public class ConsulRegistry extends Registry {
         return healthServiceInformer.currentProviders();
     }
 
+    /**
+     * 通过{@code heartbeatFutures.remove} 移除相应条目。
+     *
+     * @param id 当前对象或协议请求的标识
+     */
     private void deregisterConsulService(String id) {
         consulClient.agentServiceDeregister(id, properties.getToken());
         ScheduledFuture future = heartbeatFutures.remove(id);
@@ -315,6 +389,11 @@ public class ConsulRegistry extends Registry {
         }
     }
 
+    /**
+     * 将处理交给{@link #checkPass}。
+     *
+     * @param service 当前服务标识或服务对象
+     */
     private void registerConsulService(NewService service) {
         consulClient.agentServiceRegister(service, properties.getToken());
         if (service.getCheck().getTtl() != null) {
@@ -340,6 +419,12 @@ public class ConsulRegistry extends Registry {
         }
     }
 
+    /**
+     * 将处理交给{@link #buildCheck}。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     */
     private List<NewService> buildNewServices(ProviderConfig<?> config) {
         List<ServerConfig> servers = config.getServer();
         if (CommonUtils.isEmpty(servers)) {
@@ -366,6 +451,13 @@ public class ConsulRegistry extends Registry {
         }).collect(Collectors.toList());
     }
 
+    /**
+     * 构造 Consul 使用的服务健康检查参数，发布时与实例信息一并提交。
+     *
+     * @param serverHost 服务端主机名或地址
+     * @param serverPort 整型值
+     * @return {@code NewService.Check} 类型的返回结果
+     */
     private NewService.Check buildCheck(String serverHost, int serverPort) {
         NewService.Check check = new NewService.Check();
         ConsulRegistryProperties.HealthCheckType healthCheckType = properties.getHealthCheckType();

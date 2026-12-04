@@ -25,6 +25,9 @@ import com.alipay.sofa.rpc.log.LogCodes;
 import java.util.List;
 
 /**
+ * 封装负载均衡的共同入口，将实际选择算法交给具体策略。
+ * 实现入口见{@link #select}、{@link #noAvailableProviderException}。
+ *
  * Abstract load balancer.
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -40,6 +43,15 @@ public abstract class AbstractLoadBalancer extends LoadBalancer {
         super(consumerBootstrap);
     }
 
+    /**
+     * 相关处理见{@link #noAvailableProviderException}、{@link #doSelect}。
+     *
+     * @param request 待处理的请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 本次选中的提供方信息
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.client.LoadBalancer#select
+     */
     @Override
     public ProviderInfo select(SofaRequest request, List<ProviderInfo> providerInfos) throws SofaRpcException {
         if (providerInfos.size() == 0) {
@@ -72,6 +84,8 @@ public abstract class AbstractLoadBalancer extends LoadBalancer {
     protected abstract ProviderInfo doSelect(SofaRequest invocation, List<ProviderInfo> providerInfos);
 
     /**
+     * 返回负载均衡使用的节点权重。
+     *
      * Gets weight.
      *
      * @param providerInfo the provider

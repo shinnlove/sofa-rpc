@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.hystrix;
 import com.alipay.sofa.rpc.core.response.SofaResponse;
 
 /**
+ * 连接 Hystrix 的命令配置、失败现场或异步结果与 SOFARPC 调用链。 具体处理见{@link #invoke}。
+ *
  * Basic interface for {@link SofaHystrixCommand} and {@link SofaAsyncHystrixCommand}
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>

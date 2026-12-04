@@ -36,6 +36,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 在 Nacos 的实例模型与 RPC 消费者地址通知之间做转换。
+ * 具体处理见{@link #convertProviderToInstances}、{@link #convertInstancesToProviders}。
+ *
  * The type Nacos registry helper.
  * @author <a href=mailto:jervyshi@gmail.com>JervyShi</a>
  */
@@ -44,6 +47,8 @@ class NacosRegistryHelper {
     static final String DEFAULT_CLUSTER = "default-cluster";
 
     /**
+     * 按照本协议或注册实现的命名规则生成服务名称。
+     *
      * build service name for config， format: interface[:uniqueId]:protocol
      * 1. here we didn't use protocol like other registry with symbol '@' but ':'
      * because the limit of Nacos Service Name can only have these characters: '0-9a-zA-Z.:_-',
@@ -65,6 +70,8 @@ class NacosRegistryHelper {
     }
 
     /**
+     * 将处理交给{@link #buildServiceName}。
+     *
      * Convert provider to instances list.
      *
      * @param providerConfig the provider config 
@@ -109,6 +116,8 @@ class NacosRegistryHelper {
     }
 
     /**
+     * 将处理交给{@link #convertInstanceToUrl}。
+     *
      * Convert instances to providers list.
      *
      * @param allInstances the all instances 
@@ -135,6 +144,12 @@ class NacosRegistryHelper {
         return providerInfos;
     }
 
+    /**
+     * 将注册中心返回的实例表示转换为消费者可以解析的服务 URL。
+     *
+     * @param instance {@code Instance} 类型的 {@code instance}
+     * @return 文本值
+     */
     private static String convertInstanceToUrl(Instance instance) {
         Map<String, String> metaData = instance.getMetadata();
         if (metaData == null) {

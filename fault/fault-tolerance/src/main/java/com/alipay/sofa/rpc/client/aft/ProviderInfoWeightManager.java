@@ -20,6 +20,9 @@ import com.alipay.sofa.rpc.client.ProviderInfo;
 import com.alipay.sofa.rpc.client.ProviderStatus;
 
 /**
+ * 集中维护容错调节使用的权重及其恢复操作，供降权和恢复策略共享。
+ * 实现入口见{@link #recoverWeight}、{@link #degradeWeight}。
+ *
  * Weight manager of provider info.
  * 
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -27,6 +30,8 @@ import com.alipay.sofa.rpc.client.ProviderStatus;
 public class ProviderInfoWeightManager {
 
     /**
+     * 向 {@code providerInfo} 写入当前对象的运行或处理状态、负载均衡使用的节点权重。
+     *
      * Recover weight of provider info
      *
      * @param providerInfo ProviderInfo
@@ -40,6 +45,8 @@ public class ProviderInfoWeightManager {
     }
 
     /**
+     * 向 {@code providerInfo} 写入当前对象的运行或处理状态、负载均衡使用的节点权重。
+     *
      * Degrade weight of provider info
      *
      * @param providerInfo ProviderInfo
@@ -53,6 +60,8 @@ public class ProviderInfoWeightManager {
     }
 
     /**
+     * 向 {@code providerInfo} 写入当前对象的运行或处理状态、负载均衡使用的节点权重。
+     *
      * Recover weight of provider info, and set default status
      *
      * @param providerInfo ProviderInfo
@@ -64,8 +73,10 @@ public class ProviderInfoWeightManager {
     }
 
     /**
+     * 返回负载均衡使用的节点权重。
      *
      * @return weight
+     * @param providerInfo 候选或已经选中的提供方实例
      */
     public static int getWeight(ProviderInfo providerInfo) {
         return providerInfo == null ? -1 : providerInfo.getWeight();

@@ -25,16 +25,30 @@ import com.alipay.sofa.rpc.ext.Extension;
 import java.lang.reflect.Method;
 
 /**
+ * 将 Triple 协议接入消费者引用或提供方发布的启动抽象。
+ * 具体处理见{@link #refer}、{@link #buildClientProxyInvoker}。
+ *
  * Consumer bootstrap for tri
  *
  * @author <a href=mailto:yqluan@gmail.com>Yanqiang Oliver Luan (neokidd)</a>
  */
 @Extension("tri")
 public class TripleConsumerBootstrap<T> extends DefaultConsumerBootstrap<T> {
+    /**
+     * 将{@code consumerConfig} 传给父类，沿用父类的初始化流程。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     */
     public TripleConsumerBootstrap(ConsumerConfig<T> consumerConfig) {
         super(consumerConfig);
     }
 
+    /**
+     * 通过{@code sofaStub.invoke} 转交后续调用。
+     *
+     * @return 接口或声明类型对应的结果
+     * @see com.alipay.sofa.rpc.bootstrap.DefaultConsumerBootstrap#refer
+     */
     @Override
     public T refer() {
         Class enclosingClass = this.getConsumerConfig().getProxyClass().getEnclosingClass();
@@ -51,6 +65,13 @@ public class TripleConsumerBootstrap<T> extends DefaultConsumerBootstrap<T> {
         return super.refer();
     }
 
+    /**
+     * 创建本协议专用的代理调用器，供业务接口代理绑定。
+     *
+     * @param bootstrap 当前组件的启动器
+     * @return {@code ClientProxyInvoker} 类型的返回结果
+     * @see com.alipay.sofa.rpc.bootstrap.DefaultConsumerBootstrap#buildClientProxyInvoker
+     */
     @Override
     protected ClientProxyInvoker buildClientProxyInvoker(ConsumerBootstrap bootstrap) {
         return new TripleClientProxyInvoker(bootstrap);

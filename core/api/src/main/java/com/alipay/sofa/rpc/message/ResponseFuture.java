@@ -22,6 +22,9 @@ import java.util.List;
 import java.util.concurrent.Future;
 
 /**
+ * 向消费侧提供异步结果的等待与取得契约，具体实现将传输结果还原为调用结果。
+ * 具体处理见{@link #addListeners}、{@link #addListener}。
+ *
  * 响应Future，可以调用get方法进行获取响应，也可以注入监听器，有结果或者都会通知
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

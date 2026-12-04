@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.common;
 
 /**
+ * 集中保存追踪兼容层使用的上下文键。
+ *
  * TracerCompatibleConstants
  * <p>
  * 注意:这里面的常量万不可更改,涉及到各种兼容问题,如果更改后果很严重

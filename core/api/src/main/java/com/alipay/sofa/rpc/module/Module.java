@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.module;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 约定可选 RPC 模块的安装和退出过程。 实现入口见{@link #needLoad}、{@link #uninstall}。
+ *
  * 模块扩展，RPC上下文会自动加载，例如tracer，metric，都属于此类扩展。
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

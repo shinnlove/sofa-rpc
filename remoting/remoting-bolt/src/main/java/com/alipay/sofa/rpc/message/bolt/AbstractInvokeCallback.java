@@ -29,6 +29,8 @@ import com.alipay.sofa.rpc.core.request.SofaRequest;
 import com.alipay.sofa.rpc.core.response.SofaResponse;
 
 /**
+ * 把 Bolt 通知的成功或失败转换为 SOFARPC 异步调用所需的结果与上下文。
+ * 具体处理见{@link #pickupBaggage}、{@link #recordClientElapseTime}。
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
  * @since 5.4.0
  */
@@ -58,6 +60,15 @@ public abstract class AbstractInvokeCallback implements RejectionProcessableInvo
      */
     protected RejectedExecutionPolicy rejectedExecutionPolicy;
 
+    /**
+     * 构造时保存当前服务引用的消费者配置和候选或已经选中的提供方实例。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @param request 待处理的请求
+     * @param context {@code RpcInternalContext} 类型的 {@code context}
+     * @param classLoader 解析类型使用的类加载器
+     */
     protected AbstractInvokeCallback(ConsumerConfig consumerConfig, ProviderInfo providerInfo, SofaRequest request,
                                      RpcInternalContext context, ClassLoader classLoader) {
         this.consumerConfig = consumerConfig;
@@ -78,6 +89,9 @@ public abstract class AbstractInvokeCallback implements RejectionProcessableInvo
         this.rejectedExecutionPolicy = RejectedExecutionPolicy.valueOf(policy);
     }
 
+    /**
+     * 记录客户端调用阶段消耗的时间，供后续诊断或追踪读取。
+     */
     protected void recordClientElapseTime() {
         if (context != null) {
             Long startTime = (Long) context.removeAttachment(RpcConstants.INTERNAL_KEY_CLIENT_SEND_TIME);
@@ -87,6 +101,11 @@ public abstract class AbstractInvokeCallback implements RejectionProcessableInvo
         }
     }
 
+    /**
+     * 从调用上下文提取随请求传播的数据。
+     *
+     * @param response 本次调用的响应
+     */
     protected void pickupBaggage(SofaResponse response) {
         if (RpcInvokeContext.isBaggageEnable()) {
             RpcInvokeContext old = null;
@@ -111,7 +130,9 @@ public abstract class AbstractInvokeCallback implements RejectionProcessableInvo
     }
 
     /**
+     * 返回回调执行器拒收任务时的处理约定。
      * @see RejectionProcessableInvokeCallback#rejectedExecutionPolicy() 
+     * @return {@code RejectedExecutionPolicy} 类型的返回结果
      */
     @Override
     public RejectedExecutionPolicy rejectedExecutionPolicy() {

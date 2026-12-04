@@ -50,6 +50,9 @@ import com.alipay.sofa.rpc.transport.ByteArrayWrapperByteBuf;
 import static com.alipay.sofa.rpc.common.RpcConstants.INTERNAL_KEY_RPC_REQUEST_COMMAND;
 
 /**
+ * 连接 Bolt 的自定义序列化扩展与 SOFARPC 编解码器，分别处理请求或响应的头部及内容。
+ * 实现入口见{@link #recordDeserializeResponse}、{@link #recordSerializeRequest}。
+ *
  * Sofa RPC BOLT 协议的对象序列化/反序列化自定义类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -72,6 +75,14 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         mapSerializer = new SimpleMapSerializer();
     }
 
+    /**
+     * 将上层请求或响应的元信息编码进 Bolt 自定义头，后续可在解析正文前读取。
+     *
+     * @param <Response> 方法类型参数
+     * @param response 本次调用的响应
+     * @return 判断成立时返回 true
+     * @throws SerializationException 消息序列化失败
+     */
     @Override
     public <Response extends ResponseCommand> boolean serializeHeader(Response response)
         throws SerializationException {
@@ -101,6 +112,15 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         return false;
     }
 
+    /**
+     * 将上层请求或响应的元信息编码进 Bolt 自定义头，后续可在解析正文前读取。
+     *
+     * @param <Request> 方法类型参数
+     * @param request 待处理的请求
+     * @param invokeContext 随本次调用传递的本地参数及阶段信息
+     * @return 判断成立时返回 true
+     * @throws SerializationException 消息序列化失败
+     */
     @Override
     public <Request extends RequestCommand> boolean serializeHeader(Request request, InvokeContext invokeContext)
         throws SerializationException {
@@ -121,6 +141,12 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         return false;
     }
 
+    /**
+     * 通过{@code header.put} 写入键值映射。
+     *
+     * @param requestObject 当前消息承载的业务对象
+     * @param header 协议头部元数据
+     */
     protected void putRequestMetadataToHeader(Object requestObject, Map<String, String> header) {
         if (requestObject instanceof RequestBase) {
             RequestBase requestBase = (RequestBase) requestObject;
@@ -154,6 +180,14 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         return null;
     }
 
+    /**
+     * 解析头部字节，使分发或执行线程能读取相应元数据。
+     *
+     * @param <Request> 方法类型参数
+     * @param request 待处理的请求
+     * @return 判断成立时返回 true
+     * @throws DeserializationException 消息反序列化失败
+     */
     @Override
     public <Request extends RequestCommand> boolean deserializeHeader(Request request)
         throws DeserializationException {
@@ -177,6 +211,15 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         return false;
     }
 
+    /**
+     * 解析头部字节，使分发或执行线程能读取相应元数据。
+     *
+     * @param <Response> 方法类型参数
+     * @param response 本次调用的响应
+     * @param invokeContext 随本次调用传递的本地参数及阶段信息
+     * @return 判断成立时返回 true
+     * @throws DeserializationException 消息反序列化失败
+     */
     @Override
     public <Response extends ResponseCommand> boolean deserializeHeader(Response response, InvokeContext invokeContext)
         throws DeserializationException {
@@ -191,6 +234,15 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         return false;
     }
 
+    /**
+     * 把消息正文转为线上字节，供命令编码器写出。
+     *
+     * @param <Request> 方法类型参数
+     * @param request 待处理的请求
+     * @param invokeContext 随本次调用传递的本地参数及阶段信息
+     * @return 判断成立时返回 true
+     * @throws SerializationException 消息序列化失败
+     */
     @Override
     public <Request extends RequestCommand> boolean serializeContent(Request request, InvokeContext invokeContext)
         throws SerializationException {
@@ -254,6 +306,14 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         context.setAttachment(RpcConstants.INTERNAL_KEY_REQ_SERIALIZE_TIME, cost);
     }
 
+    /**
+     * 按消息方向及序列化编号恢复上层请求或响应，并将头部信息合回消息对象。
+     *
+     * @param <Request> 方法类型参数
+     * @param request 待处理的请求
+     * @return 判断成立时返回 true
+     * @throws DeserializationException 消息反序列化失败
+     */
     @Override
     public <Request extends RequestCommand> boolean deserializeContent(Request request)
         throws DeserializationException {
@@ -307,6 +367,12 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         return false;
     }
 
+    /**
+     * 提取消息头中的字段，供请求或响应处理阶段读取。
+     *
+     * @param headerMap 键值映射
+     * @param sofaRequest {@code Object} 类型的 {@code sofaRequest}
+     */
     @VisibleForTesting
     protected void parseRequestHeader(Map<String, String> headerMap, Object sofaRequest) {
         if (sofaRequest instanceof SofaRequest) {
@@ -326,6 +392,13 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         }
     }
 
+    /**
+     * 提取消息头中的字段，供请求或响应处理阶段读取。
+     *
+     * @param key 当前操作所用的键或值
+     * @param headerMap 键值映射
+     * @param sofaRequest RPC 请求
+     */
     private void parseRequestHeader(String key, Map<String, String> headerMap,
                                     SofaRequest sofaRequest) {
         Map<String, String> traceMap = new HashMap<String, String>();
@@ -338,6 +411,12 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         }
     }
 
+    /**
+     * 通过{@code props.put} 写入键值映射。
+     *
+     * @param headerMap 键值映射
+     * @param props 键值映射
+     */
     private void replaceWithHeaderMap(Map<String, String> headerMap, Map props) {
         if (headerMap == null || props == null) {
             return;
@@ -379,6 +458,14 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         context.setAttachment(RpcConstants.INTERNAL_KEY_REQ_DESERIALIZE_TIME, cost);
     }
 
+    /**
+     * 把消息正文转为线上字节，供命令编码器写出。
+     *
+     * @param <Response> 方法类型参数
+     * @param response 本次调用的响应
+     * @return 判断成立时返回 true
+     * @throws SerializationException 消息序列化失败
+     */
     @Override
     public <Response extends ResponseCommand> boolean serializeContent(Response response)
         throws SerializationException {
@@ -427,6 +514,15 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         context.setAttachment(RpcConstants.INTERNAL_KEY_RESP_SERIALIZE_TIME, cost);
     }
 
+    /**
+     * 按消息方向及序列化编号恢复上层请求或响应，并将头部信息合回消息对象。
+     *
+     * @param <Response> 方法类型参数
+     * @param response 本次调用的响应
+     * @param invokeContext 随本次调用传递的本地参数及阶段信息
+     * @return 判断成立时返回 true
+     * @throws DeserializationException 消息反序列化失败
+     */
     @Override
     public <Response extends ResponseCommand> boolean deserializeContent(Response response, InvokeContext invokeContext)
         throws DeserializationException {
@@ -471,6 +567,12 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         return false;
     }
 
+    /**
+     * 提取消息头中的字段，供请求或响应处理阶段读取。
+     *
+     * @param headerMap 键值映射
+     * @param sofaResponse RPC 响应
+     */
     @VisibleForTesting
     protected void parseResponseHeader(Map<String, String> headerMap, SofaResponse sofaResponse) {
         // 处理 tracer
@@ -484,6 +586,13 @@ public class SofaRpcSerialization extends DefaultCustomSerializer {
         }
     }
 
+    /**
+     * 通过{@code map.put} 写入键值映射。
+     *
+     * @param map 键值映射
+     * @param key 当前操作所用的键或值
+     * @param value 当前操作所用的键或值
+     */
     protected void putKV(Map<String, String> map, String key, String value) {
         if (map != null && key != null && value != null) {
             map.put(key, value);

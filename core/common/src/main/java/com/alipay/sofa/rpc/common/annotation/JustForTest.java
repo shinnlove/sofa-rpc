@@ -23,6 +23,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 通过注解向使用者说明 API 的使用范围、稳定性或并发访问约束。
+ *
  * <p>代表这个只是为了测试用例才开放的，</p>
  * <p>例如：<br>
  * 1.某个字段或者方法本来应该是private，结果是protected的；<br>

@@ -19,6 +19,9 @@ package com.alipay.sofa.rpc.protocol;
 import com.alipay.sofa.rpc.common.annotation.Unstable;
 
 /**
+ * 定义通信协议及其识别或编码边界，使传输层可以按协议选择对应处理。
+ * 具体处理见{@link #initialBytesToStrip}、{@link #lengthFieldOffset}。
+ *
  * ProtocolInfo
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -60,6 +63,8 @@ public abstract class ProtocolInfo {
     protected final boolean  lengthFixed;
 
     /**
+     * 构造时保存对外使用的名称和协议ID。
+     *
      * Instantiates a new Protocol info.
      *
      * @param name        the name

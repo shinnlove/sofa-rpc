@@ -23,6 +23,8 @@ import com.alipay.sofa.rpc.listener.ProviderInfoListener;
 import java.util.List;
 
 /**
+ * 封装消费者可见的地址分组和更新操作，使订阅线程和请求线程可以共享提供方视图。
+ *
  * 地址管理器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

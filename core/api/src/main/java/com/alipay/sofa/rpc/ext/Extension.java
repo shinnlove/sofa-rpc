@@ -23,6 +23,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * 给实现类声明别名和装载优先级，加载器以这些元数据核对扩展描述文件中的声明。
+ * 实现入口见{@link #override}、{@link #rejection}。
+ *
  * 扩展点
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

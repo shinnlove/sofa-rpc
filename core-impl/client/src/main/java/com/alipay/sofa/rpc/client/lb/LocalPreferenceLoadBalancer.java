@@ -28,6 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 优先在与客户端位置相符的实例中选址，按实现的回退规则处理候选不足。
+ *
  * 本机优先的随机算法
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -44,6 +46,14 @@ public class LocalPreferenceLoadBalancer extends RandomLoadBalancer {
         super(consumerBootstrap);
     }
 
+    /**
+     * 在传入的候选提供方中实施本策略的选址规则。
+     *
+     * @param invocation RPC 请求
+     * @param providerInfos 当前步骤使用的提供方列表
+     * @return 本次选中的提供方信息
+     * @see com.alipay.sofa.rpc.client.lb.RandomLoadBalancer#doSelect
+     */
     @Override
     public ProviderInfo doSelect(SofaRequest invocation, List<ProviderInfo> providerInfos) {
         String localhost = SystemInfo.getLocalHost();

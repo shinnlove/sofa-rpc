@@ -22,6 +22,7 @@ import com.alipay.sofa.rpc.ext.Extensible;
 import java.util.concurrent.Executor;
 
 /**
+ * 为框架任务创建执行器，具体实现决定线程与任务的调度方式。 具体处理见{@link #createExecutor}。
  *
  * @author junyuan
  * @version SofaExecutorFactory.java, v 0.1 2023年12月13日 20:02 junyuan Exp $
@@ -29,5 +30,12 @@ import java.util.concurrent.Executor;
 @Extensible
 public interface SofaExecutorFactory {
 
+    /**
+     * 根据当前服务或线程池配置构造任务执行器。
+     *
+     * @param namePrefix 文本值
+     * @param serverConfig 监听端点与执行器配置
+     * @return 执行器
+     */
     Executor createExecutor(String namePrefix, ServerConfig serverConfig);
 }

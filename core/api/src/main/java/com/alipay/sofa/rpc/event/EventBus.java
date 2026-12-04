@@ -31,6 +31,8 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
+ * 组织进程内的事件发布与订阅，将运行时通知与具体监听实现解耦。 具体处理见{@link #post}、{@link #register}。
+ *
  * Simply event bus for internal event transport.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

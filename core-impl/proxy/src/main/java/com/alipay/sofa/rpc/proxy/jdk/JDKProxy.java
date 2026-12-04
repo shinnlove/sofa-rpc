@@ -24,6 +24,8 @@ import com.alipay.sofa.rpc.proxy.Proxy;
 import java.lang.reflect.InvocationHandler;
 
 /**
+ * 通过 JDK 动态代理创建服务接口实例，将方法调用转入 JDKInvocationHandler。
+ *
  * Proxy implement base on jdk
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -31,6 +33,15 @@ import java.lang.reflect.InvocationHandler;
 @Extension("jdk")
 public class JDKProxy implements Proxy {
 
+    /**
+     * 为目标接口建立 JDK 动态代理，由调用处理器接受其方法调用。
+     *
+     * @param <T> 类型参数
+     * @param interfaceClass 对外暴露的接口类型
+     * @param proxyInvoker 承接后续调用的执行入口
+     * @return 接口或声明类型对应的结果
+     * @see com.alipay.sofa.rpc.proxy.Proxy#getProxy
+     */
     @Override
     public <T> T getProxy(Class<T> interfaceClass, Invoker proxyInvoker) {
         InvocationHandler handler = new JDKInvocationHandler(interfaceClass, proxyInvoker);
@@ -40,12 +51,21 @@ public class JDKProxy implements Proxy {
         return result;
     }
 
+    /**
+     * 从当前实现或代理中取得相应的调用器。
+     *
+     * @param proxyObject {@code Object} 类型的 {@code proxyObject}
+     * @return 承接调用的执行入口
+     * @see com.alipay.sofa.rpc.proxy.Proxy#getInvoker
+     */
     @Override
     public Invoker getInvoker(Object proxyObject) {
         return parseInvoker(proxyObject);
     }
 
     /**
+     * 从代理暴露的结构中还原其绑定的调用器。
+     *
      * Parse proxy invoker from proxy object
      *
      * @param proxyObject Proxy object

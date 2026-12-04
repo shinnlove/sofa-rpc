@@ -24,6 +24,8 @@ import com.alipay.sofa.rpc.core.response.SofaResponse;
 import com.alipay.sofa.rpc.ext.Extension;
 
 /**
+ * 一次选址只执行一次过滤器链，错误直接反馈给调用方。
+ *
  * 快速失败
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -40,6 +42,14 @@ public class FailFastCluster extends AbstractCluster {
         super(consumerBootstrap);
     }
 
+    /**
+     * 只选一次地址并执行一次过滤器链，遇到空响应或异常就结束此次调用。
+     *
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.client.AbstractCluster#doInvoke
+     */
     @Override
     public SofaResponse doInvoke(SofaRequest request) throws SofaRpcException {
         ProviderInfo providerInfo = select(request);

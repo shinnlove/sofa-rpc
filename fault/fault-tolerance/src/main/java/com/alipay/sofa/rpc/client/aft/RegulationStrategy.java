@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.client.aft;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 定义时间窗口容错的可替换策略，分别承担测量、决策和节点调节的不同步骤。 具体处理见{@link #removeFromDegradeList}。
+ *
  * 能力调控策略
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -27,6 +29,8 @@ import com.alipay.sofa.rpc.ext.Extensible;
 public interface RegulationStrategy {
 
     /**
+     * 判断当前窗口或节点是否满足实施本次容错调节的条件。
+     *
      * Is degrade effective
      *
      * @param measureResultDetail MeasureResultDetail
@@ -51,6 +55,8 @@ public interface RegulationStrategy {
     boolean isExistInTheDegradeList(MeasureResultDetail measureResultDetail);
 
     /**
+     * 移除已经恢复或退出的节点所对应的降级记录。
+     *
      * remove ip from degrade ip list
      *
      * @param measureResultDetail MeasureResultDetail

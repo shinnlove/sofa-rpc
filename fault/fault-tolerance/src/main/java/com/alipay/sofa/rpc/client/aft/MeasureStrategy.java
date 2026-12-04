@@ -19,6 +19,9 @@ package com.alipay.sofa.rpc.client.aft;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 定义时间窗口容错的可替换策略，分别承担测量、决策和节点调节的不同步骤。
+ * 具体处理见{@link #removeMeasureModel}、{@link #buildMeasureModel}。
+ *
  * Measure Strategy.
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -44,6 +47,8 @@ public interface MeasureStrategy {
     MeasureModel buildMeasureModel(InvocationStat invocationStat);
 
     /**
+     * 在观测目标退出时从调节器中撤下对应窗口模型。
+     *
      * Remove measure model by invocation statistics
      *
      * @param invocationStat invocation statistics

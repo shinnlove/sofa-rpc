@@ -55,6 +55,9 @@ import static io.netty.handler.codec.http.HttpVersion.HTTP_1_1;
 import static io.netty.util.internal.ObjectUtil.checkNotNull;
 
 /**
+ * 在 Netty 入站回调中处理相应版本的 HTTP 消息，交给服务端任务。
+ * 具体处理见{@link #channelRead0}、{@link #parseParamArg}。
+ *
  * Server channel handler for HTTP/1.1, support GET/POST/HEAD
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -68,12 +71,25 @@ public class Http1ServerChannelHandler extends SimpleChannelInboundHandler<FullH
      **/
     private static final Logger     LOGGER = LoggerFactory.getLogger(Http1ServerChannelHandler.class);
 
+    /** 处理入站请求的服务端组件。 */
     private final HttpServerHandler serverHandler;
 
+    /**
+     * 用处理入站请求的服务端组件初始化当前实例。
+     *
+     * @param serverHandler 处理入站请求的服务端组件
+     */
     public Http1ServerChannelHandler(HttpServerHandler serverHandler) {
         this.serverHandler = checkNotNull(serverHandler, "serverHandler");
     }
 
+    /**
+     * 相关处理见{@link #sendHttp1Response}、{@link #parseHeader}。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param req {@code FullHttpRequest} 类型的 {@code req}
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     public void channelRead0(ChannelHandlerContext ctx, FullHttpRequest req) throws Exception {
 
@@ -164,6 +180,13 @@ public class Http1ServerChannelHandler extends SimpleChannelInboundHandler<FullH
         }
     }
 
+    /**
+     * 从 HTTP 请求获得参数表示，为按接口方法声明还原调用参数做好准备。
+     *
+     * @param classTypes 参数类型数组
+     * @param params 文本值
+     * @return 按声明顺序排列的对象数组
+     */
     public Object[] parseParamArg(Class[] classTypes, String params) {
         String[] paramList = params.split("&");
         if (classTypes.length != paramList.length) {
@@ -202,6 +225,12 @@ public class Http1ServerChannelHandler extends SimpleChannelInboundHandler<FullH
         return resultList;
     }
 
+    /**
+     * 向 {@code sofaRequest} 写入序列化方式的标识、调用的目标应用。
+     *
+     * @param httpRequest {@code FullHttpRequest} 类型的 {@code httpRequest}
+     * @param sofaRequest RPC 请求
+     */
     private void parseHeader(FullHttpRequest httpRequest, SofaRequest sofaRequest) {
         HttpHeaders headers = httpRequest.headers();
 
@@ -223,6 +252,15 @@ public class Http1ServerChannelHandler extends SimpleChannelInboundHandler<FullH
         sofaRequest.setTargetAppName(headers.get(RemotingConstants.HEAD_TARGET_APP));
     }
 
+    /**
+     * 通过{@code f.addListener} 登记后续通知的监听器。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param status 当前对象的运行或处理状态
+     * @param resultStr 文本值
+     * @param isKeepAlive 布尔值
+     * @return 整型值
+     */
     protected int sendHttp1Response(ChannelHandlerContext ctx, HttpResponseStatus status, String resultStr,
                                     boolean isKeepAlive) {
         ByteBuf content = Unpooled.copiedBuffer(resultStr, RpcConstants.DEFAULT_CHARSET);
@@ -244,11 +282,23 @@ public class Http1ServerChannelHandler extends SimpleChannelInboundHandler<FullH
         return content.readableBytes();
     }
 
+    /**
+     * 把仍在缓冲区或写队列中的内容交给下游输出。 具体操作委托给 {@code ctx}。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @throws Exception 执行该操作时向调用方传播的异常
+     */
     @Override
     public void channelReadComplete(ChannelHandlerContext ctx) throws Exception {
         ctx.flush();
     }
 
+    /**
+     * 处理当前网络处理器收到的异常，按照通道状态决定后续操作。
+     *
+     * @param ctx 当前处理器的 Netty 通道上下文
+     * @param cause 导致操作失败的异常
+     */
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
         LOGGER.error(LogCodes.getLog(LogCodes.ERROR_CATCH_EXCEPTION), cause);

@@ -23,6 +23,10 @@ import static com.alipay.sofa.rpc.codec.snappy.SnappyRpcCompressor.COPY_1_BYTE_O
 import static com.alipay.sofa.rpc.codec.snappy.SnappyRpcCompressor.COPY_2_BYTE_OFFSET;
 import static com.alipay.sofa.rpc.codec.snappy.SnappyRpcCompressor.LITERAL;
 
+/**
+ * 把输入数据编码为 Snappy 压缩块，供 RPC 压缩器输出。
+ * 实现入口见{@link #compressFragment}、{@link #emitCopies}。
+ */
 final class SnappyCompressor {
     private static final boolean NATIVE_LITTLE_ENDIAN = ByteOrder.nativeOrder() == ByteOrder.LITTLE_ENDIAN;
 
@@ -42,6 +46,12 @@ final class SnappyCompressor {
     private static final int     MAX_HASH_TABLE_BITS  = 14;
     private static final int     MAX_HASH_TABLE_SIZE  = 1 << MAX_HASH_TABLE_BITS;
 
+    /**
+     * 根据输入长度估计输出缓冲区需要容纳的最大压缩结果。
+     *
+     * @param sourceLength 整型值
+     * @return 整型值
+     */
     public static int maxCompressedLength(int sourceLength) {
         // Compressed data can be defined as:
         //    compressed := item* literal*
@@ -66,6 +76,16 @@ final class SnappyCompressor {
         return 32 + sourceLength + sourceLength / 6;
     }
 
+    /**
+     * 将输入负载按当前算法压缩，返回或写入编码后的数据。
+     *
+     * @param uncompressed 字节数组
+     * @param uncompressedOffset 整型值
+     * @param uncompressedLength 整型值
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @return 整型值
+     */
     public static int compress(
                                final byte[] uncompressed,
                                final int uncompressedOffset,
@@ -97,6 +117,17 @@ final class SnappyCompressor {
         return compressedIndex - compressedOffset;
     }
 
+    /**
+     * 相关处理见{@link #log2Floor}、{@link #findCandidate}。
+     *
+     * @param input 字节数组
+     * @param inputOffset 整型值
+     * @param inputSize 整型值
+     * @param output 字节数组
+     * @param outputIndex 整型值
+     * @param table {@code short[]} 类型的 {@code table}
+     * @return 整型值
+     */
     private static int compressFragment(
                                         final byte[] input,
                                         final int inputOffset,
@@ -188,6 +219,18 @@ final class SnappyCompressor {
         return outputIndex;
     }
 
+    /**
+     * 相关处理见{@link #bytesBetweenHashLookups}、{@link #hashBytes}。
+     *
+     * @param input 字节数组
+     * @param ipIndex 整型值
+     * @param ipLimit 整型值
+     * @param inputOffset 整型值
+     * @param shift 整型值
+     * @param table {@code short[]} 类型的 {@code table}
+     * @param skip 整型值
+     * @return {@code int[]} 类型的返回结果
+     */
     private static int[] findCandidate(byte[] input, int ipIndex, int ipLimit, int inputOffset, int shift,
                                        short[] table, int skip) {
 
@@ -218,6 +261,20 @@ final class SnappyCompressor {
         return (skip >>> 5);
     }
 
+    /**
+     * 相关处理见{@link #findMatchLength}、{@link #emitCopy}。
+     *
+     * @param input 字节数组
+     * @param inputOffset 整型值
+     * @param inputSize 整型值
+     * @param ipIndex 整型值
+     * @param output 字节数组
+     * @param outputIndex 整型值
+     * @param table {@code short[]} 类型的 {@code table}
+     * @param shift 整型值
+     * @param candidateIndex 整型值
+     * @return {@code int[]} 类型的返回结果
+     */
     private static int[] emitCopies(
                                     byte[] input,
                                     final int inputOffset,
@@ -279,6 +336,17 @@ final class SnappyCompressor {
         return new int[] { ipIndex, outputIndex };
     }
 
+    /**
+     * 写出 literal 长度与原始字节，对短段和需要额外长度字节的长段采用不同的编码布局。
+     *
+     * @param output 字节数组
+     * @param outputIndex 整型值
+     * @param literal 字节数组
+     * @param literalIndex 整型值
+     * @param length 整型值
+     * @param allowFastPath 布尔值
+     * @return 整型值
+     */
     private static int emitLiteral(
                                    byte[] output,
                                    int outputIndex,
@@ -359,6 +427,15 @@ final class SnappyCompressor {
         return outputIndex;
     }
 
+    /**
+     * 将处理交给{@link #emitCopyLessThan64}。
+     *
+     * @param output 字节数组
+     * @param outputIndex 整型值
+     * @param offset 整型值
+     * @param length 整型值
+     * @return 整型值
+     */
     private static int emitCopy(
                                 byte[] output,
                                 int outputIndex,
@@ -381,6 +458,16 @@ final class SnappyCompressor {
         return outputIndex;
     }
 
+    /**
+     * 比较两个输入位置的后续字节，求出可编码为重复引用的最长匹配区间。
+     *
+     * @param s1 字节数组
+     * @param s1Index 整型值
+     * @param s2 字节数组
+     * @param s2Index 整型值
+     * @param s2Limit 整型值
+     * @return 整型值
+     */
     private static int findMatchLength(
                                        byte[] s1,
                                        int s1Index,
@@ -420,6 +507,12 @@ final class SnappyCompressor {
         }
     }
 
+    /**
+     * 根据输入长度确定查找重复片段所用的哈希表容量。
+     *
+     * @param inputSize 整型值
+     * @return 整型值
+     */
     private static int getHashTableSize(int inputSize) {
         // Use smaller hash table when input.size() is smaller, since we
         // fill the table, incurring O(hash table size) overhead for
@@ -466,7 +559,14 @@ final class SnappyCompressor {
     }
 
     /**
+     * 以变长整数把原始数据长度写到压缩块头。
+     *
      * Writes the uncompressed length as variable length integer.
+     *
+     * @param compressed 字节数组
+     * @param compressedOffset 整型值
+     * @param uncompressedLength 整型值
+     * @return 整型值
      */
     private static int writeUncompressedLength(byte[] compressed, int compressedOffset, int uncompressedLength) {
         int highBitMask = 0x80;

@@ -24,6 +24,8 @@ import com.alipay.sofa.rpc.common.utils.CommonUtils;
 import com.alipay.sofa.rpc.config.ConsumerConfig;
 
 /**
+ * 按服务和提供方维度组织调用统计，为窗口内的异常率计算提供输入。
+ *
  * 调用统计维度
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -31,25 +33,35 @@ import com.alipay.sofa.rpc.config.ConsumerConfig;
 public class InvocationStatDimension {
 
     /**
+     * 候选或已经选中的提供方实例。
+     *
      * One provider of service reference
      */
     private final ProviderInfo   providerInfo;
 
     /**
+     * 当前服务引用的消费者配置。
+     *
      * Config of service reference
      */
     private final ConsumerConfig consumerConfig;
 
     /**
+     * 标识当前统计维度的信息。
+     *
      * cache value: dimensionKey
      */
     private transient String     dimensionKey;
     /**
+     * 节点在调节前的原始权重。
+     *
      * cache value : originWeight
      */
     private transient Integer    originWeight;
 
     /**
+     * 构造时保存候选或已经选中的提供方实例和当前服务引用的消费者配置。
+     *
      * Instantiates a new Invocation stat dimension.
      *
      * @param providerInfo   the provider info
@@ -61,6 +73,8 @@ public class InvocationStatDimension {
     }
 
     /**
+     * 返回当前服务引用的消费者配置。
+     *
      * Gets consumer config.
      *
      * @return the consumer config
@@ -70,6 +84,8 @@ public class InvocationStatDimension {
     }
 
     /**
+     * 返回候选或已经选中的提供方实例。
+     *
      * Gets provider info.
      *
      * @return the provider info
@@ -79,6 +95,8 @@ public class InvocationStatDimension {
     }
 
     /**
+     * 返回应用名称。
+     *
      * Gets app name.
      *
      * @return the app name
@@ -88,6 +106,8 @@ public class InvocationStatDimension {
     }
 
     /**
+     * 返回当前服务标识或服务对象。
+     *
      * Gets service.
      *
      * @return the service
@@ -97,6 +117,8 @@ public class InvocationStatDimension {
     }
 
     /**
+     * 返回主机名或 IP 地址。
+     *
      * Gets ip.
      *
      * @return the ip
@@ -123,6 +145,8 @@ public class InvocationStatDimension {
     }
 
     /**
+     * 返回标识当前统计维度的信息。
+     *
      * Gets dimension key.
      *
      * @return the dimension key
@@ -139,6 +163,12 @@ public class InvocationStatDimension {
         return (consumerConfig != null ? consumerConfig.buildKey() : "") + "#" + providerInfo.toString();
     }
 
+    /**
+     * 比较{@code providerInfo}、{@code consumerConfig} 等成员以判断两个对象是否相等。
+     *
+     * @param o {@code Object} 类型的 {@code o}
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -156,6 +186,11 @@ public class InvocationStatDimension {
         return consumerConfig != null ? consumerConfig.equals(that.consumerConfig) : that.consumerConfig == null;
     }
 
+    /**
+     * 为当前对象的相等性约定计算散列值，供基于散列的容器使用。
+     *
+     * @return 整型值
+     */
     @Override
     public int hashCode() {
         int result = providerInfo != null ? providerInfo.hashCode() : 0;

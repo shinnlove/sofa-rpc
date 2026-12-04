@@ -47,6 +47,8 @@ import static com.alipay.sofa.rpc.common.RpcOptions.PROVIDER_REPEATED_EXPORT_LIM
 import static com.alipay.sofa.rpc.common.RpcOptions.PROVIDER_WEIGHT;
 
 /**
+ * 描述一个待发布服务的接口、实现对象和服务端配置。业务代码从 {@link #export()} 进入，收到请求后框架会回到此对象取 ref。
+ *
  * 服务提供者配置
  *
  * @param <T> the type parameter
@@ -147,9 +149,12 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     protected transient ProviderBootstrap                       providerBootstrap;
 
     /**
+     * 解析发布接口的本地类型，为 ref 兼容性检查、生成调用入口及缓存接口方法提供依据。
+     *
      * Gets proxy class.
      *
      * @return the proxyClass
+     * @see com.alipay.sofa.rpc.config.AbstractInterfaceConfig#getProxyClass
      */
     @Override
     public Class<?> getProxyClass() {
@@ -182,9 +187,12 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 由当前对象的关键标识构造查找键，供缓存、配置或分发表使用。
+     *
      * Build key.
      *
      * @return the string
+     * @see com.alipay.sofa.rpc.config.AbstractInterfaceConfig#buildKey
      */
     @Override
     public String buildKey() {
@@ -192,6 +200,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回服务端实际执行业务方法的对象。
+     *
      * Gets ref.
      *
      * @return the ref
@@ -201,6 +211,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置服务端实际执行业务方法的对象。
+     *
      * Sets ref.
      *
      * @param ref the ref
@@ -212,6 +224,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回配置的协议列表。
+     *
      * Gets server.
      *
      * @return the server
@@ -221,6 +235,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置配置的协议列表。
+     *
      * Sets server.
      *
      * @param server the server
@@ -232,6 +248,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回服务发布延迟,单位毫秒，默认0，配置为-1代表spring加载完毕（通过spring才生效）。
+     *
      * Gets delay.
      *
      * @return the delay
@@ -241,6 +259,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置服务发布延迟,单位毫秒，默认0，配置为-1代表spring加载完毕（通过spring才生效）。
+     *
      * Sets delay.
      *
      * @param delay the delay
@@ -252,6 +272,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回负载均衡使用的节点权重。
+     *
      * Gets weight.
      *
      * @return the weight
@@ -261,6 +283,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置负载均衡使用的节点权重。
+     *
      * Sets weight.
      *
      * @param weight the weight
@@ -272,6 +296,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回包含的方法。
+     *
      * Gets include.
      *
      * @return the include
@@ -281,6 +307,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置包含的方法。
+     *
      * Sets include.
      *
      * @param include the include
@@ -292,6 +320,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回不发布的方法列表，逗号分隔。
+     *
      * Gets exclude.
      *
      * @return the exclude
@@ -301,6 +331,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置不发布的方法列表，逗号分隔。
+     *
      * Sets exclude.
      *
      * @param exclude the exclude
@@ -312,6 +344,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 判断是否动态注册，默认为true，配置为false代表不主动发布，需要到管理端进行上线操作。
+     *
      * Is dynamic boolean.
      *
      * @return the boolean
@@ -321,6 +355,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置是否动态注册，默认为true，配置为false代表不主动发布，需要到管理端进行上线操作。
+     *
      * Sets dynamic.
      *
      * @param dynamic the dynamic
@@ -332,6 +368,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回服务优先级，越大越高。
+     *
      * Gets priority.
      *
      * @return the priority
@@ -341,6 +379,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置服务优先级，越大越高。
+     *
      * Sets priority.
      *
      * @param priority the priority
@@ -352,6 +392,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回当前组件的启动器。
+     *
      * Gets bootstrap.
      *
      * @return the bootstrap
@@ -361,6 +403,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置当前组件的启动器。
+     *
      * Sets bootstrap.
      *
      * @param bootstrap the bootstrap
@@ -372,6 +416,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回执行本步骤任务的线程执行器。
+     *
      * Gets executor.
      *
      * @return the executor
@@ -381,6 +427,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置执行本步骤任务的线程执行器。
+     *
      * Sets executor.
      *
      * @param executor the executor
@@ -392,6 +440,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回接口下每方法的最大可并行执行请求数，配置-1关闭并发过滤器，等于0表示开启过滤但是不限制。
+     *
      * Gets concurrents.
      *
      * @return the concurrents
@@ -401,6 +451,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置接口下每方法的最大可并行执行请求数，配置-1关闭并发过滤器，等于0表示开启过滤但是不限制。
+     *
      * Sets concurrents.
      *
      * @param concurrents the concurrents
@@ -412,6 +464,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回同一服务允许重复发布的数量上限。
+     *
      * Gets repeated export limit.
      *
      * @return the repeated export limit
@@ -421,6 +475,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置同一服务允许重复发布的数量上限。
+     *
      * Sets repeated export limit.
      *
      * @param repeatedExportLimit the repeated export limit
@@ -432,6 +488,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 返回此操作的超时设置。
+     *
      * Gets client timeout.
      *
      * @return the client timeout
@@ -441,6 +499,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置此操作的超时设置。
+     *
      * Sets client timeout.
      *
      * @param timeout the client timeout
@@ -489,6 +549,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置配置的协议列表。
+     *
      * add server.
      *
      * @param server ServerConfig
@@ -512,6 +574,8 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置方法名称：是否可调用。
+     *
      * Sets methodsLimit.
      *
      * @param methodsLimit the methodsLimit
@@ -523,7 +587,11 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 发布当前接口，首次使用时建立发布启动器。进入启动器后，会先建立进程内的调用入口，再按配置发布实例地址。
+     *
      * 发布服务
+     *
+     * @see com.alipay.sofa.rpc.bootstrap.Bootstraps#from(ProviderConfig)
      */
     public synchronized void export() {
         if (providerBootstrap == null) {
@@ -551,9 +619,11 @@ public class ProviderConfig<T> extends AbstractInterfaceConfig<T, ProviderConfig
     }
 
     /**
+     * 设置持有服务发布配置的启动器。
+     *
      * set provider bootstrap
      *
-     * @param providerBootstrap
+     * @param providerBootstrap 持有服务发布配置的启动器
      */
     public void setProviderBootstrap(ProviderBootstrap providerBootstrap) {
         this.providerBootstrap = providerBootstrap;

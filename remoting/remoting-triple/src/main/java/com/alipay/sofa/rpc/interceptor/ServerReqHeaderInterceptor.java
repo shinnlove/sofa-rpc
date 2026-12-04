@@ -48,6 +48,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
+ * 维护 Triple 的元数据约定，并在进出站拦截阶段传递请求头、标记或上下文。
+ * 具体处理见{@link #interceptCall}、{@link #convertHeaderToContext}。
+ *
  * 服务端收请求Header的拦截器
  * <p>
  * Created by zhanggeng on 2017/1/25.
@@ -57,10 +60,25 @@ public class ServerReqHeaderInterceptor extends TripleServerInterceptor {
     public static final Logger LOGGER = LoggerFactory
                                           .getLogger(ServerReqHeaderInterceptor.class);
 
+    /**
+     * 将{@code serverServiceDefinition} 传给父类，沿用父类的初始化流程。
+     *
+     * @param serverServiceDefinition {@code ServerServiceDefinition} 类型的 {@code serverServiceDefinition}
+     */
     public ServerReqHeaderInterceptor(ServerServiceDefinition serverServiceDefinition) {
         super(serverServiceDefinition);
     }
 
+    /**
+     * 将处理交给{@link #convertHeaderToContext}。
+     *
+     * @param <ReqT> 方法类型参数
+     * @param <RespT> 方法类型参数
+     * @param call {@code ServerCall} 类型的 {@code call}
+     * @param requestHeaders {@code Metadata} 类型的 {@code requestHeaders}
+     * @param next {@code ServerCallHandler} 类型的 {@code next}
+     * @return {@code ServerCall.Listener<ReqT>} 类型的返回结果
+     */
     @Override
     public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(final ServerCall<ReqT, RespT> call,
                                                                  final Metadata requestHeaders,

@@ -23,6 +23,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 保存和查询容错阈值、调节系数及开关，供度量和权重策略读取。
+ * 具体处理见{@link #putAppConfig}、{@link #calcEnable}。
+ *
  * The type Fault tolerance config manager.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -52,6 +55,8 @@ public class FaultToleranceConfigManager {
     private static volatile boolean                                  aftEnable   = false;
 
     /**
+     * 将处理交给{@link #calcEnable}。
+     *
      * Put app config.
      *
      * @param appName the app name
@@ -113,6 +118,8 @@ public class FaultToleranceConfigManager {
     }
 
     /**
+     * 返回进行一次容错度量使用的时间窗口。
+     *
      * getTimeWindow
      *
      * @param appName App name
@@ -135,6 +142,8 @@ public class FaultToleranceConfigManager {
     }
 
     /**
+     * 返回满足度量条件的最小窗口调用数。
+     *
      * Gets least window count.
      *
      * @param appName the app name
@@ -157,6 +166,8 @@ public class FaultToleranceConfigManager {
     }
 
     /**
+     * 返回调低节点权重使用的比例。
+     *
      * Gets weight degrade rate.
      *
      * @param appName the app name
@@ -168,6 +179,8 @@ public class FaultToleranceConfigManager {
     }
 
     /**
+     * 判断当前窗口或节点是否满足实施本次容错调节的条件。
+     *
      * Is regulation effective boolean.
      *
      * @param appName the app name
@@ -179,6 +192,8 @@ public class FaultToleranceConfigManager {
     }
 
     /**
+     * 判断当前窗口或节点是否满足实施本次容错调节的条件。
+     *
      * Is degrade effective boolean.
      *
      * @param appName the app name
@@ -190,6 +205,8 @@ public class FaultToleranceConfigManager {
     }
 
     /**
+     * 返回节点降权时允许的最低权重。
+     *
      * Gets degrade least weight.
      *
      * @param appName the app name
@@ -201,6 +218,8 @@ public class FaultToleranceConfigManager {
     }
 
     /**
+     * 返回恢复权重使用的比例。
+     *
      * Gets weight recover rate.
      *
      * @param appName the app name
@@ -212,6 +231,8 @@ public class FaultToleranceConfigManager {
     }
 
     /**
+     * 返回同一调节范围内允许降级的节点数量上限。
+     *
      * Gets degrade max ip count.
      *
      * @param appName the app name

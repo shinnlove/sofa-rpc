@@ -21,6 +21,8 @@ import com.alipay.sofa.rpc.core.request.SofaRequest;
 import com.alipay.sofa.rpc.core.response.SofaResponse;
 
 /**
+ * 过滤器、客户端代理和服务端调用器共享的执行约定，入参为 SofaRequest，出参为 SofaResponse。
+ *
  * 调用器
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

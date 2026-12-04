@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.registry.mesh;
 
 /**
+ * 处理 SOFA 注册数据的编码、约定字段或订阅回调，向集群交付提供方视图。
+ *
  * Created by zhanggeng on 2017/7/5.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">zhanggeng</a>

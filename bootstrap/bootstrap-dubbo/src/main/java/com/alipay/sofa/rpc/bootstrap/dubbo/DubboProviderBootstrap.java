@@ -34,6 +34,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 把 SOFARPC 的服务配置适配到 Dubbo 的引用或发布生命周期，协议边界在此切换。
+ * 具体处理见{@link #buildUrls}、{@link #copyProvider}。
+ *
  * Provider bootstrap for dubbo
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -65,6 +68,11 @@ public class DubboProviderBootstrap<T> extends ProviderBootstrap<T> {
      */
     private static final String          VERSION = "version";
 
+    /**
+     * 将处理交给{@link #covert}。
+     *
+     * @see com.alipay.sofa.rpc.bootstrap.ProviderBootstrap#export
+     */
     @Override
     public void export() {
         if (exported) {
@@ -77,6 +85,12 @@ public class DubboProviderBootstrap<T> extends ProviderBootstrap<T> {
         exported = true;
     }
 
+    /**
+     * 相关处理见{@link #copyApplication}、{@link #copyServers}。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param serviceConfig {@code ServiceConfig} 类型的 {@code serviceConfig}
+     */
     private void covert(ProviderConfig<T> providerConfig, ServiceConfig<T> serviceConfig) {
         copyApplication(providerConfig, serviceConfig);
         DubboConvertor.copyRegistries(providerConfig, serviceConfig);
@@ -85,6 +99,12 @@ public class DubboProviderBootstrap<T> extends ProviderBootstrap<T> {
         copyMethods(providerConfig, serviceConfig);
     }
 
+    /**
+     * 把 SOFA 应用配置转换并挂到 Dubbo 的服务发布配置。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param serviceConfig {@code ServiceConfig} 类型的 {@code serviceConfig}
+     */
     private void copyApplication(ProviderConfig<T> providerConfig, ServiceConfig<T> serviceConfig) {
         ApplicationConfig applicationConfig = providerConfig.getApplication();
         com.alibaba.dubbo.config.ApplicationConfig dubboConfig = new com.alibaba.dubbo.config.ApplicationConfig();
@@ -92,6 +112,12 @@ public class DubboProviderBootstrap<T> extends ProviderBootstrap<T> {
         serviceConfig.setApplication(dubboConfig);
     }
 
+    /**
+     * 将处理交给{@link #copyServerFields}。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param serviceConfig {@code ServiceConfig} 类型的 {@code serviceConfig}
+     */
     private void copyServers(ProviderConfig<T> providerConfig, ServiceConfig serviceConfig) {
         List<ServerConfig> serverConfigs = providerConfig.getServer();
         if (CommonUtils.isNotEmpty(serverConfigs)) {
@@ -113,6 +139,12 @@ public class DubboProviderBootstrap<T> extends ProviderBootstrap<T> {
         }
     }
 
+    /**
+     * 将监听协议、地址和线程等服务端参数映射到 Dubbo 的 ProtocolConfig。
+     *
+     * @param serverConfig 监听端点与执行器配置
+     * @param protocolConfig {@code ProtocolConfig} 类型的 {@code protocolConfig}
+     */
     private void copyServerFields(ServerConfig serverConfig, ProtocolConfig protocolConfig) {
         protocolConfig.setId(serverConfig.getId());
         protocolConfig.setName(serverConfig.getProtocol());
@@ -132,6 +164,12 @@ public class DubboProviderBootstrap<T> extends ProviderBootstrap<T> {
         protocolConfig.setParameters(serverConfig.getParameters());
     }
 
+    /**
+     * 把本框架的服务接口、实现与发布属性转换为 Dubbo 的服务配置。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param serviceConfig {@code ServiceConfig} 类型的 {@code serviceConfig}
+     */
     private void copyProvider(ProviderConfig<T> providerConfig, ServiceConfig<T> serviceConfig) {
         serviceConfig.setId(providerConfig.getId());
         serviceConfig.setInterface(providerConfig.getInterfaceId());
@@ -154,6 +192,12 @@ public class DubboProviderBootstrap<T> extends ProviderBootstrap<T> {
         serviceConfig.setParameters(providerConfig.getParameters());
     }
 
+    /**
+     * 通过{@code dubboMethodConfigs.add} 追加元素。
+     *
+     * @param providerConfig 待发布服务的接口、实现与发布配置
+     * @param serviceConfig {@code ServiceConfig} 类型的 {@code serviceConfig}
+     */
     private void copyMethods(ProviderConfig<T> providerConfig, ServiceConfig<T> serviceConfig) {
         Map<String, MethodConfig> methodConfigs = providerConfig.getMethods();
         if (CommonUtils.isNotEmpty(methodConfigs)) {
@@ -217,6 +261,8 @@ public class DubboProviderBootstrap<T> extends ProviderBootstrap<T> {
     }
 
     /**
+     * 将参数名与取值转换成地址参数片段。
+     *
      * Gets key pairs.
      *
      * @param key   the key

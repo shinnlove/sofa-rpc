@@ -20,6 +20,9 @@ import com.alipay.sofa.rpc.common.annotation.Unstable;
 import com.alipay.sofa.rpc.transport.AbstractChannel;
 
 /**
+ * 向组件传递通道、消费者、提供方地址或配置的变化，具体回调由各实现定义。
+ * 具体处理见{@link #onDisconnected}、{@link #onConnected}。
+ *
  * Listener of channel event
  * 
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

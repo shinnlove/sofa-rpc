@@ -29,11 +29,17 @@ import com.alipay.sofa.rpc.event.rest.RestServerSendEvent;
 import static com.alipay.sofa.rpc.common.RpcConstants.INTERNAL_KEY_PREFIX;
 
 /**
+ * 将 REST 收发阶段的信息交给度量或追踪机制。 具体处理见{@link #sendRestServerSendEvent}。
  * @author bystander
  * @version $Id: RestLookoutAdapter.java, v 0.1 2019年01月28日 16:44 bystander Exp $
  */
 public class RestLookoutAdapter {
 
+    /**
+     * 通过{@code EventBus.post} 发布运行事件。
+     *
+     * @param restServerSendEvent {@code RestServerSendEvent} 类型的 {@code restServerSendEvent}
+     */
     public static void sendRestServerSendEvent(RestServerSendEvent restServerSendEvent) {
         //this is special for rest
         if (EventBus.isEnable(ServerSendEvent.class)) {

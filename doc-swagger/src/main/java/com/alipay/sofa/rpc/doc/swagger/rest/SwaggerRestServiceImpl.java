@@ -19,6 +19,7 @@ package com.alipay.sofa.rpc.doc.swagger.rest;
 import com.alipay.sofa.rpc.doc.swagger.generate.GenerateService;
 
 /**
+ * 从公开的服务与方法描述里提取 API 文档所需信息，供 Swagger 模块展示。 具体处理见{@link #api}。
  * @author <a href=mailto:orezsilence@163.com>zhangchengxi</a>
  */
 public class SwaggerRestServiceImpl implements SwaggerRestService {
@@ -29,10 +30,20 @@ public class SwaggerRestServiceImpl implements SwaggerRestService {
         this.generateService = generateService;
     }
 
+    /**
+     * 构造时以 {@code new GenerateService()} 初始化 {@code generateService}。
+     */
     public SwaggerRestServiceImpl() {
         this.generateService = new GenerateService();
     }
 
+    /**
+     * 委托 {@code generateService.generate} 处理并返回其结果。
+     *
+     * @param protocol 当前使用的通信协议
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.doc.swagger.rest.SwaggerRestService#api
+     */
     @Override
     public String api(String protocol) {
         return generateService.generate(protocol);

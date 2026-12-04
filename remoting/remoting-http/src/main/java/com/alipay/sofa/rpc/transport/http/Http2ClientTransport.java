@@ -21,6 +21,8 @@ import com.alipay.sofa.rpc.ext.Extension;
 import com.alipay.sofa.rpc.transport.ClientTransportConfig;
 
 /**
+ * 将 SOFARPC 消息通过 HTTP/2 客户端通道发送，维护所需连接及响应处理。
+ *
  * TODO NEED SUPPORT SSL/TLS 
  * 
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

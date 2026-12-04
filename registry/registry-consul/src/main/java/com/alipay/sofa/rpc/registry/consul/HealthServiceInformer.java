@@ -40,6 +40,9 @@ import java.util.stream.Collectors;
 import static com.alipay.sofa.rpc.registry.utils.RegistryUtils.convertInstanceToUrl;
 
 /**
+ * 服务于 Consul 注册适配，组织客户端参数、实例表示或健康实例监听。
+ * 具体处理见{@link #watchHealthService}、{@link #init}。
+ *
  * Observe the providers from consul and notify the consumers
  *
  * @author <a href=mailto:scienjus@gmail.com>ScienJus</a>
@@ -49,6 +52,7 @@ public class HealthServiceInformer {
     private static final Logger           LOGGER = LoggerFactory
                                                      .getLogger(HealthServiceInformer.class);
 
+    /** 供服务索引使用的名称。 */
     private String                        serviceName;
 
     private String                        tag;
@@ -57,12 +61,21 @@ public class HealthServiceInformer {
 
     private ConsulClient                  consulClient;
 
+    /** 配置或调用附带的键值参数。 */
     private ConsulRegistryProperties      properties;
 
     private List<ProviderInfoListener>    listeners;
 
     private ScheduledExecutorService      watchExecutor;
 
+    /**
+     * 构造时保存供服务索引使用的名称和配置或调用附带的键值参数。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param tag 文本值
+     * @param consulClient {@code ConsulClient} 类型的 {@code consulClient}
+     * @param properties 配置或调用附带的键值参数
+     */
     public HealthServiceInformer(String serviceName, String tag, ConsulClient consulClient, ConsulRegistryProperties properties) {
         this.serviceName = serviceName;
         this.tag = tag;
@@ -71,6 +84,9 @@ public class HealthServiceInformer {
         this.listeners = new ArrayList<>();
     }
 
+    /**
+     * 将处理交给{@link #currentProviders}。
+     */
     private void watchHealthService() {
         try {
             HealthServicesRequest request = HealthServicesRequest.newBuilder()
@@ -111,18 +127,36 @@ public class HealthServiceInformer {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 维护当前组件的监听关系，供对应变化发生时通知。
+     *
+     * @param listener 接收变化的监听器
+     */
     public void addListener(ProviderInfoListener listener) {
         listeners.add(listener);
     }
 
+    /**
+     * 维护当前组件的监听关系，供对应变化发生时通知。
+     *
+     * @param listener 接收变化的监听器
+     */
     public void removeListener(ProviderInfoListener listener) {
         listeners.remove(listener);
     }
 
+    /**
+     * 返回 {@code listeners} 当前包含的元素数量。
+     *
+     * @return 整型值
+     */
     public int getListenerSize() {
         return listeners.size();
     }
 
+    /**
+     * 委托 {@code this.watchExecutor.shutdown} 处理。
+     */
     public void shutdown() {
         this.watchExecutor.shutdown();
     }

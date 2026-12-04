@@ -27,6 +27,8 @@ import java.security.ProtectionDomain;
 import java.util.Date;
 
 /**
+ * 封装类型、类加载或反射访问细节，供配置、代理、参数与服务方法解析复用。
+ *
  * 反射工具类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

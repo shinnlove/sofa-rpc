@@ -22,11 +22,20 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
+ * 封装框架内部使用的映射或集合操作，使共享数据按相应容器的约定访问。
+ * 具体处理见{@link #merge}、{@link #computeIfPresent}。
  * @author zhaowang
  * @version : SafeConcurrentHashMap.java, v 0.1 2021年12月16日 3:19 下午 zhaowang
  */
 public class SafeConcurrentHashMap<K, V> extends ConcurrentHashMap<K, V> {
 
+    /**
+     * 将处理交给{@link #get}。
+     *
+     * @param key 当前操作所用的键或值
+     * @param value 当前操作所用的键或值
+     * @return {@code V} 类型的返回结果
+     */
     @Override
     public V putIfAbsent(K key, V value) {
         if (key != null && value != null) {
@@ -35,6 +44,13 @@ public class SafeConcurrentHashMap<K, V> extends ConcurrentHashMap<K, V> {
         return get(key);
     }
 
+    /**
+     * 将处理交给{@link #get}。
+     *
+     * @param key 当前操作所用的键或值
+     * @param value 当前操作所用的键或值
+     * @return {@code V} 类型的返回结果
+     */
     @Override
     public V put(K key, V value) {
         if (key != null && value != null) {
@@ -43,6 +59,11 @@ public class SafeConcurrentHashMap<K, V> extends ConcurrentHashMap<K, V> {
         return get(key);
     }
 
+    /**
+     * 将处理交给{@link #put}。
+     *
+     * @param m 键值映射
+     */
     @Override
     public void putAll(Map<? extends K, ? extends V> m) {
         for (Map.Entry<? extends K, ? extends V> e : m.entrySet())
@@ -57,6 +78,13 @@ public class SafeConcurrentHashMap<K, V> extends ConcurrentHashMap<K, V> {
         return super.get(key);
     }
 
+    /**
+     * 通过{@code super.computeIfAbsent} 按键延迟创建缺失的映射。
+     *
+     * @param key 当前操作所用的键或值
+     * @param mappingFunction {@code Function} 类型的 {@code mappingFunction}
+     * @return {@code V} 类型的返回结果
+     */
     @Override
     public V computeIfAbsent(K key, Function<? super K, ? extends V> mappingFunction) {
         if (key == null) {

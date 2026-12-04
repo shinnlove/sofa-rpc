@@ -20,6 +20,9 @@ import com.alipay.sofa.rpc.core.exception.SofaRpcException;
 import com.alipay.sofa.rpc.core.request.RequestBase;
 
 /**
+ * 提供异步结果的通知入口，使调用线程可以先返回，结果随后交给回调处理。
+ * 具体处理见{@link #onSofaException}、{@link #onAppException}。
+ *
  * 面向用户的Rpc请求结果监听器
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -35,6 +38,8 @@ public interface SofaResponseCallback<T> {
     void onAppResponse(Object appResponse, String methodName, RequestBase request);
 
     /**
+     * 记录业务异常或框架异常，使统计逻辑能区分失败来源。
+     *
      * SOFA RPC will callback this method when server meet exception
      *
      * @param throwable app's exception
@@ -44,6 +49,8 @@ public interface SofaResponseCallback<T> {
     void onAppException(Throwable throwable, String methodName, RequestBase request);
 
     /**
+     * 记录业务异常或框架异常，使统计逻辑能区分失败来源。
+     *
      * SOFA RPC will callback this method when framework meet exception
      *
      * @param sofaException framework exception

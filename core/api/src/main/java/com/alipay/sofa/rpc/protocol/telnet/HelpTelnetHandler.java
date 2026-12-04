@@ -25,6 +25,7 @@ import com.alipay.sofa.rpc.transport.AbstractChannel;
 import java.util.Map;
 
 /**
+ * 处理诊断用的 Telnet 命令，供服务端输出对应命令的结果。 具体处理见{@link #telnet}。
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
  */
@@ -58,6 +59,12 @@ public class HelpTelnetHandler implements TelnetHandler {
         return result.toString();
     }
 
+    /**
+     * 返回当前配置或模型的说明。
+     *
+     * @return 文本值
+     * @see com.alipay.sofa.rpc.protocol.TelnetHandler#getDescription
+     */
     @Override
     public String getDescription() {
         return "show all support commands!" + LINE + "Usage:\thelp" + LINE + "\thelp [cmd]";

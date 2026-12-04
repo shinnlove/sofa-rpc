@@ -23,6 +23,8 @@ import com.alipay.sofa.rpc.config.ConsumerConfig;
 import com.alipay.sofa.rpc.ext.Extension;
 
 /**
+ * 复用消费者启动模板，在构造代理调用器的步骤选用 Bolt 实现。
+ *
  * Consumer bootstrap for bolt
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -39,6 +41,13 @@ public class BoltConsumerBootstrap<T> extends DefaultConsumerBootstrap<T> {
         super(consumerConfig);
     }
 
+    /**
+     * 创建本协议专用的代理调用器，供业务接口代理绑定。
+     *
+     * @param bootstrap 当前组件的启动器
+     * @return {@code ClientProxyInvoker} 类型的返回结果
+     * @see com.alipay.sofa.rpc.bootstrap.DefaultConsumerBootstrap#buildClientProxyInvoker
+     */
     @Override
     protected ClientProxyInvoker buildClientProxyInvoker(ConsumerBootstrap bootstrap) {
         return new BoltClientProxyInvoker(bootstrap);

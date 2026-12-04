@@ -26,6 +26,8 @@ import com.alipay.sofa.rpc.core.exception.SofaRpcRuntimeException;
 import com.alipay.sofa.rpc.log.LogCodes;
 
 /**
+ * 封装所用编解码库的类型处理与转换操作，供本模块的序列化器调用。
+ * 具体处理见{@link #loadProtoClassToCache}、{@link #buildMethodKey}。
  * @author leizhiyuan
  */
 public class ProtostuffHelper {

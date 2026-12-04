@@ -32,6 +32,9 @@ import com.alipay.sofa.rpc.event.ServerEndHandleEvent;
 import com.alipay.sofa.rpc.event.ServerSendEvent;
 
 /**
+ * 把 Bolt 通知的成功或失败转换为 SOFARPC 异步调用所需的结果与上下文。
+ * 具体处理见{@link #sendSofaResponse}、{@link #init}。
+ *
  * Async response callback, can send data to upstream when receive data from downstream.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -44,6 +47,7 @@ public abstract class BoltSendableResponseCallback<T> implements SendableRespons
     protected AsyncContext asyncContext;
 
     /**
+     * 待处理的请求。
      *
      */
     protected SofaRequest  request;
@@ -67,11 +71,27 @@ public abstract class BoltSendableResponseCallback<T> implements SendableRespons
         request = (SofaRequest) context.getAttachment(RpcConstants.HIDDEN_KEY_ASYNC_REQUEST);
     }
 
+    /**
+     * 记录业务异常或框架异常，使统计逻辑能区分失败来源。
+     *
+     * @param throwable 导致操作失败的异常
+     * @param methodName 业务方法名
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.core.invoke.SofaResponseCallback#onAppException
+     */
     @Override
     public void onAppException(Throwable throwable, String methodName, RequestBase request) {
         sendAppException(throwable);
     }
 
+    /**
+     * 记录业务异常或框架异常，使统计逻辑能区分失败来源。
+     *
+     * @param sofaException {@code SofaRpcException} 类型的 {@code sofaException}
+     * @param methodName 业务方法名
+     * @param request 待处理的请求
+     * @see com.alipay.sofa.rpc.core.invoke.SofaResponseCallback#onSofaException
+     */
     @Override
     public void onSofaException(SofaRpcException sofaException, String methodName,
                                 RequestBase request) {

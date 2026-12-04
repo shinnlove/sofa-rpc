@@ -28,6 +28,9 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 参与服务端受理、调度或拒绝请求的流程，区分接口执行和传输线程的职责。
+ * 具体处理见{@link #initPool}、{@link #initExecutor}。
+ *
  * Business pool 
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -46,6 +49,13 @@ public class BusinessPool {
         return new ThreadPoolExecutor(minPoolSize, maxPoolSize, aliveTime, TimeUnit.MILLISECONDS, poolQueue);
     }
 
+    /**
+     * 通过{@code ExtensionLoaderFactory.getExtensionLoader} 取得扩展加载器。
+     *
+     * @param executorName 文本值
+     * @param serverConfig 监听端点与执行器配置
+     * @return 执行器
+     */
     public static Executor initExecutor(String executorName, ServerConfig serverConfig) {
         Executor executor = ExtensionLoaderFactory.getExtensionLoader(SofaExecutorFactory.class)
             .getExtension(serverConfig.getThreadPoolType())

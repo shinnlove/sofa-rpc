@@ -27,6 +27,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 在框架调用上下文与跨调用传递的信息之间进行转换。
+ * 具体处理见{@link #carryWithResponse}、{@link #carryWithRequest}。
+ *
  * 透传数据解析器
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

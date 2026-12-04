@@ -21,6 +21,8 @@ import java.nio.charset.Charset;
 import static com.alipay.sofa.rpc.common.RpcConfigs.getStringValue;
 
 /**
+ * 集中声明框架配置或协议使用的键与常量；查生效值时可从字段名寻找读取方。
+ *
  * Rpc Constants
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

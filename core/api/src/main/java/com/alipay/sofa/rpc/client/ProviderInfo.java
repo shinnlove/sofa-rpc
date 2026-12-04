@@ -27,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
+ * 表示一个可调用实例的协议、主机、端口及权重等元数据；一次选择的结果就是一个这样的对象。
+ *
  * 抽象的服务提供列表
  * <p>
  *
@@ -42,21 +44,29 @@ public class ProviderInfo implements Serializable, Cloneable {
     private transient String                              originUrl;
 
     /**
+     * 协议类型。
+     *
      * The Protocol type.
      */
     private String                                        protocolType     = RpcConfigs
                                                                                .getStringValue(RpcOptions.DEFAULT_PROTOCOL);
     /**
+     * 主机名或 IP 地址。
+     *
      * The Ip.
      */
     private String                                        host;
 
     /**
+     * 网络端口。
+     *
      * The Port.
      */
     private int                                           port             = 80;
 
     /**
+     * 资源或服务路径。
+     *
      * The path
      */
     private String                                        path;
@@ -67,6 +77,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     private String                                        serializationType;
 
     /**
+     * 对端或本次消息使用的 RPC 版本。
+     *
      * The rpc Version
      */
     private int                                           rpcVersion;
@@ -105,6 +117,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 构造时保存主机名或 IP 地址和网络端口。
+     *
      * Instantiates a new Provider.
      *
      * @param host the host
@@ -116,6 +130,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 构造时保存主机名或 IP 地址和网络端口。
+     *
      * Instantiates a new Provider.
      *
      * @param host      the host
@@ -151,6 +167,12 @@ public class ProviderInfo implements Serializable, Cloneable {
         return ProviderHelper.toUrl(this);
     }
 
+    /**
+     * 比较代表节点身份的字段，使地址集合可以判断前后两次通知是否指向同一个实例。
+     *
+     * @param o {@code Object} 类型的 {@code o}
+     * @return 判断成立时返回 true
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -185,6 +207,11 @@ public class ProviderInfo implements Serializable, Cloneable {
         return true;
     }
 
+    /**
+     * 为当前对象的相等性约定计算散列值，供基于散列的容器使用。
+     *
+     * @return 整型值
+     */
     @Override
     public int hashCode() {
         int result = (protocolType != null ? protocolType.hashCode() : 0);
@@ -198,6 +225,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 返回解析前的地址。
+     *
      * Gets origin url.
      *
      * @return the origin url
@@ -207,6 +236,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置解析前的地址。
+     *
      * Sets origin url.
      *
      * @param originUrl the origin url
@@ -218,6 +249,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 返回协议类型。
+     *
      * Gets protocol type.
      *
      * @return the protocol type
@@ -227,6 +260,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置协议类型。
+     *
      * Sets protocol type.
      *
      * @param protocolType the protocol type
@@ -238,6 +273,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 返回主机名或 IP 地址。
+     *
      * Gets host.
      *
      * @return the host
@@ -247,6 +284,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置主机名或 IP 地址。
+     *
      * Sets host.
      *
      * @param host the host
@@ -258,6 +297,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 返回网络端口。
+     *
      * Gets port.
      *
      * @return the port
@@ -267,6 +308,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置网络端口。
+     *
      * Sets port.
      *
      * @param port the port
@@ -278,6 +321,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 返回资源或服务路径。
+     *
      * Gets path.
      *
      * @return the path
@@ -287,6 +332,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置资源或服务路径。
+     *
      * Sets path.
      *
      * @param path the path
@@ -298,6 +345,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 返回序列化方式，服务端指定，以服务端的为准。
+     *
      * Gets serialization type.
      *
      * @return the serialization type
@@ -307,6 +356,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置序列化方式，服务端指定，以服务端的为准。
+     *
      * Sets serialization type.
      *
      * @param serializationType the serialization type
@@ -339,6 +390,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置负载均衡使用的节点权重。
+     *
      * Sets weight.
      *
      * @param weight the weight
@@ -350,6 +403,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 返回对端或本次消息使用的 RPC 版本。
+     *
      * Gets sofa version.
      *
      * @return the sofa version
@@ -359,6 +414,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置对端或本次消息使用的 RPC 版本。
+     *
      * Sets sofa version.
      *
      * @param rpcVersion the sofa version
@@ -387,6 +444,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置当前对象的运行或处理状态。
+     *
      * Sets status.
      *
      * @param status the status
@@ -398,6 +457,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 返回静态属性，不会变的。
+     *
      * Gets static attribute.
      *
      * @return the static attribute
@@ -407,6 +468,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 通过{@code this.staticAttrs.clear} 清空已有内容。
+     *
      * Sets static attribute.
      *
      * @param staticAttrs the static attribute
@@ -421,6 +484,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 返回动态属性，会动态变的。
+     *
      * Gets dynamic attribute.
      *
      * @return the dynamic attribute
@@ -430,6 +495,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 设置动态属性，会动态变的。
+     *
      * Sets dynamic attribute.
      *
      * @param dynamicAttrs the dynamic attribute
@@ -442,6 +509,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 按 {@code staticAttrKey} 从 {@code staticAttrs} 取得对应条目。
+     *
      * gets static attribute.
      *
      * @param staticAttrKey the static attribute key
@@ -452,6 +521,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 通过{@code staticAttrs.remove} 移除相应条目，通过{@code staticAttrs.put} 写入键值映射。
+     *
      * Sets static attribute.
      *
      * @param staticAttrKey   the static attribute key
@@ -468,6 +539,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 按 {@code dynamicAttrKey} 从 {@code dynamicAttrs} 取得对应条目。
+     *
      * gets dynamic attribute.
      *
      * @param dynamicAttrKey the dynamic attribute key
@@ -478,6 +551,8 @@ public class ProviderInfo implements Serializable, Cloneable {
     }
 
     /**
+     * 通过{@code dynamicAttrs.remove} 移除相应条目，通过{@code dynamicAttrs.put} 写入键值映射。
+     *
      * Sets dynamic attribute.
      *
      * @param dynamicAttrKey   the dynamic attribute key
@@ -493,6 +568,11 @@ public class ProviderInfo implements Serializable, Cloneable {
         return this;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         return originUrl == null ? host + ":" + port : originUrl;

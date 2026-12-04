@@ -33,6 +33,9 @@ import com.alipay.sofa.rpc.ext.Extension;
 import java.net.InetSocketAddress;
 
 /**
+ * 兼容旧有 RPC API 的调用状态或结果表示，供旧接口与当前框架衔接。
+ * 具体处理见{@link #invoke}、{@link #needToLoad}。
+ *
  * Filter for build RpcReferenceContext
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -52,6 +55,15 @@ public class RpcReferenceContextFilter extends Filter {
         return RpcInternalContext.isAttachmentEnable();
     }
 
+    /**
+     * 通过{@code invoker.invoke} 转交后续调用。
+     *
+     * @param invoker 承接后续调用的执行入口
+     * @param request 待处理的请求
+     * @return 携带业务结果或错误信息的 RPC 响应
+     * @throws SofaRpcException RPC 调用或框架处理失败
+     * @see com.alipay.sofa.rpc.filter.Filter#invoke
+     */
     @Override
     public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) throws SofaRpcException {
 

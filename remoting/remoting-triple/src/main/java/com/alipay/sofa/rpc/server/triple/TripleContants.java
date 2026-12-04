@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.server.triple;
 
 /**
+ * 维护 Triple 的元数据约定，并在进出站拦截阶段传递请求头、标记或上下文。
+ *
  * Created by zhanggeng on 2017/2/13.
  */
 public class TripleContants {

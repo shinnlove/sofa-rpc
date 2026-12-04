@@ -24,6 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
+ * 按服务和提供方维度组织调用统计，为窗口内的异常率计算提供输入。 具体处理见{@link #snapshot}、{@link #update}。
+ *
  * The type Abstract dimension stat.
  *
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
@@ -49,6 +51,8 @@ public abstract class AbstractInvocationStat implements InvocationStat {
     private final transient AtomicInteger   uselessCycle   = new AtomicInteger(0);
 
     /**
+     * 构造时保存标识当前统计维度的信息。
+     *
      * Instantiates a new Abstract dimension stat.
      *
      * @param dimension the dimension
@@ -57,6 +61,12 @@ public abstract class AbstractInvocationStat implements InvocationStat {
         this.dimension = dimension;
     }
 
+    /**
+     * 返回标识当前统计维度的信息。
+     *
+     * @return {@code InvocationStatDimension} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.aft.InvocationStat#getDimension
+     */
     @Override
     public InvocationStatDimension getDimension() {
         return dimension;
@@ -72,28 +82,54 @@ public abstract class AbstractInvocationStat implements InvocationStat {
         return uselessCycle;
     }
 
+    /**
+     * 委托 {@code invokeCount.incrementAndGet} 处理并返回其结果。
+     *
+     * @return 长整型值
+     * @see com.alipay.sofa.rpc.client.aft.InvocationStat#invoke
+     */
     @Override
     public long invoke() {
         return invokeCount.incrementAndGet();
     }
 
+    /**
+     * 返回调用次数。
+     *
+     * @return 长整型值
+     * @see com.alipay.sofa.rpc.client.aft.InvocationStat#getInvokeCount
+     */
     @Override
     public long getInvokeCount() {
         return invokeCount.get();
     }
 
+    /**
+     * 返回窗口内的异常占比。
+     *
+     * @return {@code double} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.aft.InvocationStat#getExceptionRate
+     */
     @Override
     public double getExceptionRate() {
         long invokeCount = getInvokeCount();
         return invokeCount == 0 ? -1 : CalculateUtils.divide(getExceptionCount(), invokeCount);
     }
 
+    /**
+     * 返回窗口内的异常次数。
+     *
+     * @return 长整型值
+     * @see com.alipay.sofa.rpc.client.aft.InvocationStat#getExceptionCount
+     */
     @Override
     public long getExceptionCount() {
         return exceptionCount.get();
     }
 
     /**
+     * 设置调用次数。
+     *
      * Sets invoke count.
      *
      * @param count the count
@@ -103,6 +139,8 @@ public abstract class AbstractInvocationStat implements InvocationStat {
     }
 
     /**
+     * 设置窗口内的异常次数。
+     *
      * Sets server exception.
      *
      * @param count the count
@@ -111,6 +149,12 @@ public abstract class AbstractInvocationStat implements InvocationStat {
         exceptionCount.set(count);
     }
 
+    /**
+     * 向 {@code invocationStat} 写入{@code invokeCount}、窗口内的异常次数。
+     *
+     * @return {@code InvocationStat} 类型的返回结果
+     * @see com.alipay.sofa.rpc.client.aft.InvocationStat#snapshot
+     */
     @Override
     public InvocationStat snapshot() {
         ServiceExceptionInvocationStat invocationStat = new ServiceExceptionInvocationStat(dimension);

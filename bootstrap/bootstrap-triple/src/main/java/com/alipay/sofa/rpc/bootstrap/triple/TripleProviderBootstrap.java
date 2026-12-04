@@ -23,6 +23,8 @@ import com.alipay.sofa.rpc.ext.Extension;
 import java.lang.reflect.Method;
 
 /**
+ * 将 Triple 协议接入消费者引用或提供方发布的启动抽象。 具体处理见{@link #export}。
+ *
  * Provider bootstrap for grpc
  *
  * @author <a href=mailto:yqluan@gmail.com>Yanqiang Oliver Luan (neokidd)</a>
@@ -39,6 +41,11 @@ public class TripleProviderBootstrap<T> extends DefaultProviderBootstrap<T> {
         super(providerConfig);
     }
 
+    /**
+     * 通过{@code sofaStub.invoke} 转交后续调用。
+     *
+     * @see com.alipay.sofa.rpc.bootstrap.DefaultProviderBootstrap#export
+     */
     @Override
     public void export() {
         Class enclosingClass = this.getProviderConfig().getProxyClass().getEnclosingClass();

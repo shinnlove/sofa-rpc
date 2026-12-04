@@ -29,6 +29,9 @@ import java.util.List;
 import static com.alipay.sofa.rpc.common.utils.ClassLoaderUtils.getCurrentClassLoader;
 
 /**
+ * 封装类型、类加载或反射访问细节，供配置、代理、参数与服务方法解析复用。
+ * 具体处理见{@link #newInstanceWithArgs}、{@link #newInstance}。
+ *
  * Class工具类
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -309,6 +312,8 @@ public final class ClassUtils {
     }
 
     /**
+     * 检查候选类型与目标类型是否满足可赋值关系。
+     *
      * The isAssignableFrom method which can cross multiple classloader.
      *
      * @param interfaceClass 接口类

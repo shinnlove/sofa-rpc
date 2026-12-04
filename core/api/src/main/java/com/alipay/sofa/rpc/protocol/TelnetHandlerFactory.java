@@ -28,6 +28,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 按命令取得相应的 Telnet 处理器。
+ *
  * Factory of TelnetHandler
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -51,6 +53,12 @@ public class TelnetHandlerFactory {
      */
     private final static ExtensionLoader<TelnetHandler> EXTENSION_LOADER = buildLoader();
 
+    /**
+     * 通过{@code ExtensionLoaderFactory.getExtensionLoader} 取得扩展加载器，
+     * 通过{@code extensionLoader.addListener} 登记后续通知的监听器。
+     *
+     * @return {@code ExtensionLoader<TelnetHandler>} 类型的返回结果
+     */
     private static ExtensionLoader<TelnetHandler> buildLoader() {
         ExtensionLoader<TelnetHandler> extensionLoader = ExtensionLoaderFactory.getExtensionLoader(TelnetHandler.class);
         extensionLoader.addListener(new ExtensionLoaderListener<TelnetHandler>() {
@@ -67,10 +75,21 @@ public class TelnetHandlerFactory {
         return extensionLoader;
     }
 
+    /**
+     * 按 {@code command} 从 {@code supportedCmds} 取得对应条目。
+     *
+     * @param command 文本值
+     * @return {@code TelnetHandler} 类型的返回结果
+     */
     public static TelnetHandler getHandler(String command) {
         return supportedCmds.get(command);
     }
 
+    /**
+     * 返回保存支持的全部命令，{命令：解析器}。
+     *
+     * @return 键值映射
+     */
     public static Map<String, TelnetHandler> getAllHandlers() {
         return supportedCmds;
     }

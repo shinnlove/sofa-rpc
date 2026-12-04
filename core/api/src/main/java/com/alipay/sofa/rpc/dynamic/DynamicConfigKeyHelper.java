@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.dynamic;
 import com.alipay.sofa.rpc.common.utils.StringUtils;
 
 /**
+ * 表示或解析运行期间的配置变更，使监听方能识别变更目标和取值。
+ * 具体处理见{@link #extractServiceNameFromMethodProKey}、{@link #extractMethodNameFromMethodProKey}。
  *
  * @author lepdou
  * @version $Id: DynamicConfigKeyHelper.java, v 0.1 2019年04月16日 下午12:01 lepdou Exp $

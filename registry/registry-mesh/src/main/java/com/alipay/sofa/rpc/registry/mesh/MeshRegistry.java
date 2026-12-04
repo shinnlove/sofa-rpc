@@ -51,6 +51,9 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 通过 Mesh 适配器发布、订阅或选取地址，把控制面信息交给服务调用路径。
+ * 具体处理见{@link #subscribe}、{@link #register}。
+ *
  * mesh registry
  *
  * @author <a href="mailto:zhiyuan.lzy@antfin.com">zhiyuan.lzy</a>
@@ -94,6 +97,11 @@ public class MeshRegistry extends Registry {
         super(registryConfig);
     }
 
+    /**
+     * 准备注册中心客户端及其订阅资源，供随后发布或获取服务地址。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public void init() {
         synchronized (MeshRegistry.class) {
@@ -110,6 +118,12 @@ public class MeshRegistry extends Registry {
         return true;
     }
 
+    /**
+     * 按当前注册实现登记提供方，使订阅同一服务的消费者能够取得地址。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#register
+     */
     @Override
     public void register(ProviderConfig config) {
         String appName = config.getAppName();
@@ -172,6 +186,15 @@ public class MeshRegistry extends Registry {
 
     }
 
+    /**
+     * 向 {@code providerMetaInfo} 写入当前使用的通信协议、序列化方式的标识、应用名称。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param protocol 当前使用的通信协议
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @param appName 应用名称
+     * @return {@code PublishServiceRequest} 类型的返回结果
+     */
     protected PublishServiceRequest buildPublishServiceRequest(String serviceName, String protocol,
                                                                ProviderInfo providerInfo,
                                                                String appName) {
@@ -192,6 +215,12 @@ public class MeshRegistry extends Registry {
         return publishServiceRequest;
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unRegister
+     */
     @Override
     public void unRegister(ProviderConfig config) {
         String appName = config.getAppName();
@@ -234,6 +263,13 @@ public class MeshRegistry extends Registry {
         client.unPublishService(unPublishServiceRequest);
     }
 
+    /**
+     * 向 {@code unPublishServiceRequest} 写入供服务索引使用的名称、协议类型、实例所属分组。
+     *
+     * @param serviceName 供服务索引使用的名称
+     * @param providerInfo 候选或已经选中的提供方实例
+     * @return {@code UnPublishServiceRequest} 类型的返回结果
+     */
     protected UnPublishServiceRequest buildUnPublishServiceRequest(String serviceName, ProviderInfo providerInfo) {
         UnPublishServiceRequest unPublishServiceRequest = new UnPublishServiceRequest();
         unPublishServiceRequest.setServiceName(serviceName);
@@ -245,6 +281,12 @@ public class MeshRegistry extends Registry {
         return unPublishServiceRequest;
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnRegister
+     */
     @Override
     public void batchUnRegister(List<ProviderConfig> configs) {
         for (ProviderConfig config : configs) {
@@ -257,6 +299,13 @@ public class MeshRegistry extends Registry {
         }
     }
 
+    /**
+     * 为消费者建立订阅，接收当前提供方或后续地址变化。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe(final ConsumerConfig config) {
 
@@ -307,6 +356,12 @@ public class MeshRegistry extends Registry {
 
     }
 
+    /**
+     * 向 {@code subscribeRequest} 写入供服务索引使用的名称、协议类型、配置或调用附带的键值参数。
+     *
+     * @param consumerConfig 当前服务引用的消费者配置
+     * @return {@code SubscribeServiceRequest} 类型的返回结果
+     */
     protected SubscribeServiceRequest buildSubscribeServiceRequest(ConsumerConfig consumerConfig) {
         String key = MeshRegistryHelper.buildMeshKey(consumerConfig, consumerConfig.getProtocol());
         SubscribeServiceRequest subscribeRequest = new SubscribeServiceRequest();
@@ -320,6 +375,11 @@ public class MeshRegistry extends Registry {
         return subscribeRequest;
     }
 
+    /**
+     * 将处理交给{@link #buildApplicationRequest}。
+     *
+     * @param appName 应用名称
+     */
     protected void registerAppInfoOnce(String appName) {
         synchronized (MeshRegistry.class) {
             if (!registedApp) {
@@ -346,6 +406,15 @@ public class MeshRegistry extends Registry {
         return applicationInfoRequest;
     }
 
+    /**
+     * 将处理交给{@link #judgeMeshPort}。
+     *
+     * @param subscribeServiceResult {@code SubscribeServiceResult} 类型的 {@code subscribeServiceResult}
+     * @param targetURL 文本值
+     * @param serviceName 供服务索引使用的名称
+     * @param protocol 当前使用的通信协议
+     * @return 文本值
+     */
     protected String fillProtocolAndVersion(SubscribeServiceResult subscribeServiceResult, String targetURL,
                                             String serviceName, String protocol) {
 
@@ -371,12 +440,24 @@ public class MeshRegistry extends Registry {
         return targetURL;
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unSubscribe
+     */
     @Override
     public void unSubscribe(ConsumerConfig config) {
         UnSubscribeServiceRequest unsubscribeRequest = buildUnSubscribeServiceRequest(config);
         client.unSubscribeService(unsubscribeRequest);
     }
 
+    /**
+     * 向 {@code unsubscribeRequest} 写入供服务索引使用的名称、协议类型、实例所属分组。
+     *
+     * @param config 当前对象使用的配置
+     * @return {@code UnSubscribeServiceRequest} 类型的返回结果
+     */
     protected UnSubscribeServiceRequest buildUnSubscribeServiceRequest(ConsumerConfig config) {
         UnSubscribeServiceRequest unsubscribeRequest = new UnSubscribeServiceRequest();
         String key = MeshRegistryHelper.buildMeshKey(config, config.getProtocol());
@@ -389,6 +470,12 @@ public class MeshRegistry extends Registry {
         return unsubscribeRequest;
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnSubscribe
+     */
     @Override
     public void batchUnSubscribe(List<ConsumerConfig> configs) {
         // 不支持批量反注册，那就一个个来吧
@@ -406,6 +493,11 @@ public class MeshRegistry extends Registry {
         return String.valueOf(MeshConstants.TCP_PORT);
     }
 
+    /**
+     * 释放此注册实现持有的连接、订阅或后台资源。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         // 销毁前备份一下

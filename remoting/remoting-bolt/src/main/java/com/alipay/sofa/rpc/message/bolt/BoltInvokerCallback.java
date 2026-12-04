@@ -36,6 +36,9 @@ import com.alipay.sofa.rpc.filter.FilterChain;
 import java.util.concurrent.Executor;
 
 /**
+ * 把 Bolt 通知的成功或失败转换为 SOFARPC 异步调用所需的结果与上下文。
+ * 具体处理见{@link #onResponse}、{@link #onException}。
+ *
  * 把业务的Callback适配成为Bolt的Callback
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -48,6 +51,8 @@ public class BoltInvokerCallback extends AbstractInvokeCallback {
     protected final SofaResponseCallback callback;
 
     /**
+     * 构造时保存完成时通知调用方的回调。
+     *
      * Instantiates a new Bolt invoker callback.
      *
      * @param consumerConfig the consumer config
@@ -64,6 +69,11 @@ public class BoltInvokerCallback extends AbstractInvokeCallback {
         this.callback = listener;
     }
 
+    /**
+     * 通过{@code EventBus.post} 发布运行事件。
+     *
+     * @param result {@code Object} 类型的 {@code result}
+     */
     @Override
     public void onResponse(Object result) {
         if (callback == null) {
@@ -112,6 +122,11 @@ public class BoltInvokerCallback extends AbstractInvokeCallback {
         }
     }
 
+    /**
+     * 通过{@code EventBus.post} 发布运行事件。
+     *
+     * @param e 捕获的异常
+     */
     @Override
     public void onException(Throwable e) {
         if (callback == null) {
@@ -154,6 +169,11 @@ public class BoltInvokerCallback extends AbstractInvokeCallback {
         }
     }
 
+    /**
+     * 返回执行本步骤任务的线程执行器。
+     *
+     * @return 执行器
+     */
     @Override
     public Executor getExecutor() {
         return AsyncRuntime.getAsyncThreadPool();

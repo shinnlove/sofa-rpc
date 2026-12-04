@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.log;
 
 /**
+ * 封装框架日志的编码、取得或输出，供业务路径记录带应用信息的诊断事件。
+ *
  * Just Logger.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>
@@ -24,6 +26,8 @@ package com.alipay.sofa.rpc.log;
 public interface Logger {
 
     /**
+     * 返回对外使用的名称。
+     *
      * Gets name.
      *
      * @return the name
@@ -31,6 +35,8 @@ public interface Logger {
     String getName();
 
     /**
+     * 检查是否启用 DEBUG 级别的输出。
+     *
      * Is debug enabled boolean.
      *
      * @return the boolean
@@ -38,6 +44,8 @@ public interface Logger {
     boolean isDebugEnabled();
 
     /**
+     * 记录 DEBUG 级别的日志。
+     *
      * Debug.
      *
      * @param message the message
@@ -45,6 +53,8 @@ public interface Logger {
     void debug(String message);
 
     /**
+     * 记录 DEBUG 级别的日志。
+     *
      * Debug.
      *
      * @param format the format
@@ -53,6 +63,8 @@ public interface Logger {
     void debug(String format, Object... args);
 
     /**
+     * 记录 DEBUG 级别的日志。
+     *
      * Debug.
      *
      * @param message the message
@@ -61,6 +73,8 @@ public interface Logger {
     void debug(String message, Throwable t);
 
     /**
+     * 检查是否启用 DEBUG 级别的输出。
+     *
      * Is debug enabled boolean.
      *
      * @param appName the app name
@@ -69,6 +83,8 @@ public interface Logger {
     boolean isDebugEnabled(String appName);
 
     /**
+     * 带上应用名记录 DEBUG 级别的日志。
+     *
      * Debug with app.
      *
      * @param appName the app name
@@ -77,6 +93,8 @@ public interface Logger {
     void debugWithApp(String appName, String message);
 
     /**
+     * 带上应用名记录 DEBUG 级别的日志。
+     *
      * Debug with app.
      *
      * @param appName the app name
@@ -86,6 +104,8 @@ public interface Logger {
     void debugWithApp(String appName, String format, Object... args);
 
     /**
+     * 带上应用名记录 DEBUG 级别的日志。
+     *
      * Debug with app.
      *
      * @param appName the app name
@@ -95,6 +115,8 @@ public interface Logger {
     void debugWithApp(String appName, String message, Throwable t);
 
     /**
+     * 检查是否启用 INFO 级别的输出。
+     *
      * Is info enabled boolean.
      *
      * @return the boolean
@@ -102,6 +124,8 @@ public interface Logger {
     boolean isInfoEnabled();
 
     /**
+     * 记录 INFO 级别的日志。
+     *
      * Info.
      *
      * @param message the message
@@ -109,6 +133,8 @@ public interface Logger {
     void info(String message);
 
     /**
+     * 记录 INFO 级别的日志。
+     *
      * Info.
      *
      * @param format the format
@@ -117,6 +143,8 @@ public interface Logger {
     void info(String format, Object... args);
 
     /**
+     * 记录 INFO 级别的日志。
+     *
      * Info.
      *
      * @param message the message
@@ -125,6 +153,8 @@ public interface Logger {
     void info(String message, Throwable t);
 
     /**
+     * 检查是否启用 INFO 级别的输出。
+     *
      * Is info enabled boolean.
      *
      * @param appName the app name
@@ -133,6 +163,8 @@ public interface Logger {
     boolean isInfoEnabled(String appName);
 
     /**
+     * 带上应用名记录 INFO 级别的日志。
+     *
      * Info with app.
      *
      * @param appName the app name
@@ -141,6 +173,8 @@ public interface Logger {
     void infoWithApp(String appName, String message);
 
     /**
+     * 带上应用名记录 INFO 级别的日志。
+     *
      * Info with app.
      *
      * @param appName the app name
@@ -150,6 +184,8 @@ public interface Logger {
     void infoWithApp(String appName, String format, Object... args);
 
     /**
+     * 带上应用名记录 INFO 级别的日志。
+     *
      * Info with app.
      *
      * @param appName the app name
@@ -159,6 +195,8 @@ public interface Logger {
     void infoWithApp(String appName, String message, Throwable t);
 
     /**
+     * 检查是否启用 WARN 级别的输出。
+     *
      * Is warn enabled boolean.
      *
      * @return the boolean
@@ -166,6 +204,8 @@ public interface Logger {
     boolean isWarnEnabled();
 
     /**
+     * 记录 WARN 级别的日志。
+     *
      * Warn.
      *
      * @param message the message
@@ -173,6 +213,8 @@ public interface Logger {
     void warn(String message);
 
     /**
+     * 记录 WARN 级别的日志。
+     *
      * Warn.
      *
      * @param format the format
@@ -181,6 +223,8 @@ public interface Logger {
     void warn(String format, Object... args);
 
     /**
+     * 记录 WARN 级别的日志。
+     *
      * Warn.
      *
      * @param message the message
@@ -189,6 +233,8 @@ public interface Logger {
     void warn(String message, Throwable t);
 
     /**
+     * 检查是否启用 WARN 级别的输出。
+     *
      * Is warn enabled boolean.
      *
      * @param appName the app name
@@ -197,6 +243,8 @@ public interface Logger {
     boolean isWarnEnabled(String appName);
 
     /**
+     * 带上应用名记录 WARN 级别的日志。
+     *
      * Warn with app.
      *
      * @param appName the app name
@@ -205,6 +253,8 @@ public interface Logger {
     void warnWithApp(String appName, String message);
 
     /**
+     * 带上应用名记录 WARN 级别的日志。
+     *
      * Warn with app.
      *
      * @param appName the app name
@@ -214,6 +264,8 @@ public interface Logger {
     void warnWithApp(String appName, String format, Object... args);
 
     /**
+     * 带上应用名记录 WARN 级别的日志。
+     *
      * Warn with app.
      *
      * @param appName the app name
@@ -223,6 +275,8 @@ public interface Logger {
     void warnWithApp(String appName, String message, Throwable t);
 
     /**
+     * 检查是否启用 ERROR 级别的输出。
+     *
      * Is error enabled boolean.
      *
      * @return the boolean
@@ -230,6 +284,8 @@ public interface Logger {
     boolean isErrorEnabled();
 
     /**
+     * 记录 ERROR 级别的日志。
+     *
      * Error.
      *
      * @param message the message
@@ -237,6 +293,8 @@ public interface Logger {
     void error(String message);
 
     /**
+     * 记录 ERROR 级别的日志。
+     *
      * Error.
      *
      * @param format the format
@@ -245,6 +303,8 @@ public interface Logger {
     void error(String format, Object... args);
 
     /**
+     * 记录 ERROR 级别的日志。
+     *
      * Error.
      *
      * @param message the message
@@ -253,6 +313,8 @@ public interface Logger {
     void error(String message, Throwable t);
 
     /**
+     * 检查是否启用 ERROR 级别的输出。
+     *
      * Is error enabled boolean.
      *
      * @param appName the app name
@@ -261,6 +323,8 @@ public interface Logger {
     boolean isErrorEnabled(String appName);
 
     /**
+     * 带上应用名记录 ERROR 级别的日志。
+     *
      * Error with app.
      *
      * @param appName the app name
@@ -269,6 +333,8 @@ public interface Logger {
     void errorWithApp(String appName, String message);
 
     /**
+     * 带上应用名记录 ERROR 级别的日志。
+     *
      * Error with app.
      *
      * @param appName the app name
@@ -278,6 +344,8 @@ public interface Logger {
     void errorWithApp(String appName, String format, Object... args);
 
     /**
+     * 带上应用名记录 ERROR 级别的日志。
+     *
      * Error with app.
      *
      * @param appName the app name

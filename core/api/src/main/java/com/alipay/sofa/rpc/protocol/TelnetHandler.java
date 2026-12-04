@@ -21,6 +21,8 @@ import com.alipay.sofa.rpc.ext.Extensible;
 import com.alipay.sofa.rpc.transport.AbstractChannel;
 
 /**
+ * 处理诊断用的 Telnet 命令，供服务端输出对应命令的结果。 具体处理见{@link #telnet}。
+ *
  * Handler of telnet command
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
@@ -42,6 +44,8 @@ public interface TelnetHandler {
     String getCommand();
 
     /**
+     * 返回当前配置或模型的说明。
+     *
      * Gets description.
      *
      * @return the description

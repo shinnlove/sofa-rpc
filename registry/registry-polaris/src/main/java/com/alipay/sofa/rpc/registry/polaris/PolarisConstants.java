@@ -17,6 +17,8 @@
 package com.alipay.sofa.rpc.registry.polaris;
 
 /**
+ * 在北极星的实例发现或配置模型与 RPC 注册订阅接口之间做适配。
+ *
  * constants of the polaris registry
  *
  * @author <a href=mailto:bner666@gmail.com>ZhangLibin</a>

@@ -19,6 +19,8 @@ package com.alipay.sofa.rpc.codec;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 规定 RPC 消息如何压缩和解压，实际算法由扩展选择。
+ *
  * Compressor
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>

@@ -21,6 +21,9 @@ import com.alipay.sofa.rpc.core.response.SofaResponse;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 向调用主链提供追踪入口，使不同追踪实现能记录同一批 RPC 阶段。
+ * 具体处理见{@link #clientReceived}、{@link #serverSend}。
+ *
  * Tracer SPI
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">GengZhang</a>

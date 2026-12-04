@@ -42,6 +42,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 连接 SOFARegistry 的发布和订阅 API，将接口配置及地址变化映射到 SOFARPC。
+ * 实现入口见{@link #subscribe}、{@link #unRegister}。
+ *
  * Created by zhanggeng on 2017/7/3.
  *
  * @author <a href="mailto:zhanggeng.zg@antfin.com">zhanggeng</a>
@@ -73,10 +76,20 @@ public class SofaRegistry extends Registry {
         super(registryConfig);
     }
 
+    /**
+     * 该实现保留此回调入口，调用后直接返回。
+     *
+     * @see com.alipay.sofa.rpc.base.Initializable#init
+     */
     @Override
     public void init() {
     }
 
+    /**
+     * 按组件生命周期调用 {@code subscribers.clear}、{@code configurators.clear}。
+     *
+     * @see com.alipay.sofa.rpc.base.Destroyable#destroy()
+     */
     @Override
     public void destroy() {
         subscribers.clear();
@@ -88,6 +101,12 @@ public class SofaRegistry extends Registry {
         return true;
     }
 
+    /**
+     * 按当前注册实现登记提供方，使订阅同一服务的消费者能够取得地址。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#register
+     */
     @Override
     public void register(ProviderConfig config) {
         String appName = config.getAppName();
@@ -136,6 +155,12 @@ public class SofaRegistry extends Registry {
         SofaRegistryClient.getRegistryClient(appName, registryConfig).register(publisherRegistration, serviceData);
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unRegister
+     */
     @Override
     public void unRegister(ProviderConfig config) {
         String appName = config.getAppName();
@@ -183,6 +208,12 @@ public class SofaRegistry extends Registry {
             RegistryType.PUBLISHER);
     }
 
+    /**
+     * 撤销提供方的服务记录，让订阅方在地址更新时移除相应实例。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnRegister
+     */
     @Override
     public void batchUnRegister(List<ProviderConfig> configs) {
         // 不支持批量反注册，那就一个个来吧
@@ -196,6 +227,13 @@ public class SofaRegistry extends Registry {
         }
     }
 
+    /**
+     * 为消费者建立订阅，接收当前提供方或后续地址变化。
+     *
+     * @param config 当前对象使用的配置
+     * @return 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#subscribe
+     */
     @Override
     public List<ProviderGroup> subscribe(ConsumerConfig config) {
         ProviderInfoListener providerInfoListener = config.getProviderInfoListener();
@@ -255,6 +293,12 @@ public class SofaRegistry extends Registry {
         return null;
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param config 当前对象使用的配置
+     * @see com.alipay.sofa.rpc.registry.Registry#unSubscribe
+     */
     @Override
     public void unSubscribe(ConsumerConfig config) {
         String serviceName = SofaRegistryHelper.buildListDataId(config, config.getProtocol());
@@ -279,6 +323,12 @@ public class SofaRegistry extends Registry {
         }
     }
 
+    /**
+     * 取消消费者订阅并释放该订阅持有的资源。
+     *
+     * @param configs 列表
+     * @see com.alipay.sofa.rpc.registry.Registry#batchUnSubscribe
+     */
     @Override
     public void batchUnSubscribe(List<ConsumerConfig> configs) {
         // 不支持批量反注册，那就一个个来吧

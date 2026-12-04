@@ -29,11 +29,19 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
+ * 跟踪同服务已经降级的节点，限制同时受影响的实例数量。
  * @author <a href="mailto:lw111072@antfin.com">liangen</a>
  */
 @Extension("serviceHorizontal")
 public class ServiceHorizontalRegulationStrategy implements RegulationStrategy {
 
+    /**
+     * 判断当前窗口或节点是否满足实施本次容错调节的条件。
+     *
+     * @param measureResultDetail 对应节点在当前时间窗口的度量与调节信息
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.client.aft.RegulationStrategy#isDegradeEffective
+     */
     @Override
     public boolean isDegradeEffective(MeasureResultDetail measureResultDetail) {
         InvocationStatDimension statDimension = measureResultDetail.getInvocationStatDimension();
@@ -45,6 +53,12 @@ public class ServiceHorizontalRegulationStrategy implements RegulationStrategy {
      */
     protected final ConcurrentMap<String, ConcurrentHashSet<String>> appServiceDegradeIps = new ConcurrentHashMap<String, ConcurrentHashSet<String>>();
 
+    /**
+     * 通过{@code appServiceDegradeIps.putIfAbsent} 仅在键尚未登记时写入。
+     *
+     * @param key 当前操作所用的键或值
+     * @return {@code ConcurrentHashSet<String>} 类型的返回结果
+     */
     protected ConcurrentHashSet<String> getDegradeProviders(String key) {
         ConcurrentHashSet<String> ips = appServiceDegradeIps.get(key);
         if (ips == null) {
@@ -59,6 +73,13 @@ public class ServiceHorizontalRegulationStrategy implements RegulationStrategy {
 
     private final Lock ipsLock = new ReentrantLock();
 
+    /**
+     * 通过{@code ips.add} 追加元素。
+     *
+     * @param measureResultDetail 对应节点在当前时间窗口的度量与调节信息
+     * @return 判断成立时返回 true
+     * @see com.alipay.sofa.rpc.client.aft.RegulationStrategy#isReachMaxDegradeIpCount
+     */
     @Override
     public boolean isReachMaxDegradeIpCount(MeasureResultDetail measureResultDetail) {
         InvocationStatDimension statDimension = measureResultDetail.getInvocationStatDimension();
@@ -90,6 +111,12 @@ public class ServiceHorizontalRegulationStrategy implements RegulationStrategy {
         return ips != null && ips.contains(statDimension.getIp());
     }
 
+    /**
+     * 移除已经恢复或退出的节点所对应的降级记录。
+     *
+     * @param measureResultDetail 对应节点在当前时间窗口的度量与调节信息
+     * @see com.alipay.sofa.rpc.client.aft.RegulationStrategy#removeFromDegradeList
+     */
     @Override
     public void removeFromDegradeList(MeasureResultDetail measureResultDetail) {
         if (measureResultDetail.isRecoveredOriginWeight()) {

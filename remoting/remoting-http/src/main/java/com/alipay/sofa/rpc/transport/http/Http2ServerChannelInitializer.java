@@ -41,6 +41,9 @@ import io.netty.util.NetUtil;
 import io.netty.util.ReferenceCountUtil;
 
 /**
+ * 安装或配置 HTTP/2 pipeline，处理建连、升级或协议配置阶段。
+ * 具体处理见{@link #configureClearText}、{@link #configureSSL}。
+ *
  * 如果是有ssl，那么由ssl决定是 h2 还是 https <br>
  * 如果没有ssl，那么先放一个协商机制
  *
@@ -55,10 +58,20 @@ public class Http2ServerChannelInitializer extends ChannelInitializer<SocketChan
     private static final Logger     LOGGER = LoggerFactory.getLogger(Http2ServerChannelInitializer.class);
 
     private final EventLoopGroup    bizGroup;
+
+    /** 处理入站请求的服务端组件。 */
     private final HttpServerHandler serverHandler;
     private final SslContext        sslCtx;
     private final int               maxHttpContentLength;
 
+    /**
+     * 构造时保存处理入站请求的服务端组件。
+     *
+     * @param bizGroup {@code EventLoopGroup} 类型的 {@code bizGroup}
+     * @param sslCtx {@code SslContext} 类型的 {@code sslCtx}
+     * @param serverHandler 处理入站请求的服务端组件
+     * @param maxHttpContentLength 整型值
+     */
     public Http2ServerChannelInitializer(EventLoopGroup bizGroup, SslContext sslCtx,
                                          HttpServerHandler serverHandler, int maxHttpContentLength) {
         if (maxHttpContentLength < 0) {
@@ -70,6 +83,11 @@ public class Http2ServerChannelInitializer extends ChannelInitializer<SocketChan
         this.serverHandler = serverHandler;
     }
 
+    /**
+     * 为新建立的通道安装本协议所需的处理器。
+     *
+     * @param ch {@code SocketChannel} 类型的 {@code ch}
+     */
     @Override
     public void initChannel(SocketChannel ch) {
         // 版本协商，参见：https://imququ.com/post/protocol-negotiation-in-http2.html
@@ -81,7 +99,11 @@ public class Http2ServerChannelInitializer extends ChannelInitializer<SocketChan
     }
 
     /**
+     * 通过{@code p.addLast} 向处理链尾部安装组件。
+     *
      * Configure the pipeline for TLS NPN negotiation to HTTP/2.
+     *
+     * @param ch {@code SocketChannel} 类型的 {@code ch}
      */
     private void configureSSL(SocketChannel ch) {
         final ChannelPipeline p = ch.pipeline();
@@ -111,7 +133,11 @@ public class Http2ServerChannelInitializer extends ChannelInitializer<SocketChan
     }
 
     /**
+     * 通过{@code p.addLast} 向处理链尾部安装组件。
+     *
      * Configure the pipeline for a cleartext upgrade from HTTP to HTTP/2.0
+     *
+     * @param ch {@code SocketChannel} 类型的 {@code ch}
      */
     private void configureClearText(final SocketChannel ch) {
         final ChannelPipeline p = ch.pipeline();

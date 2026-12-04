@@ -44,6 +44,9 @@ import java.util.Optional;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.atomic.AtomicReference;
 
+/**
+ * 将 RPC 的运行数据转为指标记录，供监控系统采集。 具体处理见{@link #collect}、{@link #close}。
+ */
 public class SofaRpcMetricsCollector extends Collector implements AutoCloseable {
 
     private static final String[] INVOKE_LABEL_NAMES = new String[]{"app", "service", "method", "protocol", "invoke_type", "caller_app"};
@@ -61,8 +64,10 @@ public class SofaRpcMetricsCollector extends Collector implements AutoCloseable 
 
     private Histogram serverFail;
 
+    /** 对应消息的数据大小。 */
     private Histogram requestSize;
 
+    /** 对应消息的数据大小。 */
     private Histogram responseSize;
 
     private Counter providerCounter;
@@ -85,18 +90,37 @@ public class SofaRpcMetricsCollector extends Collector implements AutoCloseable 
     private final AtomicReference<ServerConfig> serverConfigReference = new AtomicReference<>();
     private final AtomicReference<ThreadPoolExecutor> executorReference = new AtomicReference<>();
 
+    /**
+     * 初始化采集器用来汇总不同 RPC 阶段的指标对象。
+     */
     public SofaRpcMetricsCollector() {
         this(Collections.emptyMap(), MetricsBuilder.defaultOf());
     }
 
+    /**
+     * 初始化采集器用来汇总不同 RPC 阶段的指标对象。
+     *
+     * @param commonLabels 键值映射
+     */
     public SofaRpcMetricsCollector(Map<String, String> commonLabels) {
         this(commonLabels, MetricsBuilder.defaultOf());
     }
 
+    /**
+     * 初始化采集器用来汇总不同 RPC 阶段的指标对象。
+     *
+     * @param metricsBuilder {@code MetricsBuilder} 类型的 {@code metricsBuilder}
+     */
     public SofaRpcMetricsCollector(MetricsBuilder metricsBuilder) {
         this(Collections.emptyMap(), metricsBuilder);
     }
 
+    /**
+     * 初始化采集器用来汇总不同 RPC 阶段的指标对象。
+     *
+     * @param commonLabels 键值映射
+     * @param metricsBuilder {@code MetricsBuilder} 类型的 {@code metricsBuilder}
+     */
     public SofaRpcMetricsCollector(Map<String, String> commonLabels, MetricsBuilder metricsBuilder) {
         this.commonLabelNames = commonLabels.keySet().toArray(new String[0]);
         this.commonLabelValues = commonLabels.values().toArray(new String[0]);
@@ -132,6 +156,9 @@ public class SofaRpcMetricsCollector extends Collector implements AutoCloseable 
         registerSubscriber();
     }
 
+    /**
+     * 通过{@code EventBus.register} 登记对象。
+     */
     private void registerSubscriber() {
         EventBus.register(ClientEndInvokeEvent.class, subscriber);
         EventBus.register(ServerSendEvent.class, subscriber);
@@ -141,6 +168,11 @@ public class SofaRpcMetricsCollector extends Collector implements AutoCloseable 
         EventBus.register(ConsumerSubEvent.class, subscriber);
     }
 
+    /**
+     * 通过{@code result.addAll} 合并一组元素。
+     *
+     * @return 列表
+     */
     @Override
     public List<MetricFamilySamples> collect() {
         List<MetricFamilySamples> result = new ArrayList<>();
@@ -301,10 +333,19 @@ public class SofaRpcMetricsCollector extends Collector implements AutoCloseable 
 
     private static class InvokeMeta {
 
+        /** 待处理的请求。 */
         private final SofaRequest request;
+        /** 本次调用的响应。 */
         private final SofaResponse response;
         private final long elapsed;
 
+        /**
+         * 构造时保存待处理的请求和本次调用的响应。
+         *
+         * @param request 待处理的请求
+         * @param response 本次调用的响应
+         * @param elapsed 长整型值
+         */
         private InvokeMeta(SofaRequest request, SofaResponse response, long elapsed) {
             this.request = request;
             this.response = response;
@@ -348,6 +389,12 @@ public class SofaRpcMetricsCollector extends Collector implements AutoCloseable 
                     && (!(response.getAppResponse() instanceof Throwable));
         }
 
+        /**
+         * 相关处理见{@link #app}、{@link #service}。
+         *
+         * @param commonLabelValues 字符串数组
+         * @return 字符串数组
+         */
         public String[] labelValues(String[] commonLabelValues) {
             String[] labelValues;
             String[] invokeLabelValues = new String[]{app(), service(), method(), protocol(), invokeType(), callerApp()};

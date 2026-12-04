@@ -24,6 +24,8 @@ import com.alipay.sofa.rpc.log.LogCodes;
 import java.util.Arrays;
 
 /**
+ * 保存一个别名对应的实现类型及构造信息。调用方可先检查元数据，再按需创建实例。
+ *
  * 扩展接口实现类
  *
  * @param <T> the type parameter
@@ -82,6 +84,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 使用记录的实现类及构造参数实例化扩展，把反射构造集中在元数据对象内。
+     *
      * 得到服务端实例对象，如果是单例则返回单例对象，如果不是则返回新创建的实例对象
      *
      * @return 扩展点对象实例
@@ -91,6 +95,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 使用记录的实现类及构造参数实例化扩展，把反射构造集中在元数据对象内。
+     *
      * 得到服务端实例对象，如果是单例则返回单例对象，如果不是则返回新创建的实例对象
      *
      * @param argTypes 构造函数参数类型
@@ -123,6 +129,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 返回配置中使用的扩展别名。
+     *
      * Gets tag.
      *
      * @return the tag
@@ -132,6 +140,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 返回扩展编码，必须唯一。
+     *
      * Gets code.
      *
      * @return the code
@@ -141,6 +151,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 设置扩展编码，必须唯一。
+     *
      * Sets code.
      *
      * @param code the code
@@ -152,6 +164,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 判断是否单例。
+     *
      * Is singleton boolean.
      *
      * @return the boolean
@@ -161,6 +175,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 设置是否单例。
+     *
      * Sets singleton.
      *
      * @param singleton the singleton
@@ -170,6 +186,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 返回消息类型或其表示。
+     *
      * Gets clazz.
      *
      * @return the clazz
@@ -179,9 +197,12 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 返回扩展点排序值，大的优先级高。
+     *
      * Gets order.
      *
      * @return the order
+     * @see com.alipay.sofa.rpc.base.Sortable#getOrder
      */
     @Override
     public int getOrder() {
@@ -189,6 +210,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 设置扩展点排序值，大的优先级高。
+     *
      * Sets order.
      *
      * @param order the order
@@ -200,6 +223,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 判断是否覆盖其它低的同名扩展。
+     *
      * Is override boolean.
      *
      * @return the boolean
@@ -209,6 +234,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 设置是否覆盖其它低的同名扩展。
+     *
      * Sets override.
      *
      * @param override the override
@@ -220,6 +247,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 返回排斥其它扩展，可以排斥掉其它低的扩展。
+     *
      * Get rejection string [ ].
      *
      * @return the string [ ]
@@ -229,6 +258,8 @@ public class ExtensionClass<T> implements Sortable {
     }
 
     /**
+     * 设置排斥其它扩展，可以排斥掉其它低的扩展。
+     *
      * Sets rejection.
      *
      * @param rejection the rejection
@@ -239,6 +270,11 @@ public class ExtensionClass<T> implements Sortable {
         return this;
     }
 
+    /**
+     * 组装当前对象的文本表示，便于在日志与调试器中查看。
+     *
+     * @return 文本值
+     */
     @Override
     public String toString() {
         return "ExtensionClass{" +

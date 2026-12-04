@@ -20,6 +20,8 @@ import com.alipay.sofa.rpc.config.ProviderConfig;
 import com.alipay.sofa.rpc.ext.Extensible;
 
 /**
+ * 持有发布配置，为协议实现约定发布和撤销入口。一个配置可关联多个服务端。
+ *
  * 发布服务的包装类，包括具体的启动后的对象
  *
  * @author <a href=mailto:zhanggeng.zg@antfin.com>GengZhang</a>
